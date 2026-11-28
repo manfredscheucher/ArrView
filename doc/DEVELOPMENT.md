@@ -37,6 +37,7 @@ signed crossings, as in rusty-arrangements and Linhart–Ortner. Everything else
 | `Operations.kt` | intersection graph, class tests (Krupp, great, cylindrical, …), triangle flip, digon collapse, digon create, relabel/reverse/mirror | `flip_potential.rs::flip`, `test_*.sage` |
 | `CellActions.kt` | what can be flipped / collapsed / created per face, pair and triple; cell descriptions for menus | |
 | `Examples.kt` | the bundled examples: reads `composeApp/examples/index.json` and the JSON files | PoCoView `core/Examples.kt` |
+| `Families.kt` | generated families (`ArrangementFamily`): Füredi–Palásti (lines L((2i+1)π/n) as great circles), digon-free with ⌈4n/3⌉ triangles (dart model, insertion walks) | PoCoView `core/Families.kt` (pattern); Füredi–Palásti 1984 Example 1; lean-proofs `Pca/TriMin/` (`two`, `Dbl.t`, `InsWalk.ins`, `t2N`/`t3N`/`t4N`, `realizable_ceil`) |
 | `Formats.kt` | text forms (sequences, model 1 / 2 sparse6), file formats (JSON objects, sets, lines, text), reading with format detection | |
 | `Json.kt` | small strict JSON reader | PoCoView `core/Json.kt` |
 | `Tutte.kt` | iterated weighted Tutte embedding (`IteratedTutte`, one embedding per `step()`), literal port | `program_py3/draw7.sage`, `model2_program/draw3.sage` |
@@ -48,7 +49,7 @@ signed crossings, as in rusty-arrangements and Linhart–Ortner. Everything else
 Ported from PoCoView (package renamed, PoCoView-specific parts dropped): `Theme.kt`,
 `Menus.kt`, `SplitPane.kt`, `Scroll.kt`, `Prefs.kt`, `FileIo.kt`, `Platform.kt` (with `jsMain` /
 `jvmMain` actuals). Also from PoCoView: `Dialogs.kt` (Import, Export, Save, "Save changes?", Welcome, About),
-`ExamplesDialog.kt` (tree, `ExamplesState`), `Help.kt`, `Svg.kt` (Export SVG). ArrView's own:
+`ExamplesDialog.kt` (tree, `ExamplesState`, Families with the n field), `Help.kt`, `Svg.kt` (Export SVG). ArrView's own:
 `AppState.kt` (state, undo, drafts, saving, background layout), `ArrangementCanvas.kt` (drawing,
 clicks, zoom / pan), `ActionMenu.kt` (the flip menus of the canvas and the graph views), `Panels.kt` (toolbar), `Widgets.kt` (the widgets), `App.kt`. A new widget is
 an entry of `Widget` plus a branch in `WidgetContent`.
@@ -141,7 +142,7 @@ identical to `~/Documents/2024/TUB/pseudocircles/website/` for these files):
 | `maxtriangles/all*`, `some*` | `website/arrangements/triangles/digonfree_maximal_triangles/` |
 | `maxtriangles/max8_digon_38_triangles`, `maxtriangles/max9_df_50_triangles`, `maxtriangles/some10_df_61_triangles` | `~/github/research/pca/data/maxtri/n8_p3eq38.txt`, `n9_p3eq50.txt`, `n10_p3ge61_partial.txt` (intersection sequences; the maxima for n = 8, 9, 10 by computer search, not on the website) |
 | `maxdigons/all{4,5,6,7}_{6,8,10,12}_digons` | `~/github/research/pca/data/maxdigons/n{n}_p2eq{2n-2}.txt` (intersection sequences, one per line: all intersecting arrangements with the maximum 2n - 2 digons, 1, 1, 13, 1743, by full reverse search of rusty-arrangements; see the README there) |
-| `fueredipalasti/fueredi_palasti_{6..42}` | `website/arrangements/triangles/fueredi_palasti_construction/` |
+| `fueredipalasti/fueredi_palasti_{6..42}` | `website/arrangements/triangles/fueredi_palasti_construction/` (the family `FurediPalastiFamily` reproduces them up to isomorphism, `FamiliesTest`) |
 | `named/n5_nonr_number*` | `website/arrangements/nomorecircles/connected/` |
 | `named/n6_nonr_number{1,2,3}*` | `website/arrangements/nomorecircles/intersecting/digonfree/` |
 | `named/n6_nonr_all_triangles_krupp_number2`, `named/n6_nonr_edelsbrunnerramos`, `named/n9_nonr_pappus` | `computations/results/` |
@@ -182,11 +183,12 @@ user guide against the code.
 |---|---|
 | Core combinatorics | `ArrangementTest`, `OperationsTest`, `LinhartOrtnerTest` (every rejection reason), `SymmetryTest`, `FormatsTest`, `FilesTest`, `DataFilesTest` |
 | Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
+| Families | `FamiliesTest` (every n of every family: n curves, intersecting, digon-free, the claimed number of triangles; Füredi–Palásti against the bundled files; range checks), `RenderTest.familiesAtTheirSmallestAndLargestN` |
 | Drawing | `LayoutTest` (every example with n <= 5, both models; control points, weights, B-spline as in sage), `TutteSolveTest`, `SymmetryTest`, `ExampleDrawingTest` (n >= 6, long lists sampled, both models, SVG), `DrawingSweepTest` (flips of n <= 5, geometry checked by `CurveCheck`) |
 | Flips, collapses, undo | `DigonCreateTest`, `ActionsUiTest` (digon create, graph view clicks, "!"), `RoundTripTest`, `AppStateTest`, `EditingSessionTest` (random walks with undo / redo on 7 examples, model after edits, drawing cache) |
 | Editors and drafts | `EditingStateTest`, `EditingSessionTest` (invalid input with its reason), `WidgetsUiTest`, `WidgetButtonsUiTest` (Apply, Revert, Copy, stale drafts) |
 | Menus | `MenusAndDialogsUiTest` (every item clicked), `MenuBarTest` |
-| Dialogs | `ExamplesDialogUiTest` (the tree: expand, select, collapse clears, load; a member of every set by clicks, member chooser), `DialogsUiTest`, `MenusAndDialogsUiTest` (Import, Export, Save file, Help, About, Welcome, error, "Save changes?" per trigger) |
+| Dialogs | `ExamplesDialogUiTest` (the tree: expand, select, collapse clears, load; a member of every set by clicks, member chooser; every family at its smallest and largest n, the n field), `DialogsUiTest`, `MenusAndDialogsUiTest` (Import, Export, Save file, Help, About, Welcome, error, "Save changes?" per trigger) |
 | Canvas | `CanvasUiTest`, `RefitOnResizeUiTest` (refit on resize until a zoom or pan), `CanvasInteractionUiTest` (digon clicks in both models, refusal, face menus, hover, wheel, pinch, pan, dividers, clicks during a layout) |
 | Keyboard | `CanvasInteractionUiTest` (every shortcut, off in menus and fields) |
 | Widgets and toolbar | `WidgetsUiTest`, `WidgetButtonsUiTest` (Properties values, chips, close buttons, Layout fields) |

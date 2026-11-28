@@ -184,6 +184,8 @@ class HelpClaimsTest {
             HelpPage.GENERAL,
             "Examples... lists the bundled arrangements in supergroups ($titles) and their groups; an open supergroup or group says what it is, a selected set shows its description.",
         )
+        assertSays(HelpPage.GENERAL, "Families generates a construction for the n you choose.")
+        assertEquals(FAMILIES_KEY, "Families")
     }
 
     @Test

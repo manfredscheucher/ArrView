@@ -33,26 +33,39 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.bytefred.arrview.core.ArrangementFamily
 import org.bytefred.arrview.core.ExampleGroup
 import org.bytefred.arrview.core.ExampleSet
 import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.PSEUDOCIRCLES_WEBSITE
+
+/** What is selected in the Examples dialog: a bundled set or a family (generated with n), as PoCoView's. */
+sealed interface ExampleChoice {
+    data class Single(val set: ExampleSet) : ExampleChoice
+    data class Family(val family: ArrangementFamily) : ExampleChoice
+}
 
 /**
  * What the Examples dialog remembers between openings ([AppState.examples]): the expanded supergroups
- * and groups (everything starts collapsed), the selected set, the chosen member per set and the scroll
- * position. Reopening shows the tree exactly as it was left.
+ * and groups (everything starts collapsed), the selection, the chosen member per set, the n per family
+ * and the scroll position. Reopening shows the tree exactly as it was left.
  */
 class ExamplesState {
     val expanded = mutableStateListOf<String>()
-    var selected by mutableStateOf<ExampleSet?>(null)
+    var selected by mutableStateOf<ExampleChoice?>(null)
 
     /** The chosen member (0-based) per set name; 0 if none was chosen. */
     val index = mutableStateMapOf<String, Int>()
+
+    /** The chosen n per family id. */
+    val familyN = mutableStateMapOf<String, Int>()
     val scroll = ScrollState(0)
 
     fun indexOf(set: ExampleSet): Int = index[set.name] ?: 0
+
+    fun nOf(family: ArrangementFamily): Int = familyN[family.id] ?: DEFAULT_FAMILY_N.coerceIn(family.minN, family.maxN)
 
     /** Expands or collapses the node [key]; collapsing a node that holds the selection clears it (as PoCoView, RotSysView). */
     fun toggle(key: String) {
@@ -69,27 +82,46 @@ internal fun treeKey(sg: ExampleSupergroup) = "SG/" + sg.id
 
 internal fun treeKey(g: ExampleGroup) = "G/" + g.supergroup.id + "/" + g.id
 
-/** The keys of the tree nodes that hold [set] (its supergroup and group): collapsing one of them hides it. */
-private fun treeKeys(set: ExampleSet): List<String> = listOf(treeKey(set.group.supergroup), treeKey(set.group))
+/** The tree key of the families node (as PoCoView's). */
+internal const val FAMILIES_KEY = "Families"
+
+/** The n a family starts with. */
+private const val DEFAULT_FAMILY_N = 12
+
+/** The keys of the tree nodes that hold [choice] (a set's supergroup and group): collapsing one of them hides it. */
+private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
+    is ExampleChoice.Single -> listOf(treeKey(choice.set.group.supergroup), treeKey(choice.set.group))
+    is ExampleChoice.Family -> listOf(FAMILIES_KEY)
+}
 
 /**
  * The bundled examples ([Examples]) as a tree: supergroups, their groups, each set a leaf; an open
  * supergroup or group starts with its description. The selected set shows its description, size, for
- * a list a chooser for the member, then its links and where its data is from. Load replaces the
- * arrangement with it (after "Save changes?", [AppState.leave]). The data is compiled in, so nothing
- * has to load.
+ * a list a chooser for the member, then its links and where its data is from. Then the families
+ * ([FAMILIES], generated for the chosen n), as in PoCoView. Load replaces the arrangement with it
+ * (after "Save changes?", [AppState.leave]). The data is compiled in, so nothing has to load.
  */
 @Composable
 fun ExamplesDialog(state: AppState, close: () -> Unit) {
     val ex = state.examples
     val open = ex.expanded
-    // a typed member number out of range: Load waits until it is fixed
+    // a typed member number or n out of range: Load waits until it is fixed
     var indexError by remember { mutableStateOf(false) }
     fun load() {
-        val set = ex.selected ?: return
-        val i = ex.indexOf(set)
-        // the whole set, shown at member i (< > steps through it)
-        state.leave { state.loadSet(set.name, ArrangementSet(set.size, set::colors, set::arrangement), i); close() }
+        when (val choice = ex.selected) {
+            null -> {}
+            is ExampleChoice.Single -> {
+                val set = choice.set
+                val i = ex.indexOf(set)
+                // the whole set, shown at member i (< > steps through it)
+                state.leave { state.loadSet(set.name, ArrangementSet(set.size, set::colors, set::arrangement), i); close() }
+            }
+            is ExampleChoice.Family -> {
+                val f = choice.family
+                val n = ex.nOf(f)
+                state.leave { state.load(f.arrangementName(n), f.generate(n)); close() }
+            }
+        }
     }
     BigDialog(
         "Examples",
@@ -121,16 +153,35 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                     if (gKey !in open) continue
                     NodeIntro(group.description, 1, "group-info")
                     for (set in Examples.inGroup(group)) {
-                        TreeLeaf(leafLabel(set), 2, ex.selected == set) {
+                        val choice = ExampleChoice.Single(set)
+                        TreeLeaf(leafLabel(set), 2, ex.selected == choice) {
                             // the same leaf again keeps its (maybe invalid) number field
-                            if (ex.selected != set) indexError = false
-                            ex.selected = set
+                            if (ex.selected != choice) indexError = false
+                            ex.selected = choice
                         }
-                        if (ex.selected == set) key(set.name) {
+                        if (ex.selected == choice) key(set.name) {
                             ExampleDetails(state, set, ex.indexOf(set), 2) { i ->
                                 if (i != null) ex.index[set.name] = i
                                 indexError = i == null
                             }
+                        }
+                    }
+                }
+            }
+            TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open, top = true) { ex.toggle(FAMILIES_KEY) }
+            HorizontalDivider()
+            if (FAMILIES_KEY in open) {
+                NodeIntro("Constructions, generated for the n you choose.", 0, "families-info")
+                for (f in FAMILIES) {
+                    val choice = ExampleChoice.Family(f)
+                    TreeLeaf(f.name, 1, ex.selected == choice) {
+                        if (ex.selected != choice) indexError = false
+                        ex.selected = choice
+                    }
+                    if (ex.selected == choice) key(f.id) {
+                        FamilyDetails(state, f, ex.nOf(f), 1) { n ->
+                            if (n != null) ex.familyN[f.id] = n
+                            indexError = n == null
                         }
                     }
                 }
@@ -246,5 +297,30 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: 
             set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences",
             style = MaterialTheme.typography.labelSmall,
         )
+    }
+}
+
+/**
+ * The info of the selected family (as PoCoView's): description, n (typed or with − and +), then its
+ * references. [onN] gets n, or null while the typed number is not in the family's range.
+ */
+@Composable
+private fun FamilyDetails(state: AppState, f: ArrangementFamily, n: Int, depth: Int, onN: (Int?) -> Unit) {
+    Column(
+        Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("family-info"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(f.description, style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("n =", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
+            CompactNumberField(
+                state, n.toString(), { it.toIntOrNull()?.takeIf { v -> v in f.minN..f.maxN } },
+                "${f.minN} to ${f.maxN}", f.maxN.toString().length, "family-n",
+                Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN),
+            ) { onN(it) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (link in f.references) LinkText(link.title, link.url, MaterialTheme.typography.labelSmall)
+        }
     }
 }

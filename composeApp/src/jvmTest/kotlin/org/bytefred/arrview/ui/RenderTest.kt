@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.TextFormat
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
@@ -66,6 +67,22 @@ class RenderTest {
     }
 
     @Test
+    fun familiesAtTheirSmallestAndLargestN() {
+        for (f in FAMILIES) for (n in listOf(f.minN, f.maxN)) {
+            val s = state()
+            s.load(f.arrangementName(n), f.generate(n))
+            render(s, file = "family-${f.id}-$n-model1.png")
+            s.changeModel(DrawModel.MODEL2)
+            render(s, file = "family-${f.id}-$n-model2.png")
+        }
+        // the dialog with the families open and one selected
+        val s = state()
+        s.examples.expanded.add(FAMILIES_KEY)
+        s.examples.selected = ExampleChoice.Family(FAMILIES.last())
+        render(s, file = "dialog-examples-families.png", dialog = DialogKind.EXAMPLES)
+    }
+
+    @Test
     fun colouredCrossings() {
         val s = state()
         val set = Examples.byName("n7-digonfree-triangle-saturated-1")!!
@@ -112,7 +129,7 @@ class RenderTest {
             val s = state()
             if (kind == DialogKind.EXAMPLES) {
                 s.examples.expanded.addAll(listOf("SG/database", "G/database/intersecting", "SG/constructions", "G/constructions/colorings"))
-                s.examples.selected = Examples.byName("n5-intersecting-all")
+                s.examples.selected = ExampleChoice.Single(Examples.byName("n5-intersecting-all")!!)
                 s.examples.index["n5-intersecting-all"] = 16
             }
             render(s, file = "dialog-${kind.name.lowercase()}.png", dialog = kind)

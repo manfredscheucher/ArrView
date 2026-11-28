@@ -125,7 +125,8 @@ private val GENERAL_TEXT = listOf(
         "and shows intersecting arrangements only. The Help page Visualization explains both.",
     "In the Arrangement menu, Examples... lists the bundled arrangements in supergroups (Database, " +
         "Combinatorial properties, Non-circularizable, Constructions) and their groups; an open supergroup or " +
-        "group says what it is, a selected set shows its description. Loading a member of a " +
+        "group says what it is, a selected set shows its description. Families generates a construction " +
+        "for the n you choose. Loading a member of a " +
         "set opens the whole set: < and > in the toolbar (or PageUp / PageDown) step through it. " +
         "Import... reads pasted text and " +
         "Export... gives the text to copy. Open file... and Save file... read and write files, Export SVG... " +

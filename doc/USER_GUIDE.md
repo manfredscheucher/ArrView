@@ -11,7 +11,8 @@ except where this manual says otherwise.
 
 - Load examples by purpose: the database of small arrangements, minimum and maximum number of
   triangles, Füredi–Palásti, non-circularizable, triangle-saturated with coloured crossings,
-  digongraphs, Krupp / NonKrupp / 3-Chain.
+  digongraphs, Krupp / NonKrupp / 3-Chain; generate the families Füredi–Palásti and digon-free with
+  ⌈4n/3⌉ triangles for the n you choose.
 - Paste and open arrangements as JSON, intersection sequences or sparse6 (model 1 and model 2); save
   them as JSON or sequences; copy any of these forms.
 - Browse files and example sets that hold several arrangements, one at a time.
@@ -78,6 +79,10 @@ Everything starts collapsed. An open supergroup or group starts with what it is.
 - Constructions: Füredi–Palásti (great pseudocircle arrangements with 2n(n-3)/3 triangles),
   Triangle-saturated arrangements and colourings (every edge lies on exactly one triangle; in six of
   them the crossings are drawn in their colours).
+
+- Families (generated for the n you choose, up to 42): Füredi–Palásti (n ≥ 3), Digon-free with
+  ⌈4n/3⌉ triangles (n ≥ 6, the minimum, Felsner, Roch, Scheucher, Theorem 4). A selected family shows
+  its description, an n field with `−` and `+` (a number out of range disables Load) and its papers.
 
 The selected entry shows its description, n and the number of arrangements, then its links (website
 pages and papers it comes from) and where the data is from. An entry with several arrangements has "(k)" after its name and a number field with `−` and

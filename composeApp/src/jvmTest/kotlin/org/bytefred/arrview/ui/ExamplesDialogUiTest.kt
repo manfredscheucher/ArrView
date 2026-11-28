@@ -22,6 +22,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.bytefred.arrview.core.ExampleGroup
 import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.FAMILIES
+import org.bytefred.arrview.core.MinTrianglesFamily
 import kotlin.test.assertNotNull
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -290,6 +292,69 @@ class ExamplesDialogUiTest {
         click(group.title)
         load.assertIsNotEnabled()
         assertNull(s.examples.selected)
+    }
+
+    @Test
+    fun everyFamilyLoadsByClicksForItsSmallestAndLargestN() = runComposeUiTest(testTimeout = 2.minutes) {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        for ((k, f) in FAMILIES.withIndex()) for (n in listOf(f.minN, f.maxN)) {
+            openExamples()
+            // the families node stays open between openings
+            if (k == 0 && n == f.minN) click(FAMILIES_KEY)
+            click(f.name)
+            onNodeWithText(f.name).assertIsSelected()
+            onNodeWithText(f.description).assertExists()
+            for (link in f.references) onNodeWithText(link.title).assertExists()
+            val field = onNodeWithTag("family-n").performScrollTo()
+            // out of range: a hint and no Load
+            for (bad in listOf("${f.minN - 1}", "${f.maxN + 1}", "-3", "abc", "")) {
+                field.performTextReplacement(bad)
+                onNodeWithText("${f.minN} to ${f.maxN}").assertExists()
+                onNodeWithText("Load").assertIsNotEnabled()
+            }
+            field.performTextReplacement("$n")
+            onNodeWithText("Load").assertIsEnabled().performClick()
+            waitForIdle()
+            onNodeWithTag("big-dialog").assertDoesNotExist()
+            assertEquals(f.arrangementName(n), s.name)
+            assertEquals(f.generate(n), s.arrangement)
+        }
+    }
+
+    @Test
+    fun aFamilyKeepsItsNAndCollapsingFamiliesClearsIt() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.EXAMPLES) }
+        val f = MinTrianglesFamily
+        val load = onNodeWithText("Load")
+        click(FAMILIES_KEY)
+        click(f.name)
+        // − and + step n within the range
+        onNodeWithText("−").performClick()
+        onNodeWithText("+").performClick()
+        onNodeWithText("+").performClick()
+        assertEquals(13, s.examples.nOf(f))
+        load.assertIsEnabled()
+        // selecting a set deselects the family
+        val group = Examples.group("colorings")
+        openGroup(group)
+        click(leafLabel(Examples.inGroup(group).first()))
+        onNodeWithText(f.name).assertIsNotSelected()
+        click(f.name)
+        onNodeWithText(leafLabel(Examples.inGroup(group).first())).assertIsNotSelected()
+        // collapsing the families node clears the selection
+        click(FAMILIES_KEY)
+        load.assertIsNotEnabled()
+        assertNull(s.examples.selected)
+        click(FAMILIES_KEY)
+        click(f.name)
+        assertEquals("13", onNodeWithTag("family-n").text())
+        load.performClick()
+        waitForIdle()
+        assertEquals("n13-digonfree-min-triangles", s.name)
+        assertEquals(18, s.arrangement.triangleCount)
+        assertEquals(0, s.arrangement.digonCount)
     }
 
     @Test

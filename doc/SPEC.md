@@ -2,6 +2,62 @@
 
 Requests and decisions. Newest first.
 
+## 2026-11-28: Families (generated constructions)
+
+### Request (Manfred, via the coordinator)
+
+Add the construction of digon-free intersecting arrangements of n pseudocircles with exactly
+⌈4n/3⌉ triangles (Felsner, Roch, Scheucher, https://arxiv.org/abs/2208.12110, Theorem 4, n ≥ 6),
+ported from the Lean proof in lean-proofs (`CombinatorialGeometry/Pca/TriMin/`, theorem
+`Pca.Arrangement.trimin`), not a different construction. No static files: in-app generators for any
+n, for this construction AND Füredi–Palásti. The Examples dialog gets an n input for families,
+uniform with PoCoView (Examples → Families, `core/Families.kt`); port that pattern. The largest n is
+what the app draws without problems, stated here. All n, duplicates with bundled examples are fine.
+Füredi–Palásti must reproduce the bundled files n = 6, 12, ..., 42 up to isomorphism. Keep the
+bundled examples unless removing them is clearly part of the replacement. List the other bundled
+families that are parametric constructions (to convert later, after Manfred's answer).
+
+### Done
+
+- `core/Families.kt`: `ArrangementFamily` (PoCoView's `PointSetFamily` with `minN`, `maxN`, an
+  arrangement name instead of a point count), `FAMILIES = [FurediPalastiFamily, MinTrianglesFamily]`.
+- `MinTrianglesFamily` (n = 6..42, "Digon-free, ⌈4n/3⌉ triangles"): the dart model of the Lean proof
+  1:1: `two` (Base.lean), Krupp = `Dbl.walk` at dart 0, `InsWalk.ins` (`s4 = [3, 2, 0, 1]`), one
+  round = the walks `t2N`, `t3N`, `t4N` with twists (s3, s4, s1) = (0, 1, 2) and then
+  (2, s1 + 3 - s4, K0 + 4 + s3 - s4); n = 6 + 3k + r is the state after k + 1 rounds (the first gives
+  N_6^Δ), plus the first r curves of the next round (`realizable_ceil`). Converted to sequences by
+  walking each curve straight; sign + where the rotation turns from the curve forward to the other
+  curve forward (the mirror would be the same arrangement).
+- `FurediPalastiFamily` (n = 3..42): Example 1 of Füredi–Palásti (1984), the lines
+  L((2i + 1)π/n), L(α) through P(α) and P(π - 2α) on the unit circle (the tangent when they
+  coincide); simple for every n by their Lemma. Each line is a great circle on the sphere
+  (crossings ±(N_i × N_j), ordered by angle), so p3 is twice their Table 1: 2n(n - 3)/3 for
+  n ≡ 0 (mod 6). n = 3, 4: 8 triangles (Krupp; outside the table).
+- Upper limit 42 for both: the largest bundled example (Füredi–Palásti n = 42) draws in about 2 s
+  on the JVM; n = 60 takes 4 to 6 s (model 1 and 2) and the centre of the drawing is a tangle.
+- Examples dialog: a top-level node "Families" after the supergroups, as in PoCoView, with the
+  intro "Constructions, generated for the n you choose."; a family is a radio leaf, selected it shows
+  its description, "n =" with the compact number field and − / + (like the member chooser), then its
+  references. A number out of range shows "minN to maxN" and disables Load (as the member chooser).
+  Default n = 12. Load gives the name `n<N>-<class>-<family id>` (e.g. `n13-digonfree-min-triangles`).
+  The selection is now `ExampleChoice` (`Single(set)` or `Family(family)`, as PoCoView);
+  collapsing Families clears a family selection. Help (General) mentions Families.
+- Tests: `FamiliesTest` (every n of both: n curves, intersecting, no digon, p3 = ⌈4n/3⌉ resp. Table 1, Füredi–Palásti great;
+  Füredi–Palásti isomorphic to all seven bundled files; n = 6 is the start example N_6^Δ;
+  n out of range refused), `ExamplesDialogUiTest` (both families load by clicks at minN and maxN,
+  bad n disables Load, − / +, n kept, collapsing clears), `RenderTest.familiesAtTheirSmallestAndLargestN`
+  (screenshots at minN and maxN, both models, and the dialog with Families open).
+- Kept: the bundled Füredi–Palásti group (n = 6, 12, ..., 42) under Constructions; the family
+  reproduces it, so removing it is Manfred's call.
+
+### Other bundled groups (for Manfred)
+
+No other bundled group holds instances of a parametric construction: Database, Minimum and Maximum
+number of triangles, Maximum number of digons and Digongraphs are complete lists or computer searches,
+Non-circularizable and the triangle-saturated colourings are single named arrangements. Related
+constructions from the literature that could become families: Grünbaum's 2n - 2 digons (the bound
+of Maximum number of digons) and Grünbaum's 2n - 4 triangles.
+
 ## 2026-11-26: Links belong to the example sets
 
 ### Request (Manfred, via the coordinator)
