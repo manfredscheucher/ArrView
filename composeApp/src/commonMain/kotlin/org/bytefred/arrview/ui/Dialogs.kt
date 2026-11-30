@@ -325,7 +325,13 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
             LinkText("Linhart and Ortner at EJC", LINHART_ORTNER, MaterialTheme.typography.bodySmall)
             if (isWeb) TermsAndPrivacy(feedbackMailto())
             Spacer(Modifier.height(8.dp))
-            Text(buildLine(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var showVersion by remember { mutableStateOf(false) }
+            TextButton(onClick = { showVersion = !showVersion }) {
+                Text(if (showVersion) "Hide version information" else "Version information")
+            }
+            if (showVersion) for (line in versionLines()) {
+                Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             var showLicenses by remember { mutableStateOf(false) }
             TextButton(onClick = { showLicenses = !showLicenses }) {
                 Text(if (showLicenses) "Hide license texts" else "License texts")
@@ -354,10 +360,10 @@ internal val PAPERS = listOf(
         "Electronic Journal of Combinatorics 11 (2004), #R30.",
 )
 
-/** "sha | committed <date> | built <date>" (GeneratedBuildInfo, written at build time); unknown parts are left out. */
-private fun buildLine(): String = buildList {
+/** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */
+private fun versionLines(): List<String> = buildList {
     val sha = GeneratedBuildInfo.COMMIT_SHA
-    if (sha != "unknown") add(if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
-    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("committed ${GeneratedBuildInfo.COMMIT_DATE}")
-    add("built ${GeneratedBuildInfo.BUILD_DATE}")
-}.joinToString(" | ")
+    if (sha != "unknown") add("Commit: " + if (GeneratedBuildInfo.IS_DIRTY == "dirty") "$sha (modified)" else sha)
+    if (GeneratedBuildInfo.COMMIT_DATE != "unknown") add("Committed: ${GeneratedBuildInfo.COMMIT_DATE}")
+    add("Built: ${GeneratedBuildInfo.BUILD_DATE}")
+}

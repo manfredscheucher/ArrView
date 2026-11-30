@@ -2,6 +2,13 @@
 
 Requests and decisions. Newest first.
 
+## 2026-11-30: Version information collapsed
+
+Request (Manfred, about ktoy, applied to all apps alike): the commit/build line between Terms &
+privacy and the license texts looked odd. It is now a TextButton "Version information" / "Hide version
+information" in the About dialog, collapsed by default, showing "Commit:", "Committed:" and "Built:"
+lines.
+
 ## 2026-11-28: Families (generated constructions)
 
 ### Request (Manfred, via the coordinator)
