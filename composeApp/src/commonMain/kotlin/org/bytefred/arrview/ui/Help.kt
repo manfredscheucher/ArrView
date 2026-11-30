@@ -94,7 +94,7 @@ private fun KeyLine(key: String, action: String) {
 }
 
 /** What arrangements of pseudocircles are (Welcome dialog and the first Help paragraph). */
-internal const val PSEUDOCIRCLES_INTRO = "ArrView is a viewer for arrangements of pseudocircles: closed curves where every " +
+internal const val PSEUDOCIRCLES_INTRO = "ArrView is a viewer for arrangements of pseudocircles: simple closed curves where every " +
     "two curves meet at most twice and cross at each meeting point. The curves need not be circles, hence " +
     "\"pseudo\"; only the combinatorics counts."
 
@@ -114,7 +114,7 @@ private val GENERAL_TEXT = listOf(
     "In menus a face is written as the circles of its sides in order around it, for example 1 2 1 3. " +
         "Pointing at a menu entry highlights its face in yellow, the outer face by its boundary. For a digon " +
         "create, its two sides are orange.",
-    "Right-click a face for its menu; on a Mac Ctrl+click, on touch screens long press. It has Flip triangle, " +
+    "Right-click a face for its menu; on a Mac Ctrl+click, on touch screens long press. It offers what applies: Flip triangle, " +
         "Collapse digon, one Create digon entry per pair of circles that can create a digon there, with a submenu " +
         "if there are several ways, and Make outer face, which draws that face around the rest. Drag to pan, zoom " +
         "with the wheel or by pinching.",
@@ -147,7 +147,7 @@ private val VISUALIZATION_TEXT = listOf(
     "Iterated: the first embedding has equal edge weights; then each edge weight grows with the edge's length " +
         "and the areas of its two faces, and the graph is embedded again, up to Max. iterations times, set in the " +
         "Settings widget. The outer face is a regular polygon. By default it is the face with the most symmetries, " +
-        "of those the largest, since a larger outer face gives a rounder drawing.",
+        "of those the one with the most sides, which gives a rounder drawing.",
     "References:",
 )
 
@@ -167,21 +167,22 @@ private val WIDGETS_TEXT = listOf(
         "and how many triples of pairwise crossing circles are Krupp or NonKrupp. Intersecting: every two circles " +
         "cross. Digon-free: no digon. Pseudo great circles: intersecting and every triple a Krupp. Cylindrical: " +
         "two faces are separated by every circle.",
-    "Encoding: the sequences, the model 1 and the model 2 sparse6 string, see Help > Formats; the round i next " +
+    "Encoding: the sequences, the model 1 and the model 2 sparse6 string, see Help > Formats; the i icon next " +
         "to each says what it encodes. Edit one and press Apply; ArrView checks the conditions of Linhart and " +
         "Ortner and says why invalid input is rejected. Revert brings back the current text, Copy puts a sparse6 " +
         "string on the clipboard. Model 1 exists only for intersecting arrangements.",
     "Intersections: the intersection graph, the circles as vertices 1 to n in their colours, an edge where two " +
         "circles cross. A dashed edge: the two circles do not cross but can create a digon. A yellow stripe marks " +
         "every pair that can create or collapse a digon, twice as strong if there are several ways; click it to " +
-        "do it. If there are several faces, a menu lists them, and a face with several ways opens a submenu. " +
+        "do it. If there are several ways, a menu lists them by face. " +
         "Below the graph: the possible digon creates and collapses, e.g. possible digon creates (3): 1 3 (x2), " +
         "2 4, 2 5. (x2) marks a pair with 2 ways. The entries are links: a click does what a click on the pair " +
         "in the graph does, and pointing at one highlights the pair and its faces.",
     "Triangles: the triangle hypergraph, the same vertices, and a transparent triangle for every triple of " +
         "circles that bounds a triangle face, so overlapping triangles add up to darker areas. A triple with two " +
-        "or more triangle faces is twice as strong. Click a triangle to flip it; where several are under the " +
-        "mouse, a menu lists them with their faces, with a submenu per triple if there are several triples. A " +
+        "or more triangle faces is twice as strong. Click a triangle to flip it. If its triple has several " +
+        "triangle faces or several triangles are under the mouse, a menu lists the faces, with a submenu per " +
+        "triple if there are several triples. A " +
         "triple is always written ascending, as in the menu title Flip a triangle of 1 2 3; the entries are the " +
         "faces in their own order around, e.g. 1 3 2. Below it: the possible triangle flips, e.g. possible " +
         "triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it, with a menu if there are " +
@@ -190,8 +191,8 @@ private val WIDGETS_TEXT = listOf(
         "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px; Export SVG... uses both. The schemes are " +
         ColorScheme.entries.dropLast(1).joinToString(", ") { it.label } + " and ${ColorScheme.entries.last().label}; " +
         "${ColorScheme.DEFAULT.label}, the default, is a " +
-        "fixed list of 12 colours, the others are computed from n. The scheme colours the curves, labels, SVG and " +
-        "the vertices of the graph views. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. The " +
+        "fixed list of 12 colours, the others are computed from n. The scheme colours the curves, their numbers " +
+        "and the vertices of the graph views. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. The " +
         "Layout group is about the drawing only, not the Layout of the View menu: Visualization, default " +
         "\"${DrawModel.MODEL2.option}\", see Help > Visualization, and Max. iterations, default " +
         "${LayoutSettings().maxIterations}. Reset to defaults resets everything in the widget.",
@@ -205,7 +206,7 @@ private val FORMATS_TEXT = listOf(
         "between two crossings, in the sparse6 format of nauty.",
     "Model 2 sparse6: the primal-dual graph, with a vertex per crossing, arc and face and an edge from every arc " +
         "to its two crossings and two faces, plus a leaf at every face vertex, so faces can be told apart. It " +
-        "works for every arrangement. The older encoding with marker hubs is read too.",
+        "works for every connected arrangement. The older encoding with marker hubs is read too.",
     "Both are the formats of the pseudocircles website, linked in Help > About ArrView. ArrView may number the " +
         "vertices differently, so its strings describe the same arrangements but need not be equal to the " +
         "website's.",

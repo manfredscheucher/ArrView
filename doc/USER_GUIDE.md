@@ -29,7 +29,7 @@ except where this manual says otherwise.
 
 ## Basics
 
-- An arrangement of pseudocircles is a set of closed curves where every two curves meet at most
+- An arrangement of pseudocircles is a set of simple closed curves where every two curves meet at most
   twice and cross at each meeting point. The curves need not be circles; only the combinatorics
   counts. ArrView shows connected arrangements: the union of the curves is connected.
 - The curves cut the plane into faces. A face with 3 sides is a triangle (filled light orange), one
@@ -40,7 +40,7 @@ except where this manual says otherwise.
   [Visualization](#visualization)). The drawing is computed in the background; until it is done,
   the previous one stays.
 - The outer face is drawn around the rest. By default it is the face with the most symmetries, of
-  those the largest (a larger outer face gives a rounder drawing).
+  those the one with the most sides, which gives a rounder drawing.
 
 ## The screen
 
@@ -69,16 +69,17 @@ All of these are in the Arrangement menu.
 **Examples...** lists the bundled arrangements as a tree: supergroups, their groups, then the sets.
 Everything starts collapsed. An open supergroup or group starts with what it is.
 
-- Database (all arrangements of n pseudocircles for small n, as in Table 1 of On Circularizability):
+- Database (all arrangements of each class for small n, as in Table 1 of On Circularizability):
   Great pseudocircles (n = 3 to 8), Intersecting, digon-free (3 to 6), Intersecting (2 to 5),
   Connected, digon-free (3 to 5), Connected (3 to 5).
 - Combinatorial properties: Minimum number of triangles, Maximum number of triangles, Maximum number
   of digons (n = 4 to 7), Digongraphs.
-- Non-circularizable (cannot be drawn with circles): n = 5 (connected, intersecting); n = 6,
+- Non-circularizable (cannot be drawn with circles): n = 5, connected; n = 6,
   digon-free intersecting; n = 6, intersecting with digons; n = 6, connected digon-free; n = 9, great.
 - Constructions: Füredi–Palásti (great pseudocircle arrangements with 2n(n-3)/3 triangles),
-  Triangle-saturated arrangements and colourings (every edge lies on exactly one triangle; in six of
-  them the crossings are drawn in their colours).
+  Triangle-saturated arrangements and colourings (every arc lies on exactly one triangle; in six of
+  them the crossings are drawn in their colours), and Koester's arrangement, whose crossings need 4
+  colours.
 
 - Families (generated for the n you choose, up to 42): Füredi–Palásti (n ≥ 3), Digon-free with
   ⌈4n/3⌉ triangles (n ≥ 6, the minimum, Felsner, Roch, Scheucher, Theorem 4). A selected family shows
@@ -121,9 +122,9 @@ such an edit.
 
 ## View and navigate
 
-- Zoom with the mouse wheel (at the pointer), by pinching, with `+`/`-`, or View → Zoom in / Zoom out.
+- Zoom with the mouse wheel (at the pointer), by pinching, with `+`/`-`, or View > Zoom in / Zoom out.
 - Pan by dragging, or with two fingers.
-- Fit: View → Fit, Home or `0`.
+- Fit: View > Fit, Home or `0`.
 - Until you zoom or pan, the drawing fits again whenever the canvas changes size (window, widgets,
   dividers, layout). Fit, loading, Apply and switching arrangements fit again and turn this back on.
   Flips, collapses, creates, undo and redo do not refit.
@@ -135,7 +136,7 @@ A click on a face does what can be done there:
 | Face | Click |
 |---|---|
 | Triangle | flip it |
-| Digon | collapse it: its two circles no longer cross there (refused if the arrangement would fall apart) |
+| Digon | collapse it: its two circles no longer cross (refused if the arrangement would fall apart) |
 | Face where two circles that do not cross both have a side | create a digon: one is pushed across the other, they cross twice |
 
 The outer face works the same. The face under the mouse is shaded, and when a click does something
@@ -215,8 +216,7 @@ where two circles cross. Above it: "k of m pairs cross".
 
 - A dashed edge: the two circles do not cross but can create a digon.
 - A yellow stripe marks every pair that can create or collapse a digon, twice as strong if there are
-  several ways. Click it to do it; with several ways a menu lists the faces (a face with several ways
-  opens a submenu).
+  several ways. Click it to do it; with several ways a menu lists them by face.
 - Below the graph: "possible digon creates (k): 1 3 (x2), 2 4" and "possible digon collapses (k):
   ...". "(xm)" marks a pair with m ways. Each entry is a link: a click does what a click on the pair
   does, and pointing at it highlights the pair and its faces.
@@ -227,8 +227,8 @@ The triangle hypergraph: the same vertices, and a transparent triangle for every
 that bounds a triangle face, so overlapping triangles add up to darker areas. A triple with two or
 more triangle faces is twice as strong. Above it: "k triangles on m triples".
 
-- Click a triangle to flip it. Where several are under the mouse, a menu lists them with their faces
-  (several triples: a submenu per triple).
+- Click a triangle to flip it. If its triple has several triangle faces or several triangles are
+  under the mouse, a menu lists the faces (several triples: a submenu per triple).
 - A triple is written ascending ("Flip a triangle of 1 2 3"); the menu entries are the faces in their
   own order around (e.g. `1 3 2`).
 - Below it: "possible triangle flips (k): 1 2 3 (x2), 1 2 4, ..."; click an entry to flip, pointing
@@ -244,21 +244,21 @@ The Settings widget has three groups and one "Reset to defaults" for all of them
 - Widgets: Max. widgets (default 2).
 - Layout, for the drawing only: Visualization (model 2, the default, or model 1) and Max. iterations
   (at least 1, default 50). The (i) of Layout names the papers, the (i) of Visualization opens
-  Help → Visualization.
+  Help > Visualization.
 
 ### Visualization
 
 - Model 2 (primal-dual graph, default): works for every connected arrangement and draws digons as
   regions.
 - Model 1 (primal graph, legacy): only for intersecting arrangements of at least 3 circles; a
-  digon's two circles touch at a point (blue dot).
+  digon's two circles touch along a short piece (blue dot).
 
 Choosing model 1 asks first ("Model 1 is the legacy view…", OK or Cancel, "Don't show again"). If
-the arrangement is not intersecting, it says so and stays on model 2. If any change (a collapse, a load, an
-undo, ...) leads to an arrangement that is not intersecting while model 1 is chosen, a notice says
+the arrangement is not intersecting or has fewer than 3 circles, it says so and stays on model 2. If any
+change (a collapse, a load, an undo, ...) leads to such an arrangement while model 1 is chosen, a notice says
 "Switching to model 2"; after OK it switches ("Don't show again" turns it off).
 
-Help → Visualization shows the primal, dual and primal-dual graph of the start example and explains
+Help > Visualization shows the primal, dual and primal-dual graph of the start example and explains
 the two models and the iteration.
 
 ![Help, Visualization](img/visualization.png)
@@ -317,7 +317,7 @@ in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S).
 - Model 1 sparse6: the dual graph of an intersecting arrangement (a vertex per face, an edge per arc)
   in nauty's sparse6 format.
 - Model 2 sparse6: the primal-dual graph (a vertex per crossing, arc and face) plus a leaf at every
-  face vertex; works for every arrangement. The older encoding with marker hubs is read too.
+  face vertex; works for every connected arrangement. The older encoding with marker hubs is read too.
 - Both sparse6 forms are the formats of the pseudocircles website. ArrView may number the vertices
   differently, so its strings describe the same arrangements but need not equal the website's.
 - JSON: `{"name": ..., "n": ..., "sequences": [[...], ...]}` (list i for circle i). `"mod1s6"` or

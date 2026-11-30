@@ -3,7 +3,7 @@
     {
       "id": "database",
       "title": "Database",
-      "description": "All arrangements of n pseudocircles for small n, as in Table 1 of On Circularizability.",
+      "description": "All arrangements of each class for small n, as in Table 1 of On Circularizability.",
       "groups": [
         {
           "id": "great",
@@ -21,7 +21,7 @@
         {
           "id": "intersecting-digonfree",
           "title": "Intersecting, digon-free",
-          "description": "Every two pseudocircles cross, and no cell is a digon.",
+          "description": "Every two pseudocircles cross, and no face is a digon.",
           "files": [
             "digonfree/all3_digonfree.json",
             "digonfree/all4_digonfree.json",
@@ -43,7 +43,7 @@
         {
           "id": "connected-digonfree",
           "title": "Connected, digon-free",
-          "description": "The union of the pseudocircles is connected, and no cell is a digon.",
+          "description": "The union of the pseudocircles is connected, and no face is a digon.",
           "files": [
             "connected/all3_digonfree.json",
             "connected/all4_digonfree.json",
@@ -70,7 +70,7 @@
         {
           "id": "min-triangles",
           "title": "Minimum number of triangles",
-          "description": "Digon-free arrangements with the fewest triangles; from n = 8 on fewer than Grünbaum's conjectured 2n - 4.",
+          "description": "Digon-free intersecting arrangements with the fewest triangles; from n = 8 on fewer than Grünbaum's 2n - 4.",
           "files": [
             "mintriangles/all5_df_8_triangles.json",
             "mintriangles/all6_df_8_triangles.json",
@@ -132,7 +132,7 @@
       "groups": [
         {
           "id": "nonr-5",
-          "title": "n = 5 (connected, intersecting)",
+          "title": "n = 5, connected",
           "description": "Non-circularizable connected arrangements of 5 pseudocircles; no. 1 is intersecting.",
           "files": [
             "named/n5_nonr_number1_intersecting.json",
@@ -177,7 +177,7 @@
         {
           "id": "nonr-9-great",
           "title": "n = 9, great",
-          "description": "Great pseudocircles from the non-Pappus arrangement of pseudolines.",
+          "description": "The arrangement of 9 great pseudocircles from the non-Pappus arrangement of pseudolines.",
           "files": [
             "named/n9_nonr_pappus.json"
           ]
@@ -206,7 +206,7 @@
         {
           "id": "colorings",
           "title": "Triangle-saturated arrangements and colourings",
-          "description": "Every edge lies on exactly one triangle; crossings shown in their 3 colours. Koester's arrangement needs 4.",
+          "description": "Triangle-saturated arrangements with their 3-coloured crossings, and Koester's, which needs 4 colours.",
           "files": [
             "colorings/n6_triangle_sat_no1_great.json",
             "colorings/n6_triangle_sat_no2.json",

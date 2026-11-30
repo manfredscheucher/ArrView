@@ -6,12 +6,13 @@ Requests and decisions. Newest first.
 
 Request (Manfred, via the coordinator): one common help pattern for ArrView and PoCoView: General, the
 domain page(s), Widgets, Formats, Keyboard shortcuts. ArrView keeps its pages (General, Visualization,
-Widgets, Formats, Keyboard shortcuts). Fix clear errors; no parentheses in the help, Welcome and About
-texts; correct the Welcome text, since a digon click is not a flip and creating a digon was missing.
+Widgets, Formats, Keyboard shortcuts). Fix clear errors; prefer clauses where they explain better than
+parentheses, keep the justified ones (Manfred's clarification: parentheses are not banned); correct the
+Welcome text, since a digon click is not a flip and creating a digon was missing.
 
 Decisions:
 - Welcome: "Change an arrangement by clicking faces: flip a triangle, collapse or create a digon, and
-  explore and visualise its combinatorial properties." About: "... by triangle flips, digon collapses
+  explore and visualize its combinatorial properties." About: "... by triangle flips, digon collapses
   and digon creates."
 - "An open supergroup or group says what it is" was false for Combinatorial properties, Constructions and
   the Non-circularizable groups: they got one-line descriptions in `composeApp/examples/index.json`
@@ -23,14 +24,21 @@ Decisions:
   widget's Layout group is about the drawing only.
 - Formats page lists the extensions Open file accepts (from `LOAD_EXTENSIONS`); "plain sparse6 lines,
   model 1 or model 2".
-- Parentheses removed from Help pages, figure captions, Welcome, About and the paper citations
-  ("Discrete & Computational Geometry, 2021."). Kept: the quoted list format of the graph views
-  ("possible digon creates (3): 1 3 (x2)") and "(modified)" in the version line, which is shared by
-  all apps. The About source line reads "The code is open source, MIT license: github.com/...", as in
+- Parenthesized asides in the Help pages and figure captions rewritten as clauses. Kept: the
+  citation years, the quoted list format of the graph views ("possible digon creates (3): 1 3 (x2)")
+  and "(modified)" in the version line. The About source line reads "The code is open source, MIT license: github.com/...", as in
   PoCoView.
-- As PoCoView: menu items are written with their dots ("Save file..."), "-ize" spelling (visualize,
-  colour and centre stay British), and HelpClaimsTest.plainText checks every Help page, Welcome and
-  About: ASCII only, no parentheses, no "....".
+- As PoCoView: menu items are written with their dots ("Save file..."), "-ize" spelling (visualize;
+  color/center follow in a separate sweep over all apps), and HelpClaimsTest.plainText checks every
+  Help page, Welcome and About: ASCII only, no "....".
+- From the fresh review: default outer face is "of those the one with the most sides" (Symmetry.kt),
+  not the largest; triangle clicks open a menu also when the triple has several triangle faces; the
+  intersection graph's menu lists the ways by face; model 2 works for every connected arrangement;
+  pseudocircles are simple closed curves; the model 1 dialogs say "at least 3 circles" (n = 2 is
+  intersecting but has no model 1). index.json: Database is all arrangements of each class,
+  min-triangles is digon-free intersecting, the colorings group names Koester's arrangement, which is
+  not triangle-saturated, "n = 5, connected" instead of "n = 5 (connected, intersecting)", "face" not
+  "cell".
 
 ## 2026-11-30: About layout, same in all apps
 

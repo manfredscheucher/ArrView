@@ -112,9 +112,9 @@ private fun ModelDialogView(state: AppState, dialog: ModelDialog) {
 
 /** The text of a model dialog (also checked by the tests). */
 internal fun modelDialogText(dialog: ModelDialog): String = when (dialog) {
-    ModelDialog.Confirm -> "Model 1 is the legacy view. It can only show intersecting arrangements."
-    ModelDialog.NotIntersecting -> "Model 1 can only show intersecting arrangements. This arrangement is not intersecting."
-    is ModelDialog.Fallback -> "The arrangement is no longer intersecting. Switching to model 2."
+    ModelDialog.Confirm -> "Model 1 is the legacy view. It can only show intersecting arrangements of at least 3 circles."
+    ModelDialog.NotIntersecting -> "Model 1 can only show intersecting arrangements of at least 3 circles. This arrangement is not one."
+    is ModelDialog.Fallback -> "Model 1 cannot show this arrangement any more. Switching to model 2."
 }
 
 /** The "Don't show again" checkbox of a dialog; the label toggles too. */
@@ -356,10 +356,10 @@ internal const val ABOUT = "ArrView is a Kotlin viewer for arrangements of pseud
 private const val LINHART_ORTNER = "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v11i1r30"
 
 internal val PAPERS = listOf(
-    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: Triangles and Drawings. Discrete & Computational Geometry, 2021.",
-    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: On Circularizability. Discrete & Computational Geometry, 2020.",
+    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: Triangles and Drawings. Discrete & Computational Geometry (2021).",
+    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: On Circularizability. Discrete & Computational Geometry (2020).",
     "J. Linhart, R. Ortner: On the combinatorial structure of arrangements of oriented pseudocircles. " +
-        "Electronic Journal of Combinatorics 11, 2004, #R30.",
+        "Electronic Journal of Combinatorics 11 (2004), #R30.",
 )
 
 /** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */

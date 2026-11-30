@@ -113,7 +113,7 @@ class HelpClaimsTest {
         assertSays(HelpPage.GENERAL, "Triangles are filled light orange, digons light blue.")
         assertTrue(helpText(HelpPage.GENERAL).first().startsWith("$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected."))
         assertEquals(
-            "ArrView is a viewer for arrangements of pseudocircles: closed curves where every two curves meet at most " +
+            "ArrView is a viewer for arrangements of pseudocircles: simple closed curves where every two curves meet at most " +
                 "twice and cross at each meeting point. The curves need not be circles, hence \"pseudo\"; only the " +
                 "combinatorics counts. Change an arrangement by clicking faces: flip a triangle, collapse or create a " +
                 "digon, and explore and visualize its combinatorial properties.",
@@ -245,14 +245,11 @@ class HelpClaimsTest {
 
     @Test
     fun plainText() {
-        // as PoCoView: ASCII only, no parentheses, no "...." (a menu item with its dots ending a sentence);
-        // only the quoted list format of the graph views keeps parentheses: "possible digon creates (3): 1 3 (x2)"
-        val literal = Regex("""\((\d+|x\d+)\)""")
+        // as PoCoView: ASCII only, no "...." (a menu item with its dots ending a sentence)
         val texts = pages.mapKeys { it.key.title } +
             mapOf("Welcome" to WELCOME_TEXT, "About" to "$ABOUT $SOURCE_CODE_LINE", "Papers" to PAPERS.joinToString(" "))
         for ((where, text) in texts) {
             assertEquals("", text.filter { it.code !in 32..126 }, "non-ASCII characters in $where")
-            assertEquals("", literal.replace(text, "").filter { it == '(' || it == ')' }, "parentheses in $where")
             assertTrue("...." !in text, "\"....\" in $where")
         }
         assertSays(HelpPage.WIDGETS, "possible digon creates (3): 1 3 (x2), 2 4, 2 5.")
