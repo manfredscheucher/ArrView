@@ -399,7 +399,7 @@ class MenusAndDialogsUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         menu("Help", "About ArrView...")
-        onNodeWithText("ArrView on GitHub").assertExists()
+        onNodeWithText("github.com/manfredscheucher/ArrView").assertExists()
         onNodeWithText("Linhart and Ortner at EJC").assertExists()
         onNodeWithText("Literature").assertExists()
         onNodeWithText("Built: ", substring = true).assertDoesNotExist()
@@ -419,7 +419,7 @@ class MenusAndDialogsUiTest {
         onNodeWithText("ArrView (MIT)").assertDoesNotExist()
         onNodeWithText("OK").performClick()
         waitForIdle()
-        onNodeWithText("ArrView on GitHub").assertDoesNotExist()
+        onNodeWithText("github.com/manfredscheucher/ArrView").assertDoesNotExist()
     }
 
     @Test

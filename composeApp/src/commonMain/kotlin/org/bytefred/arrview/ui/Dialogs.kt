@@ -305,7 +305,7 @@ private fun SetsLoadedDialog(state: AppState, count: Int) {
     )
 }
 
-/** About: description, feedback box, project links and literature, build identity, license texts. */
+/** About: description, source code link, related links and literature, terms (web), version, license texts, feedback box last. */
 @Composable
 private fun AboutDialog(close: () -> Unit) = AlertDialog(
     onDismissRequest = close,
@@ -315,9 +315,9 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
         ScrollColumn(Modifier.heightIn(max = 520.dp)) {
             Text(ABOUT, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            FeedbackBox("ArrView is in early development. Feedback is very welcome:")
+            SourceCodeLine("https://github.com/manfredscheucher/ArrView")
             Spacer(Modifier.height(8.dp))
-            LinkText("ArrView on GitHub", "https://github.com/manfredscheucher/ArrView", MaterialTheme.typography.bodyMedium)
+            Text("Related links", style = MaterialTheme.typography.titleSmall)
             LinkText("Arrangements of pseudocircles (website, data and formats)", PSEUDOCIRCLES_WEBSITE, MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Text("Literature", style = MaterialTheme.typography.titleSmall)
@@ -343,12 +343,14 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
                     Text(notice.text, style = MaterialTheme.typography.bodySmall)
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            FeedbackBox("Interesting arrangements, ideas or general feedback?")
         }
     },
 )
 
-private const val ABOUT = "ArrView shows arrangements of pseudocircles, draws them with iterated Tutte embeddings and " +
-    "lets you change them by triangle flips and digon collapses. The examples come from the pseudocircles website."
+private const val ABOUT = "ArrView is a Kotlin viewer for arrangements of pseudocircles: it draws them with iterated " +
+    "Tutte embeddings and lets you change them by triangle flips and digon collapses."
 
 
 private const val LINHART_ORTNER = "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v11i1r30"
