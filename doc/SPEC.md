@@ -25,8 +25,12 @@ Decisions:
   model 1 or model 2".
 - Parentheses removed from Help pages, figure captions, Welcome, About and the paper citations
   ("Discrete & Computational Geometry, 2021."). Kept: the quoted list format of the graph views
-  ("possible digon creates (3): 1 3 (x2)"), Manfred's confirmed "The code is open source (MIT): ..."
-  line, and "(modified)" in the version line, which is shared by all apps.
+  ("possible digon creates (3): 1 3 (x2)") and "(modified)" in the version line, which is shared by
+  all apps. The About source line reads "The code is open source, MIT license: github.com/...", as in
+  PoCoView.
+- As PoCoView: menu items are written with their dots ("Save file..."), "-ize" spelling (visualize,
+  colour and centre stay British), and HelpClaimsTest.plainText checks every Help page, Welcome and
+  About: ASCII only, no parentheses, no "....".
 
 ## 2026-11-30: About layout, same in all apps
 

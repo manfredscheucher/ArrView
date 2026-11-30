@@ -116,7 +116,7 @@ class HelpClaimsTest {
             "ArrView is a viewer for arrangements of pseudocircles: closed curves where every two curves meet at most " +
                 "twice and cross at each meeting point. The curves need not be circles, hence \"pseudo\"; only the " +
                 "combinatorics counts. Change an arrangement by clicking faces: flip a triangle, collapse or create a " +
-                "digon, and explore and visualise its combinatorial properties.",
+                "digon, and explore and visualize its combinatorial properties.",
             WELCOME_TEXT,
         )
         assertTrue(WELCOME_TEXT.all { it.code in 32..126 }, "ASCII only")
@@ -197,13 +197,13 @@ class HelpClaimsTest {
     fun settingsWidget() {
         assertSays(HelpPage.WIDGETS, "The schemes are Standard, rainbow and rainbow2; Standard, the default, is a fixed list of 12 colours")
         assertEquals("Standard", ColorScheme.DEFAULT.label)
-        assertSays(HelpPage.WIDGETS, "line width, default 5 px, also used in Export SVG.")
+        assertSays(HelpPage.WIDGETS, "line width, default 5 px; Export SVG... uses both.")
         assertSays(HelpPage.WIDGETS, "Reset to defaults resets everything in the widget.")
     }
 
     @Test
     fun savedFileFormat() {
-        assertSays(HelpPage.FORMATS, "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i")
+        assertSays(HelpPage.FORMATS, "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i")
         val json = arrangementFile("x", Arrangement.krupp(), FileFormat.JSON)
         val root = parseJson(json) as Map<*, *>
         assertEquals(listOf("name", "n", "sequences"), root.keys.toList())
@@ -244,13 +244,16 @@ class HelpClaimsTest {
     }
 
     @Test
-    fun noParenthesesInTheTexts() {
-        // only the quoted list format of the graph views keeps them: "possible digon creates (3): 1 3 (x2)"
+    fun plainText() {
+        // as PoCoView: ASCII only, no parentheses, no "...." (a menu item with its dots ending a sentence);
+        // only the quoted list format of the graph views keeps parentheses: "possible digon creates (3): 1 3 (x2)"
         val literal = Regex("""\((\d+|x\d+)\)""")
-        val texts = pages.mapKeys { it.key.title } + mapOf("Welcome" to WELCOME_TEXT, "About" to ABOUT, "Papers" to PAPERS.joinToString(" "))
+        val texts = pages.mapKeys { it.key.title } +
+            mapOf("Welcome" to WELCOME_TEXT, "About" to "$ABOUT $SOURCE_CODE_LINE", "Papers" to PAPERS.joinToString(" "))
         for ((where, text) in texts) {
-            val bad = literal.replace(text, "").filter { it == '(' || it == ')' }
-            assertEquals("", bad, "parentheses in $where")
+            assertEquals("", text.filter { it.code !in 32..126 }, "non-ASCII characters in $where")
+            assertEquals("", literal.replace(text, "").filter { it == '(' || it == ')' }, "parentheses in $where")
+            assertTrue("...." !in text, "\"....\" in $where")
         }
         assertSays(HelpPage.WIDGETS, "possible digon creates (3): 1 3 (x2), 2 4, 2 5.")
     }
@@ -274,7 +277,7 @@ class HelpClaimsTest {
     @Test
     fun openFileExtensions() {
         assertEquals(listOf("json", "txt", "enc", "mod1s6", "mod2s6", "s6"), LOAD_EXTENSIONS)
-        assertSays(HelpPage.FORMATS, "Open file accepts .json, .txt, .enc, .mod1s6, .mod2s6 and .s6 files.")
+        assertSays(HelpPage.FORMATS, "Open file... accepts .json, .txt, .enc, .mod1s6, .mod2s6 and .s6 files.")
         assertTrue("`.json`, `.txt`, `.enc`, `.mod1s6`, `.mod2s6` and `.s6`" in flatGuide)
     }
 

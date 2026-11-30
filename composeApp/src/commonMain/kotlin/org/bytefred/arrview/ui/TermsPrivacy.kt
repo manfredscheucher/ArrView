@@ -77,9 +77,12 @@ internal const val TERMS_PARAGRAPH = "There is no guarantee of correctness or av
     "I'll do my best to keep this site running and to fix problems. If you experience problems or have general " +
     "feedback or ideas, please let me know!"
 
-/** About line "The code is open source (MIT): github.com/..."; the link is inline, so it wraps with the text. */
+/** The About line before the source link (same in all apps). */
+internal const val SOURCE_CODE_LINE = "The code is open source, MIT license: "
+
+/** About line "The code is open source, MIT license: github.com/..."; the link is inline, so it wraps with the text. */
 @Composable
 fun SourceCodeLine(url: String) {
     val label = url.removePrefix("https://")
-    LinkParagraph("The code is open source (MIT): $label", listOf(label to url), MaterialTheme.typography.bodyMedium)
+    LinkParagraph(SOURCE_CODE_LINE + label, listOf(label to url), MaterialTheme.typography.bodyMedium)
 }

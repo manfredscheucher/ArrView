@@ -100,7 +100,7 @@ internal const val PSEUDOCIRCLES_INTRO = "ArrView is a viewer for arrangements o
 
 /** The Welcome dialog's text (Manfred's wording). */
 internal const val WELCOME_TEXT = "$PSEUDOCIRCLES_INTRO Change an arrangement by clicking faces: flip a triangle, " +
-    "collapse or create a digon, and explore and visualise its combinatorial properties."
+    "collapse or create a digon, and explore and visualize its combinatorial properties."
 
 private val GENERAL_TEXT = listOf(
     "$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected. " +
@@ -187,7 +187,7 @@ private val WIDGETS_TEXT = listOf(
         "triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it, with a menu if there are " +
         "several triangles; pointing at one highlights the triple and its faces.",
     "Settings: three groups, Display, Widgets and Layout. Display: the colour scheme of the circles and the line " +
-        "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px, also used in Export SVG. The schemes are " +
+        "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px; Export SVG... uses both. The schemes are " +
         ColorScheme.entries.dropLast(1).joinToString(", ") { it.label } + " and ${ColorScheme.entries.last().label}; " +
         "${ColorScheme.DEFAULT.label}, the default, is a " +
         "fixed list of 12 colours, the others are computed from n. The scheme colours the curves, labels, SVG and " +
@@ -209,15 +209,15 @@ private val FORMATS_TEXT = listOf(
     "Both are the formats of the pseudocircles website, linked in Help > About ArrView. ArrView may number the " +
         "vertices differently, so its strings describe the same arrangements but need not be equal to the " +
         "website's.",
-    "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, plus " +
-        "\"crossingColors\" if the crossings are coloured, or the sequences as text. Open file and Import read " +
+    "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, plus " +
+        "\"crossingColors\" if the crossings are coloured, or the sequences as text. Open file... and Import... read " +
         "both, JSON also with \"mod1s6\" or \"mod2s6\" instead of \"sequences\", and plain sparse6 lines, model 1 " +
         "or model 2.",
-    "Open file accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +
+    "Open file... accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +
         " and .${LOAD_EXTENSIONS.last()} files.",
     "A file with several arrangements, for example one sparse6 string per line or a JSON object with " +
         "\"arrangements\" like the example files, is shown one arrangement at a time: < and > in the toolbar or " +
-        "PageUp and PageDown step through it, and Save file writes all of them.",
+        "PageUp and PageDown step through it, and Save file... writes all of them.",
 )
 
 /** The keyboard shortcuts page: key and action (doc/USER_GUIDE.md has the same list). */
