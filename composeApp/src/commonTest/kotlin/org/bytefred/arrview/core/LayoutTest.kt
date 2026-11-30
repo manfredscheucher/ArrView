@@ -141,7 +141,7 @@ class LayoutTest {
         }
     }
 
-    /** A point inside a simple polygon: the midpoint of the longest horizontal chord through its centre height. */
+    /** A point inside a simple polygon: the midpoint of the longest horizontal chord through its center height. */
     private fun innerPoint(poly: List<Point>): Point {
         val y = (poly.minOf { it.y } + poly.maxOf { it.y }) / 2 + 1e-7
         val xs = poly.indices.mapNotNull { i ->
@@ -186,7 +186,7 @@ class LayoutTest {
     }
 
     /**
-     * The control points of every curve are draw7.sage's: per vertex v1 of the circle (neighbours v0,
+     * The control points of every curve are draw7.sage's: per vertex v1 of the circle (neighbors v0,
      * v2) `xl = v1 + l0 (v0 - v1)`, `v1`, `xr = v1 + l2 (v2 - v1)`, `l = sqrt(min(distances[v1]) / d) / 3`,
      * recomputed here from the positions and the circles' crossing orders.
      */

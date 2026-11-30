@@ -63,7 +63,7 @@ internal val figureOuter: OuterRoutes by lazy { outerRoutes(figureDrawing) }
 /** The size of a figure on the Help page. */
 val FIGURE_SIZE = 280.dp
 
-/** One graph of [GraphKind] over the faint model 2 curves of the start example, in the colours of [scheme]. */
+/** One graph of [GraphKind] over the faint model 2 curves of the start example, in the colors of [scheme]. */
 @Composable
 fun GraphFigure(kind: GraphKind, scheme: ColorScheme, modifier: Modifier = Modifier.size(FIGURE_SIZE)) {
     val d = figureDrawing
@@ -154,7 +154,7 @@ internal class OuterRoutes(val vertex: Point, val edges: Map<Int, List<Point>>) 
 
 /**
  * Routes the edges of the outer cell around [d] without crossings. The vertex goes into the widest
- * angular gap between the outer arcs' middles, seen from the centre c. Each edge leaves its arc
+ * angular gap between the outer arcs' middles, seen from the center c. Each edge leaves its arc
  * radially, runs on its own circle around c towards the vertex (the farther from the vertex, the
  * larger the circle, so it passes outside the nearer edges) and ends in a straight line to the vertex.
  */

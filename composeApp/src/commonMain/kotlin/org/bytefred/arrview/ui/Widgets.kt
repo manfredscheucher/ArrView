@@ -250,7 +250,7 @@ internal class VertexCircle(val n: Int, width: Float, height: Float, val label: 
 /** The vertex circle of a graph view canvas of [size] pixels (labels need [GRAPH_LABEL] around it). */
 internal fun Density.vertexCircle(n: Int, size: Size) = VertexCircle(n, size.width, size.height, GRAPH_LABEL.toPx())
 
-/** The vertices as dots with their labels in the circle colours. */
+/** The vertices as dots with their labels in the circle colors. */
 private fun DrawScope.drawVertices(circle: VertexCircle, measurer: TextMeasurer, scheme: ColorScheme) {
     for (c in 0 until circle.n) {
         val color = scheme.color(c, circle.n)
@@ -269,7 +269,7 @@ internal fun segmentDistance(p: Offset, a: Offset, b: Offset): Float {
 }
 
 /**
- * K_n on a circle, labelled 1..n in the circle colours; an edge where two circles cross, dashed
+ * K_n on a circle, labeled 1..n in the circle colors; an edge where two circles cross, dashed
  * where they do not cross but can create a digon. A yellow stripe behind every pair that can
  * create or collapse a digon (twice as strong if there are several ways); a click on it does it,
  * or opens a menu of the cells.
@@ -552,7 +552,7 @@ private val HYPEREDGE_LINE = Color(0x66FB8C00)
 private val GRAPH_SIZE = 240.dp
 
 /**
- * Display (colour scheme, line width), Widgets (how many are open) and Layout (visualization, max.
+ * Display (color scheme, line width), Widgets (how many are open) and Layout (visualization, max.
  * iterations), each under a heading as PoCoView's widget subgroups, and one Reset to defaults for
  * all of it. The explanations are behind (i) icons.
  */
@@ -562,7 +562,7 @@ private fun SettingsWidget(state: AppState) {
     val openDialog = LocalOpenDialog.current
     Text("Display", style = MaterialTheme.typography.titleSmall)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Colour scheme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text("Color scheme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         SelectField(null, state.colorScheme.label, ColorScheme.entries, { it.label }, Modifier.width(150.dp).testTag("color-scheme")) {
             state.colorScheme = it
         }
@@ -607,7 +607,7 @@ private fun SettingsWidget(state: AppState) {
     OutlinedButton(onClick = state::resetSettings) { Text("Reset to defaults") }
 }
 
-/** A setting: its name on the left, the control on the right (as the colour scheme row). */
+/** A setting: its name on the left, the control on the right (as the color scheme row). */
 @Composable
 private fun SettingRow(label: String, control: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 2.dp)) {

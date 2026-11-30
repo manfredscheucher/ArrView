@@ -107,7 +107,7 @@ class VertexEdgeFaceGraph(val primal: PrimalGraph) {
             rotation.add(intArrayOf(2 * (4 * e + 1) + 1, 2 * (4 * e + 3), 2 * (4 * e) + 1, 2 * (4 * e + 2)))
         }
         for (face in g.faces) {
-            // the face is walked clockwise, so ccw around its centre is the reverse order
+            // the face is walked clockwise, so ccw around its center is the reverse order
             rotation.add(face.reversed().map { a -> 2 * (4 * (a / 2) + 2 + a % 2) + 1 }.toIntArray())
         }
         graph = PlaneGraph(crossingCount + arcCount + faceCount, ends, rotation)

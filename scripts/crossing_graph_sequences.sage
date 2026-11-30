@@ -12,10 +12,10 @@ path = sys.argv[1]
 G = Graph(open(path).read().strip())
 assert G.is_planar(set_embedding=True), "not planar"
 assert all(d == 4 for d in G.degree()), "not 4-regular"
-emb = G.get_embedding()  # neighbours in clockwise order
+emb = G.get_embedding()  # neighbors in clockwise order
 rot = {v: list(reversed(emb[v])) for v in emb}  # counter-clockwise
 
-# a dart (u, v): travel from u to v; straight ahead at v continues to the opposite neighbour
+# a dart (u, v): travel from u to v; straight ahead at v continues to the opposite neighbor
 def straight(u, v):
     i = rot[v].index(u)
     return rot[v][(i + 2) % 4]
@@ -36,7 +36,7 @@ for u in G.vertices():
         assert (a, b) == (u, v)
         circles.append(cyc)
 n = len(circles)
-# at every vertex: which circles pass, and their outgoing neighbour there
+# at every vertex: which circles pass, and their outgoing neighbor there
 at = {}
 for c, cyc in enumerate(circles):
     for i, v in enumerate(cyc):

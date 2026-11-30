@@ -55,7 +55,7 @@ class ExamplesTest {
     }
 
     @Test
-    fun everyBundledFileIsInTheCatalogue() {
+    fun everyBundledFileIsInTheCatalog() {
         val paths = Examples.sets.map { it.path } + Examples.INDEX
         assertEquals(GeneratedExamples.FILES.keys, paths.toSet())
         assertEquals(paths.size, paths.toSet().size)

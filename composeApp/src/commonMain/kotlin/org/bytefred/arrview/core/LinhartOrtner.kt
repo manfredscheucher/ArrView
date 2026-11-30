@@ -164,7 +164,7 @@ object LinhartOrtner {
 
     /**
      * Connected components of the walk graph of Definition 2.3 (entries joined to their list
-     * neighbours and to their partner) without the entries `±(j+1)`. Removed entries get -1.
+     * neighbors and to their partner) without the entries `±(j+1)`. Removed entries get -1.
      */
     private fun componentsAvoiding(arr: Arrangement, j: Int): IntArray {
         val parent = IntArray(arr.size) { it }

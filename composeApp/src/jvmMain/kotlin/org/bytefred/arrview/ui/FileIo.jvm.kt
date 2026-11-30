@@ -61,7 +61,7 @@ actual fun rememberFileSaver(
 internal fun replaceQuestion(name: String) = "$name already exists. Replace it?"
 
 /**
- * The file to save to (Save file and Export SVG): [choose] shows the save dialog (null: cancelled);
+ * The file to save to (Save file and Export SVG): [choose] shows the save dialog (null: canceled);
  * an existing file is only taken if [confirmReplace] says yes, else the dialog shows again.
  */
 internal fun chooseSaveFile(choose: () -> File?, exists: (File) -> Boolean, confirmReplace: (File) -> Boolean): File? {

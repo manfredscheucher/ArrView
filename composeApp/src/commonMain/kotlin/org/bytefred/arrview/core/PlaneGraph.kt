@@ -30,8 +30,8 @@ class PlaneGraph(
     /** The two ends of edge [e]. */
     fun edge(e: Int): Pair<Int, Int> = ends[2 * e] to ends[2 * e + 1]
 
-    /** The neighbours of [v] in counter-clockwise order (with repetitions for multiple edges). */
-    fun neighbours(v: Int): List<Int> = rotation[v].map(::head)
+    /** The neighbors of [v] in counter-clockwise order (with repetitions for multiple edges). */
+    fun neighbors(v: Int): List<Int> = rotation[v].map(::head)
 
     private val rotationIndex: IntArray by lazy {
         IntArray(dartCount).also { index -> for (r in rotation) r.forEachIndexed { i, a -> index[a] = i } }

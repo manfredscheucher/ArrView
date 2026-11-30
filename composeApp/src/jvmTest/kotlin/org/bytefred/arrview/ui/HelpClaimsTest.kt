@@ -109,7 +109,7 @@ class HelpClaimsTest {
     }
 
     @Test
-    fun faceColours() {
+    fun faceColors() {
         assertSays(HelpPage.GENERAL, "Triangles are filled light orange, digons light blue.")
         assertTrue(helpText(HelpPage.GENERAL).first().startsWith("$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected."))
         assertEquals(
@@ -155,7 +155,7 @@ class HelpClaimsTest {
         assertEquals(0.5f..8f, AppState.LINE_WIDTH_RANGE)
         assertEquals(5f, AppState.DEFAULT_LINE_WIDTH)
         assertEquals(listOf("Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
-        assertTrue("Colour scheme (Standard, the default, a fixed list of 12 colours; rainbow and rainbow2, computed from n)" in flatGuide)
+        assertTrue("Color scheme (Standard, the default, a fixed list of 12 colors; rainbow and rainbow2, computed from n)" in flatGuide)
     }
 
     @Test
@@ -195,7 +195,7 @@ class HelpClaimsTest {
 
     @Test
     fun settingsWidget() {
-        assertSays(HelpPage.WIDGETS, "The schemes are Standard, rainbow and rainbow2; Standard, the default, is a fixed list of 12 colours")
+        assertSays(HelpPage.WIDGETS, "The schemes are Standard, rainbow and rainbow2; Standard, the default, is a fixed list of 12 colors")
         assertEquals("Standard", ColorScheme.DEFAULT.label)
         assertSays(HelpPage.WIDGETS, "line width, default 5 px; Export SVG... uses both.")
         assertSays(HelpPage.WIDGETS, "Reset to defaults resets everything in the widget.")

@@ -147,7 +147,7 @@ class IteratedTutte(private val problem: TutteProblem, private val settings: Lay
         convexHullArea(cycle.map { Point(positions[2 * it], positions[2 * it + 1]) })
 
     /**
-     * Solves the Tutte system (every free vertex at the weighted barycentre of its neighbours)
+     * Solves the Tutte system (every free vertex at the weighted barycenter of its neighbors)
      * with Jacobi-preconditioned conjugate gradients, starting from the current positions.
      * Returns false (and keeps the positions) if the result is not finite.
      */
@@ -159,7 +159,7 @@ class IteratedTutte(private val problem: TutteProblem, private val settings: Lay
         }
         val result = positions.copyOf()
         for (coord in 0..1) {
-            // b: the pull of the fixed neighbours
+            // b: the pull of the fixed neighbors
             val b = DoubleArray(v)
             for (e in 0 until problem.edgeCount) {
                 val a = edges[2 * e]
@@ -176,7 +176,7 @@ class IteratedTutte(private val problem: TutteProblem, private val settings: Lay
         return true
     }
 
-    /** `A x` for the free vertices: `diag x_i - sum of w_ij x_j` over free neighbours `j`. */
+    /** `A x` for the free vertices: `diag x_i - sum of w_ij x_j` over free neighbors `j`. */
     private fun multiply(x: DoubleArray, diag: DoubleArray, out: DoubleArray) {
         for (i in 0 until v) out[i] = if (fixed[i]) 0.0 else diag[i] * x[i]
         for (e in 0 until problem.edgeCount) {

@@ -89,10 +89,10 @@ class ExampleSet internal constructor(
     /** Member [index], decoded. */
     fun arrangement(index: Int): Arrangement = member(index).arrangement
 
-    /** Whether the members come with colours of their crossings. */
+    /** Whether the members come with colors of their crossings. */
     val hasColors: Boolean get() = members.any { CROSSING_COLORS_KEY in it }
 
-    /** The colour word of every crossing entry of member [index] (in the order of its sequences), or null. */
+    /** The color word of every crossing entry of member [index] (in the order of its sequences), or null. */
     fun colors(index: Int): List<String>? = member(index).colors
 
     /** The name of member [index]: the set's name, with `#<index + 1>` for lists. */
@@ -110,7 +110,7 @@ data class ExampleRef(val set: ExampleSet, val index: Int) {
 }
 
 /**
- * The catalogue of bundled examples (`composeApp/examples/index.json`): supergroups, their groups, the
+ * The catalog of bundled examples (`composeApp/examples/index.json`): supergroups, their groups, the
  * sets of each group. Data provenance and the schema: `doc/DEVELOPMENT.md`.
  */
 object Examples {
@@ -219,7 +219,7 @@ object Examples {
     /** The set with the given [name] (its first listing), or null. */
     fun byName(name: String): ExampleSet? = sets.firstOrNull { it.name == name }
 
-    /** The sets of [group], in catalogue order. */
+    /** The sets of [group], in catalog order. */
     fun inGroup(group: ExampleGroup): List<ExampleSet> = listings.filter { it.group == group }
 
     /** The example shown at start (to be confirmed by Manfred, see doc/SPEC.md). */

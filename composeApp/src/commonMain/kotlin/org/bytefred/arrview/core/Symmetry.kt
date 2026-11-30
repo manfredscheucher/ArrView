@@ -55,7 +55,7 @@ internal object Symmetry {
  * The map automorphisms of plane graph [g] (mirror images included), as permutations of its darts:
  * `phi(reverse a) = reverse phi(a)` and `phi(next around a) = next around phi(a)` (the previous one
  * for a mirror image). Every one is fixed by the image of dart 0 and the orientation, so every dart
- * is tried as that image (a breadth-first pass, which fails early when the neighbourhoods differ).
+ * is tried as that image (a breadth-first pass, which fails early when the neighborhoods differ).
  * For a 3-connected graph these are all its graph automorphisms (Whitney), which sage counts.
  */
 fun mapAutomorphisms(g: PlaneGraph): List<IntArray> {

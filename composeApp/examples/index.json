@@ -205,8 +205,8 @@
         },
         {
           "id": "colorings",
-          "title": "Triangle-saturated arrangements and colourings",
-          "description": "Triangle-saturated arrangements with their 3-coloured crossings, and Koester's, which needs 4 colours.",
+          "title": "Triangle-saturated arrangements and colorings",
+          "description": "Triangle-saturated arrangements with their 3-colored crossings, and Koester's, which needs 4 colors.",
           "files": [
             "colorings/n6_triangle_sat_no1_great.json",
             "colorings/n6_triangle_sat_no2.json",

@@ -21,8 +21,8 @@ class OperationsTest {
             assertEquals(canon, arr.mirrored().canonical)
             for (c in 0 until arr.n) assertEquals(canon, arr.reversed(c).canonical)
             val perm = (0 until arr.n).reversed().toList()
-            assertEquals(canon, arr.relabelled(perm).canonical)
-            assertEquals(canon, arr.relabelled(perm).reversed(0).mirrored().canonical)
+            assertEquals(canon, arr.relabeled(perm).canonical)
+            assertEquals(canon, arr.relabeled(perm).reversed(0).mirrored().canonical)
         }
         assertNotEquals(four.canonical, Arrangement.krupp().canonical)
     }

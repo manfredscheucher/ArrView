@@ -1,7 +1,7 @@
 {
   "name": "n16-great-triangle-saturated-simmons",
   "n": 16,
-  "group": "Triangle-saturated arrangements and colourings",
+  "group": "Triangle-saturated arrangements and colorings",
   "label": "n = 16, great, Simmons",
   "description": "Simmons' triangle-saturated arrangement of 16 great pseudocircles.",
   "links": [

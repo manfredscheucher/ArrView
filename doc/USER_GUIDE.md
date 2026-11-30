@@ -11,7 +11,7 @@ except where this manual says otherwise.
 
 - Load examples by purpose: the database of small arrangements, minimum and maximum number of
   triangles, maximum number of digons, digongraphs, non-circularizable, Füredi–Palásti,
-  triangle-saturated with coloured crossings; generate the families Füredi–Palásti and digon-free
+  triangle-saturated with colored crossings; generate the families Füredi–Palásti and digon-free
   with ⌈4n/3⌉ triangles for the n you choose.
 - Paste and open arrangements as JSON, intersection sequences or sparse6 (model 1 and model 2); save
   them as JSON or sequences; copy any of these forms.
@@ -24,7 +24,7 @@ except where this manual says otherwise.
   from there.
 - Edit the arrangement as text (sequences or sparse6) and apply it.
 - Export a picture as SVG.
-- Choose the drawing (model 2 or model 1), the colours and the line width; the settings are
+- Choose the drawing (model 2 or model 1), the colors and the line width; the settings are
   remembered.
 
 ## Basics
@@ -34,8 +34,8 @@ except where this manual says otherwise.
   counts. ArrView shows connected arrangements: the union of the curves is connected.
 - The curves cut the plane into faces. A face with 3 sides is a triangle (filled light orange), one
   with 2 sides a digon (filled light blue).
-- Circles are numbered from 1, with the number next to the curve. The colour scheme gives each circle
-  a colour (Standard repeats after 12).
+- Circles are numbered from 1, with the number next to the curve. The color scheme gives each circle
+  a color (Standard repeats after 12).
 - ArrView draws the arrangement as an iterated Tutte embedding of one of its graphs (see
   [Visualization](#visualization)). The drawing is computed in the background; until it is done,
   the previous one stays.
@@ -77,9 +77,9 @@ Everything starts collapsed. An open supergroup or group starts with what it is.
 - Non-circularizable (cannot be drawn with circles): n = 5, connected; n = 6,
   digon-free intersecting; n = 6, intersecting with digons; n = 6, connected digon-free; n = 9, great.
 - Constructions: Füredi–Palásti (great pseudocircle arrangements with 2n(n-3)/3 triangles),
-  Triangle-saturated arrangements and colourings (every arc lies on exactly one triangle; in six of
-  them the crossings are drawn in their colours), and Koester's arrangement, whose crossings need 4
-  colours.
+  Triangle-saturated arrangements and colorings (every arc lies on exactly one triangle; in six of
+  them the crossings are drawn in their colors), and Koester's arrangement, whose crossings need 4
+  colors.
 
 - Families (generated for the n you choose, up to 42): Füredi–Palásti (n ≥ 3), Digon-free with
   ⌈4n/3⌉ triangles (n ≥ 6, the minimum, Felsner, Roch, Scheucher, Theorem 4). A selected family shows
@@ -211,7 +211,7 @@ string on the clipboard.
 
 ## Intersections
 
-The intersection graph: the circles as vertices 1 to n on a circle, in their colours, and an edge
+The intersection graph: the circles as vertices 1 to n on a circle, in their colors, and an edge
 where two circles cross. Above it: "k of m pairs cross".
 
 - A dashed edge: the two circles do not cross but can create a digon.
@@ -238,8 +238,8 @@ more triangle faces is twice as strong. Above it: "k triangles on m triples".
 
 The Settings widget has three groups and one "Reset to defaults" for all of them.
 
-- Display: Colour scheme (Standard, the default, a fixed list of 12 colours; rainbow and rainbow2,
-  computed from n) and Line width (0.5 to 8 px, default 5). The scheme colours the curves, their
+- Display: Color scheme (Standard, the default, a fixed list of 12 colors; rainbow and rainbow2,
+  computed from n) and Line width (0.5 to 8 px, default 5). The scheme colors the curves, their
   numbers and the vertices of the graph views; both are used in Export SVG.
 - Widgets: Max. widgets (default 2).
 - Layout, for the drawing only: Visualization (model 2, the default, or model 1) and Max. iterations
@@ -275,8 +275,8 @@ remembered: the arrangement and the Examples choices.
   After saving, the arrangement counts as saved.
 - **Export...**: the shown arrangement as Sequences, Model 1 sparse6 (only if intersecting) or Model 2
   sparse6 in a text field, with Copy. This does not count as saving.
-- **Export SVG...** saves the drawing as shown (colour scheme, line width, model, outer face, and the
-  coloured crossings while the example is unedited). It always contains the whole drawing, not the
+- **Export SVG...** saves the drawing as shown (color scheme, line width, model, outer face, and the
+  colored crossings while the example is unedited). It always contains the whole drawing, not the
   current zoom. It does not count as saving either.
 
 ## Help
@@ -321,13 +321,13 @@ in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S).
 - Both sparse6 forms are the formats of the pseudocircles website. ArrView may number the vertices
   differently, so its strings describe the same arrangements but need not equal the website's.
 - JSON: `{"name": ..., "n": ..., "sequences": [[...], ...]}` (list i for circle i). `"mod1s6"` or
-  `"mod2s6"` work instead of `"sequences"`. `"crossingColors"`, one colour word per entry of the
-  sequences (`R`, `G`, `B`), colours the crossings. Other keys are ignored; a wrong `"n"` is an error.
+  `"mod2s6"` work instead of `"sequences"`. `"crossingColors"`, one color word per entry of the
+  sequences (`R`, `G`, `B`), colors the crossings. Other keys are ignored; a wrong `"n"` is an error.
 
 Several arrangements: one sparse6 string per line, the sequences of several arrangements one after
 the other, one JSON object per line, a JSON list of objects, or a set object
 `{"name": ..., "arrangements": [{...}, ...]}` like the example files. For several arrangements, Save
 JSON writes such a set object and Save text the sequences separated by an empty line.
 
-Coloured crossings are drawn as coloured dots while the arrangement is as loaded (six of the
+Colored crossings are drawn as colored dots while the arrangement is as loaded (six of the
 triangle-saturated examples); an edit removes them, undo brings them back.

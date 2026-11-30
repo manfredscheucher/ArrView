@@ -10,9 +10,9 @@ keeps the metadata of an existing file (a new file gets placeholders to fill in,
 listed in composeApp/examples/index.json, which names the groups and their files).
 
 Data: the sparse6 lines of the website and the computations (`.enc` model 1, `.mod2s6` model 2);
-the colour dictionaries of the old sage code (`*.txt`: the dual graph as `{(u, v): 'colour', ...}`),
-converted to model 1 sparse6; the coloured draw7 drawings of the triangle-saturated arrangements
-(`*_1_1tutte7.ipe`), which give the sequences and the colour of every crossing; Koester's crossing
+the color dictionaries of the old sage code (`*.txt`: the dual graph as `{(u, v): 'color', ...}`),
+converted to model 1 sparse6; the colored draw7 drawings of the triangle-saturated arrangements
+(`*_1_1tutte7.ipe`), which give the sequences and the color of every crossing; Koester's crossing
 graph, converted by `scripts/crossing_graph_sequences.sage` (needs sage); the maxima of triangles for
 n = 8, 9, intersection sequences from `../data/maxtri/`, and all arrangements with the maximum of
 digons, from `../data/maxdigons/` (several lines make a set). The Gradle task generateExamples embeds
@@ -94,7 +94,7 @@ DIGON_FREE_MEMBERS = [
 # the metadata keys of an example file, in this order (PoCoView's), then the data
 METADATA = ["name", "n", "group", "label", "description", "links", "source"]
 
-# the colour classes 0, 1, 2 of the drawings as colour words
+# the color classes 0, 1, 2 of the drawings as color words
 COLOR_WORDS = ["R", "G", "B"]
 
 
@@ -165,7 +165,7 @@ def sparse6_decode(text):
 
 
 def model2_is_digon_free(line):
-    """Whether a model 2 sparse6 line (NEW encoding) has no digon: a face vertex (the neighbour of a
+    """Whether a model 2 sparse6 line (NEW encoding) has no digon: a face vertex (the neighbor of a
     marker leaf) is adjacent to the arcs around it, so a digon is a face vertex with 2 arcs."""
     n, edges = sparse6_decode(line)
     adj = [set() for _ in range(n)]
@@ -176,8 +176,8 @@ def model2_is_digon_free(line):
     return all(len(adj[f]) - 1 != 2 for f in faces)
 
 
-def colour_dict_to_sparse6(line):
-    """`{(u, v): 'colour', ...}` (the dual graph with its edges coloured by circle) -> sparse6."""
+def color_dict_to_sparse6(line):
+    """`{(u, v): 'color', ...}` (the dual graph with its edges colored by circle) -> sparse6."""
     edges = [(int(u), int(v)) for u, v in re.findall(r"\((\d+),\s*(\d+)\)", line)]
     if not edges:
         raise ValueError(f"no edges in {line[:60]!r}")
@@ -190,11 +190,11 @@ def parse_sequences(text):
     return [[int(e) for e in l.replace(",", " ").split()] for l in re.findall(r"\[([^\]]*)\]", text)]
 
 
-def ipe_colouring(text):
-    """A draw7 drawing with coloured crossings -> (sequences, colour word R/G/B of every entry).
+def ipe_coloring(text):
+    """A draw7 drawing with colored crossings -> (sequences, color word R/G/B of every entry).
 
     The curves are the gray B-splines (control point triples, the middle one is a crossing), the
-    colours the fdisk marks at the crossings (red, green, blue = classes 0, 1, 2 as IPE_COLORS of
+    colors the fdisk marks at the crossings (red, green, blue = classes 0, 1, 2 as IPE_COLORS of
     the sage code).
     """
     curves = []
@@ -224,7 +224,7 @@ def ipe_colouring(text):
     def angle(p, q):
         return math.atan2(q[1] - p[1], q[0] - p[0])
 
-    lists, colours = [], []
+    lists, colors = [], []
     for c, cyc in enumerate(curves):
         lst, col = [], []
         for i, p in enumerate(cyc):
@@ -232,15 +232,15 @@ def ipe_colouring(text):
             d, j = [x for x in at[pos] if x[0] != c][0]
             other = curves[d]
             # the straight-line drawing is plane: the rotation at p is the angular order of the
-            # neighbouring crossings; + if it is c forward, d forward, c backward, d backward (ccw)
+            # neighboring crossings; + if it is c forward, d forward, c backward, d backward (ccw)
             rays = {"cf": cyc[(i + 1) % len(cyc)], "df": other[(j + 1) % len(other)], "cb": cyc[i - 1], "db": other[j - 1]}
             order = sorted(rays, key=lambda r: angle(p, rays[r]))
             k = order.index("cf")
             lst.append(d + 1 if order[(k + 1) % 4] == "df" else -(d + 1))
             col.append(cls)
         lists.append(lst)
-        colours.append(col)
-    return lists, [[COLOR_WORDS[c] for c in col] for col in colours]
+        colors.append(col)
+    return lists, [[COLOR_WORDS[c] for c in col] for col in colors]
 
 
 def jlists(lists, indent):
@@ -252,7 +252,7 @@ def jlists(lists, indent):
 
 
 def data_members(member, indent):
-    """The data of one arrangement as JSON members: its encoding, maybe the crossing colours."""
+    """The data of one arrangement as JSON members: its encoding, maybe the crossing colors."""
     out = []
     for key, value in member.items():
         out.append(json.dumps(key) + ": " + (jlists(value, indent) if isinstance(value, list) else json.dumps(value)))
@@ -309,8 +309,8 @@ def main():
         stem = dest[0] if dest else name.split(".")[0]
         if name.endswith("_1_1tutte7.ipe"):
             with open(path) as f:
-                lists, colours = ipe_colouring(f.read())
-            total += write(target, folder, stem, [{"sequences": lists, "crossingColors": colours}])
+                lists, colors = ipe_coloring(f.read())
+            total += write(target, folder, stem, [{"sequences": lists, "crossingColors": colors}])
             continue
         if name == "n8_koester.enc":
             script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crossing_graph_sequences.sage")
@@ -320,7 +320,7 @@ def main():
         with open(path) as f:
             lines = [line.strip() for line in f if line.strip()]
         if name.endswith(".txt"):
-            lines = [colour_dict_to_sparse6(line) for line in lines]
+            lines = [color_dict_to_sparse6(line) for line in lines]
         key = "mod2s6" if name.endswith(".mod2s6") else "mod1s6"
         total += write(target, folder, stem, [{key: line} for line in lines])
     for folder, source, stem in PCA_SEQUENCES:

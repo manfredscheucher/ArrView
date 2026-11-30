@@ -131,7 +131,7 @@ class ActionsUiTest {
         assertEquals(arr, s.arrangement)
     }
 
-    /** Number of pixels of the "!" badge colour in the canvas. */
+    /** Number of pixels of the "!" badge color in the canvas. */
     private fun ComposeUiTest.markPixels(): Int {
         val map = onNodeWithTag("canvas").captureToImage().toPixelMap()
         var count = 0

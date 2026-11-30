@@ -36,8 +36,8 @@ private fun fmt(v: Double, decimals: Int = 1): String {
 fun Color.toHex(): String = "#" + (toArgb() and 0xFFFFFF).toString(16).padStart(6, '0').uppercase()
 
 /**
- * SVG of [d] as the canvas draws it (triangles and digons filled, the curves in their colours,
- * model 1 touching points, the coloured crossings of [crossingColors], the labels), in a 1000 x 1000 box.
+ * SVG of [d] as the canvas draws it (triangles and digons filled, the curves in their colors,
+ * model 1 touching points, the colored crossings of [crossingColors], the labels), in a 1000 x 1000 box.
  */
 fun drawingSvg(d: Drawing, scheme: ColorScheme, lineWidth: Float, crossingColors: List<String>? = null): String {
     val fr = ExportFrame(d.bounds, SVG_SIZE, SVG_MARGIN)

@@ -83,11 +83,11 @@ class RenderTest {
     }
 
     @Test
-    fun colouredCrossings() {
+    fun coloredCrossings() {
         val s = state()
         val set = Examples.byName("n7-digonfree-triangle-saturated-1")!!
         s.loadSet(set.name, ArrangementSet(set.size, set::colors, set::arrangement))
-        render(s, file = "coloured-crossings.png")
+        render(s, file = "colored-crossings.png")
     }
 
     @Test

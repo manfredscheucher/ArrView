@@ -38,7 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** The Settings widget by clicks: colour scheme dropdown, line width slider, Reset, remembered settings. */
+/** The Settings widget by clicks: color scheme dropdown, line width slider, Reset, remembered settings. */
 @OptIn(ExperimentalTestApi::class)
 class SettingsUiTest {
     private fun state() = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -48,7 +48,7 @@ class SettingsUiTest {
 
     private fun close(a: Color, b: Color) = abs(a.red - b.red) < 0.03f && abs(a.green - b.green) < 0.03f && abs(a.blue - b.blue) < 0.03f
 
-    /** The colour of the intersection graph's vertex dots, as drawn. */
+    /** The color of the intersection graph's vertex dots, as drawn. */
     private fun ComposeUiTest.vertexColors(n: Int): List<Color> {
         val node = onNodeWithTag("intersection-graph")
         val size = node.fetchSemanticsNode().size.let { Size(it.width.toFloat(), it.height.toFloat()) }
@@ -67,7 +67,7 @@ class SettingsUiTest {
     }
 
     @Test
-    fun colourSchemeLineWidthAndReset() = runComposeUiTest {
+    fun colorSchemeLineWidthAndReset() = runComposeUiTest {
         val s = state()
         val view = ViewTransform()
         setContent { App(s, view, DialogKind.NONE) }
@@ -90,10 +90,10 @@ class SettingsUiTest {
         onNodeWithTag("eps").assertDoesNotExist()
         val n = s.arrangement.n
         onNodeWithText("Display").assertExists()
-        onNodeWithText("Colour scheme").assertExists()
+        onNodeWithText("Color scheme").assertExists()
         onNodeWithText("Layout").assertExists()
         assertTrue(s.settingsAreDefault)
-        // the default Standard colours the graph's vertices
+        // the default Standard colors the graph's vertices
         assertEquals(ColorScheme.STANDARD, s.colorScheme)
         for ((c, color) in vertexColors(n).withIndex()) assertTrue(close(color, ColorScheme.STANDARD.color(c, n)), "vertex $c: $color")
         // the dropdown: Standard, rainbow, rainbow2 (Manfred, 2026-11-19); rainbow2
@@ -114,10 +114,10 @@ class SettingsUiTest {
         fun pixel(p: Offset) =
             map[p.x.toInt().coerceIn(0, map.width - 1), p.y.toInt().coerceIn(0, map.height - 1)]
         for ((c, pieces) in d.circles.withIndex()) {
-            // points along the curve (where no other curve crosses over it) have its colour
+            // points along the curve (where no other curve crosses over it) have its color
             val points = pieces.flatMap { piece -> listOf(0.3, 0.5, 0.7).map { view.toScreen(piece.at(it)) } }
             val hits = points.count { close(pixel(it), ColorScheme.RAINBOW2.color(c, n)) }
-            assertTrue(hits >= points.size / 2, "curve $c: $hits of ${points.size} points in its colour")
+            assertTrue(hits >= points.size / 2, "curve $c: $hits of ${points.size} points in its color")
         }
         runOnIdle { s.lineWidth = AppState.DEFAULT_LINE_WIDTH }
         waitForIdle()

@@ -50,10 +50,10 @@ enum class FileFormat(val extension: String) { JSON("json"), TXT("txt") }
  */
 enum class JsonEncoding(val key: String) { SEQUENCES("sequences"), MODEL1("mod1s6"), MODEL2("mod2s6") }
 
-/** JSON key of the colours of the crossings: one colour word per entry of the sequences (e.g. "R", "G", "B"). */
+/** JSON key of the colors of the crossings: one color word per entry of the sequences (e.g. "R", "G", "B"). */
 const val CROSSING_COLORS_KEY = "crossingColors"
 
-/** A colour word survives every format: one word, no separators (PoCoView's colour tokens). */
+/** A color word survives every format: one word, no separators (PoCoView's color tokens). */
 fun isColorToken(s: String): Boolean = s.isNotEmpty() && !Regex("[\\s,;\"]").containsMatchIn(s)
 
 /** Lists of numbers or strings as JSON arrays: `[[1, -2], [2, -1]]`. */
@@ -68,7 +68,7 @@ private fun colorLists(arr: Arrangement, colors: List<String>): List<List<String
     (0 until arr.n).map { c -> colors.subList(arr.offset(c), arr.offset(c) + arr.lengthOf(c)) }
 
 /**
- * The encoding (and the crossing colours) of one arrangement as JSON members `"key": value`; on one
+ * The encoding (and the crossing colors) of one arrangement as JSON members `"key": value`; on one
  * line, or pretty with one circle per line after [indent].
  */
 private fun encodingMembers(arr: Arrangement, colors: List<String>?, indent: String?): List<String> = buildList {
@@ -77,7 +77,7 @@ private fun encodingMembers(arr: Arrangement, colors: List<String>?, indent: Str
 }
 
 /**
- * File content: JSON with the name, n and the sequences (one list per circle), plus the colours of the
+ * File content: JSON with the name, n and the sequences (one list per circle), plus the colors of the
  * crossings if given; or the sequences as text.
  */
 fun arrangementFile(name: String, arr: Arrangement, format: FileFormat, colors: List<String>? = null): String = when (format) {
@@ -90,7 +90,7 @@ fun arrangementFile(name: String, arr: Arrangement, format: FileFormat, colors: 
  * File content of several arrangements (a set, as the example files): JSON, an object with the name,
  * n (if all have the same) and `"arrangements"`, one object per line; text, the sequences one after
  * the other, separated by an empty line. One arrangement: [arrangementFile]. [colors] gives the
- * crossing colours of member i, or null.
+ * crossing colors of member i, or null.
  */
 fun arrangementsFile(
     name: String,
@@ -112,8 +112,8 @@ fun arrangementsFile(
 }
 
 /**
- * An arrangement read from text, with the name a JSON object gives it and the colours of its crossings
- * (one colour word per entry of its sequences, in their order), if the object has them.
+ * An arrangement read from text, with the name a JSON object gives it and the colors of its crossings
+ * (one color word per entry of its sequences, in their order), if the object has them.
  */
 class NamedArrangement(val arrangement: Arrangement, val name: String?, val colors: List<String>? = null)
 
@@ -229,7 +229,7 @@ private fun jsonName(o: Map<*, *>): String? =
 private fun jsonN(o: Map<*, *>): Int? =
     o["n"]?.let { (it as? Long)?.takeIf { n -> n in 0..100_000 }?.toInt() ?: throw InvalidArrangementException("JSON: \"n\" must be a number") }
 
-/** One arrangement object: its encoding, name, n (checked, as [setN] of its set) and crossing colours. */
+/** One arrangement object: its encoding, name, n (checked, as [setN] of its set) and crossing colors. */
 internal fun jsonArrangement(o: Map<*, *>, setN: Int?): NamedArrangement {
     val name = jsonName(o)
     val keys = JsonEncoding.entries.filter { it.key in o }
@@ -267,7 +267,7 @@ internal fun jsonArrangement(o: Map<*, *>, setN: Int?): NamedArrangement {
         }
         lists.flatMap { it as List<*> }.map { t ->
             (t as? String)?.takeIf(::isColorToken)
-                ?: throw InvalidArrangementException("JSON: a crossing colour must be one word in quotes, not $t")
+                ?: throw InvalidArrangementException("JSON: a crossing color must be one word in quotes, not $t")
         }
     }
     return NamedArrangement(arr, name, colors)

@@ -17,7 +17,7 @@ import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.Model2
 import org.bytefred.arrview.core.intersectionGraph
-import org.bytefred.arrview.core.relabelled
+import org.bytefred.arrview.core.relabeled
 import org.bytefred.arrview.core.sequencesText
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -44,7 +44,7 @@ class WidgetsUiTest {
         assertEquals(start.n, editor.text()!!.lines().size)
         onNodeWithTag("apply-SEQUENCES").assertIsNotEnabled()
         // valid: circles 1 and 2 swapped
-        val swapped = start.relabelled(listOf(1, 0, 2, 3, 4, 5))
+        val swapped = start.relabeled(listOf(1, 0, 2, 3, 4, 5))
         editor.performTextReplacement(swapped.toString())
         onNodeWithTag("apply-SEQUENCES").performClick()
         waitForIdle()

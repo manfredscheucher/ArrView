@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.dp
 class Steppers(val minus: () -> Unit, val minusEnabled: Boolean, val plus: () -> Unit, val plusEnabled: Boolean)
 
 /**
- * A compact number input as ktoy's steps/sec field: a [BasicTextField] with a 1 dp grey rounded
+ * A compact number input as ktoy's steps/sec field: a [BasicTextField] with a 1 dp gray rounded
  * border (red while the text is invalid), as high as the buttons ([ButtonDefaults.MinHeight]), in
- * the mono style, the text vertically centred, as wide as [maxChars] characters, with "−" / "+"
+ * the mono style, the text vertically centered, as wide as [maxChars] characters, with "−" / "+"
  * buttons on either side if [steppers] are given. [onText] gets the [parse]d text, null while it is
  * invalid; then [error] shows in small text below. A new [value] from outside (a button, Reset)
  * replaces the text unless the text already means it, so typing `1e-5` is not rewritten on the way.

@@ -167,7 +167,7 @@ object Model2 {
         // ends[e]: the two crossings of arc e, sides[e]: its two faces
         val ends = arcs.associateWith { e -> adj[e].filter { !isFace[it] } }
         val sides = arcs.associateWith { e -> adj[e].filter { isFace[it] } }
-        for (e in arcs) check(ends.getValue(e).size == 2 && sides.getValue(e).size == 2) { "arc vertex $e has wrong neighbours" }
+        for (e in arcs) check(ends.getValue(e).size == 2 && sides.getValue(e).size == 2) { "arc vertex $e has wrong neighbors" }
 
         // a dart is (arc, tail crossing); next[d] = following dart of the face on the side
         // fixed per face by a consistent orientation

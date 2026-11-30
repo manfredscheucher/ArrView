@@ -38,7 +38,7 @@ class RoundTripTest {
             val canon = arr.canonical
             assertEquals(canon, canon.canonical)
             assertEquals(canon, arr.mirrored().canonical)
-            assertEquals(canon, arr.reversed(arr.n - 1).relabelled((0 until arr.n).reversed().toList()).canonical)
+            assertEquals(canon, arr.reversed(arr.n - 1).relabeled((0 until arr.n).reversed().toList()).canonical)
         }
     }
 

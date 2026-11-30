@@ -13,7 +13,7 @@ object DrawingSweep {
     /** The arrangements of the sweep: all of the intersecting and connected sets with n = 3, 4, 5. */
     val sweepSets: List<ExampleSet> = (3..5).flatMap { n -> listOf("n$n-intersecting-all", "n$n-connected-all") }.map { Examples.byName(it)!! }
 
-    /** [arr] and every single flip of it, labelled. */
+    /** [arr] and every single flip of it, labeled. */
     fun withFlips(name: String, arr: Arrangement): List<Pair<String, Arrangement>> = buildList {
         add(name to arr)
         val actions = CellActions(arr)

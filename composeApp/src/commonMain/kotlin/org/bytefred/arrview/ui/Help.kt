@@ -34,7 +34,7 @@ enum class HelpPage(val title: String) {
 
 /**
  * One Help page in a [BigDialog]: plain paragraphs; the shortcuts page lists the keys in bold, the
- * Visualization page has the figures of the three graphs (in the colours of [scheme]).
+ * Visualization page has the figures of the three graphs (in the colors of [scheme]).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -171,7 +171,7 @@ private val WIDGETS_TEXT = listOf(
         "to each says what it encodes. Edit one and press Apply; ArrView checks the conditions of Linhart and " +
         "Ortner and says why invalid input is rejected. Revert brings back the current text, Copy puts a sparse6 " +
         "string on the clipboard. Model 1 exists only for intersecting arrangements.",
-    "Intersections: the intersection graph, the circles as vertices 1 to n in their colours, an edge where two " +
+    "Intersections: the intersection graph, the circles as vertices 1 to n in their colors, an edge where two " +
         "circles cross. A dashed edge: the two circles do not cross but can create a digon. A yellow stripe marks " +
         "every pair that can create or collapse a digon, twice as strong if there are several ways; click it to " +
         "do it. If there are several ways, a menu lists them by face. " +
@@ -187,11 +187,11 @@ private val WIDGETS_TEXT = listOf(
         "faces in their own order around, e.g. 1 3 2. Below it: the possible triangle flips, e.g. possible " +
         "triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it, with a menu if there are " +
         "several triangles; pointing at one highlights the triple and its faces.",
-    "Settings: three groups, Display, Widgets and Layout. Display: the colour scheme of the circles and the line " +
+    "Settings: three groups, Display, Widgets and Layout. Display: the color scheme of the circles and the line " +
         "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px; Export SVG... uses both. The schemes are " +
         ColorScheme.entries.dropLast(1).joinToString(", ") { it.label } + " and ${ColorScheme.entries.last().label}; " +
         "${ColorScheme.DEFAULT.label}, the default, is a " +
-        "fixed list of 12 colours, the others are computed from n. The scheme colours the curves, their numbers " +
+        "fixed list of 12 colors, the others are computed from n. The scheme colors the curves, their numbers " +
         "and the vertices of the graph views. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. The " +
         "Layout group is about the drawing only, not the Layout of the View menu: Visualization, default " +
         "\"${DrawModel.MODEL2.option}\", see Help > Visualization, and Max. iterations, default " +
@@ -211,7 +211,7 @@ private val FORMATS_TEXT = listOf(
         "vertices differently, so its strings describe the same arrangements but need not be equal to the " +
         "website's.",
     "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, plus " +
-        "\"crossingColors\" if the crossings are coloured, or the sequences as text. Open file... and Import... read " +
+        "\"crossingColors\" if the crossings are colored, or the sequences as text. Open file... and Import... read " +
         "both, JSON also with \"mod1s6\" or \"mod2s6\" instead of \"sequences\", and plain sparse6 lines, model 1 " +
         "or model 2.",
     "Open file... accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +

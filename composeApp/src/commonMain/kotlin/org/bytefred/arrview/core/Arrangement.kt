@@ -26,7 +26,7 @@ class InvalidArrangementException(message: String) : IllegalArgumentException(me
  * for `dir = 1`.
  *
  * Instances are immutable and always valid (see [LinhartOrtner]). Equality compares the lists
- * literally; use [canonical] to compare up to relabelling, reorientation and mirroring.
+ * literally; use [canonical] to compare up to relabeling, reorientation and mirroring.
  */
 class Arrangement private constructor(
     /** Number of pseudocircles. */
@@ -159,7 +159,7 @@ class Arrangement private constructor(
     /** The symmetries as dart permutations (see [Symmetry]). */
     val automorphisms: List<IntArray> by lazy { Symmetry.automorphisms(this) }
 
-    /** True if [other] is the same arrangement up to relabelling, reorientation and mirroring. */
+    /** True if [other] is the same arrangement up to relabeling, reorientation and mirroring. */
     fun isIsomorphicTo(other: Arrangement): Boolean = canonical == other.canonical
 
     override fun equals(other: Any?): Boolean =

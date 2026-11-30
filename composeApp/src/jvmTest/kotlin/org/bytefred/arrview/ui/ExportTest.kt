@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Export SVG: well-formed, one curve and one label per circle, the triangles filled, the crossing colours. */
+/** Export SVG: well-formed, one curve and one label per circle, the triangles filled, the crossing colors. */
 class ExportTest {
     @Test
     fun svgOfTheStartExample() {
@@ -32,7 +32,7 @@ class ExportTest {
     }
 
     @Test
-    fun svgShowsTheCrossingColours() {
+    fun svgShowsTheCrossingColors() {
         val sets = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }
         assertEquals(6, sets.size)
         for (s in sets) {
@@ -49,7 +49,7 @@ class ExportTest {
             assertEquals(expected.sorted(), fills.filter { it != "black" && it != DIGON_MARK.toHex() }.sorted(), s.name)
             assertEquals(expected.size, fills.count { it == "black" }, s.name)
             assertTrue(setOf("R", "G", "B").map { tokenColor(it)!!.toHex() }.all { it in fills }, s.name)
-            // without colours: no discs
+            // without colors: no discs
             assertTrue("fill=\"black\"" !in drawingSvg(d, ColorScheme.DEFAULT, AppState.DEFAULT_LINE_WIDTH), s.name)
         }
     }

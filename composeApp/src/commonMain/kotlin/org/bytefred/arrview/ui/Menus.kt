@@ -135,7 +135,7 @@ fun CheckIcon(modifier: Modifier = Modifier.size(18.dp)) {
     }
 }
 
-/** The grey heading of a radio group in a menu, or of a context menu. */
+/** The gray heading of a radio group in a menu, or of a context menu. */
 @Composable
 fun MenuHeading(text: String) = Text(
     text,

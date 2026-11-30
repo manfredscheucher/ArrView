@@ -5,10 +5,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 /**
- * The triangle-saturated examples are read from the website's coloured drawings (`.ipe`); they are
+ * The triangle-saturated examples are read from the website's colored drawings (`.ipe`); they are
  * the same arrangements as the website's model 1 files (test resources `data/colorings/`).
  */
-class ExampleColoursDataTest {
+class ExampleColorsDataTest {
     @Test
     fun drawingsAreTheWebsiteArrangements() {
         val sets = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }

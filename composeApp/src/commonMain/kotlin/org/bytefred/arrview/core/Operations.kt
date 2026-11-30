@@ -215,7 +215,7 @@ fun Arrangement.triangleFlips(): List<Arrangement> =
     faces.indices.filter { faces[it].size == 3 }.map(::triangleFlip)
 
 /**
- * The sub-arrangement of the given circles (relabelled `0 until circles.size` in the given
+ * The sub-arrangement of the given circles (relabeled `0 until circles.size` in the given
  * order). Throws [InvalidArrangementException] if it is not connected.
  */
 fun Arrangement.subArrangement(circles: List<Int>): Arrangement {
@@ -229,7 +229,7 @@ fun Arrangement.subArrangement(circles: List<Int>): Arrangement {
 }
 
 /** The same arrangement with circle `c` renamed to `perm[c]`. */
-fun Arrangement.relabelled(perm: List<Int>): Arrangement {
+fun Arrangement.relabeled(perm: List<Int>): Arrangement {
     require(perm.sorted() == (0 until n).toList()) { "not a permutation of 0..${n - 1}" }
     val lists = MutableList(n) { emptyList<Int>() }
     for (c in 0 until n) {

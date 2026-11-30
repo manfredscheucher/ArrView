@@ -107,7 +107,7 @@ class RefitOnResizeUiTest {
         val ox = view.ox
         onNodeWithTag("widget-chip-${Widget.PROPERTIES.name}").performClick()
         waitForIdle()
-        assertNotEquals(ox, view.ox, "the view keeps its centre: shifted by half the size change")
+        assertNotEquals(ox, view.ox, "the view keeps its center: shifted by half the size change")
         val keptScale = view.scale
         runOnIdle { s.toggleWidget(Widget.TRIANGLES) }
         waitForIdle()

@@ -183,26 +183,26 @@ class ExampleCatalogTest {
     }
 
     @Test
-    fun triangleSaturatedColouringsAreProper() {
-        val coloured = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }
-        assertEquals(6, coloured.size)
-        for (s in coloured) {
+    fun triangleSaturatedColoringsAreProper() {
+        val colored = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }
+        assertEquals(6, colored.size)
+        for (s in colored) {
             val arr = s.arrangement(0)
-            val colours = assertNotNull(s.colors(0), s.name)
-            assertEquals(arr.size, colours.size, s.name)
+            val colors = assertNotNull(s.colors(0), s.name)
+            assertEquals(arr.size, colors.size, s.name)
             assertTrue(arr.isDigonFree, s.name)
             for (k in 0 until arr.size) {
-                assertTrue(colours[k] in listOf("R", "G", "B"), s.name)
-                // one colour per crossing, neighbours along a circle differ
-                assertEquals(colours[k], colours[arr.partners[k]], "${s.name} crossing $k")
-                assertTrue(colours[k] != colours[arr.nextOnCircle(k)], "${s.name} crossing $k")
+                assertTrue(colors[k] in listOf("R", "G", "B"), s.name)
+                // one color per crossing, neighbors along a circle differ
+                assertEquals(colors[k], colors[arr.partners[k]], "${s.name} crossing $k")
+                assertTrue(colors[k] != colors[arr.nextOnCircle(k)], "${s.name} crossing $k")
             }
             // triangle-saturated: every edge lies on exactly one triangle
             assertTrue(trianglesPerEdge(arr).all { it == 1 }, s.name)
             assertEquals(s.name.split("-")[1] == "great", arr.isGreat, s.name)
         }
-        // the coloured examples are exactly these 6: no other set has colours
-        assertEquals(coloured, Examples.sets.filter { it.hasColors })
+        // the colored examples are exactly these 6: no other set has colors
+        assertEquals(colored, Examples.sets.filter { it.hasColors })
     }
 
     @Test

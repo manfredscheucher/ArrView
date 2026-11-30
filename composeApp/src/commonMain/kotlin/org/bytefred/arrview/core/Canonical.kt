@@ -1,8 +1,8 @@
 package org.bytefred.arrview.core
 
 /**
- * Canonical form under relabelling, reorientation and mirroring. Ported from rusty-arrangements
- * (`src/canonical.rs`, the relabelling of `CanonBuf::relabel` / `compare_start`), without its
+ * Canonical form under relabeling, reorientation and mirroring. Ported from rusty-arrangements
+ * (`src/canonical.rs`, the relabeling of `CanonBuf::relabel` / `compare_start`), without its
  * invariant keys: the canonical code is the lexicographic minimum over all starts of the list
  * lengths in label order followed by the concatenated lists.
  *
@@ -16,7 +16,7 @@ package org.bytefred.arrview.core
  */
 internal object Canonical {
     fun of(arr: Arrangement): Arrangement {
-        val relabelling = Relabelling(arr)
+        val relabeling = Relabeling(arr)
         val best = IntArray(arr.size)
         val code = IntArray(arr.size)
         var bestLengths = IntArray(0)
@@ -25,8 +25,8 @@ internal object Canonical {
             for (i in 0 until arr.lengthOf(s)) {
                 for (rs in intArrayOf(1, -1)) {
                     for (m in intArrayOf(1, -1)) {
-                        relabelling.code(s, i, rs, m, code)
-                        val lengths = relabelling.lengthsInLabelOrder()
+                        relabeling.code(s, i, rs, m, code)
+                        val lengths = relabeling.lengthsInLabelOrder()
                         val order = if (first) -1 else compare(lengths, bestLengths).takeIf { it != 0 } ?: compare(code, best)
                         if (order < 0) {
                             code.copyInto(best)
@@ -50,8 +50,8 @@ internal object Canonical {
         return 0
     }
 
-    /** The relabelling forced by a start (buffers reused over all starts). */
-    private class Relabelling(private val arr: Arrangement) {
+    /** The relabeling forced by a start (buffers reused over all starts). */
+    private class Relabeling(private val arr: Arrangement) {
         private val n = arr.n
         private val partners = arr.partners
         private val label = IntArray(n)
@@ -69,7 +69,7 @@ internal object Canonical {
             var next = 1
             var idx = 0
             for (j in 0 until n) {
-                // connected: circle j is labelled before the walk reaches it
+                // connected: circle j is labeled before the walk reaches it
                 val c = circleAt[j]
                 val off = arr.offset(c)
                 val len = arr.lengthOf(c)

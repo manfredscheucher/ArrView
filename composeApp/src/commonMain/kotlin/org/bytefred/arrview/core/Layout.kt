@@ -237,7 +237,7 @@ class Drawing(
  *
  * The curves are the B-splines of `graph_2_ipe` (draw7.sage lines 54-81, draw3.sage lines 71-100):
  * every circle is a closed uniform B-spline whose control points are, per vertex `v1` on it with
- * neighbours `v0`, `v2` on the circle, `xl = v1 + l0 (v0 - v1)`, `v1`, `xr = v1 + l2 (v2 - v1)`
+ * neighbors `v0`, `v2` on the circle, `xl = v1 + l0 (v0 - v1)`, `v1`, `xr = v1 + l2 (v2 - v1)`
  * with `l0 = sqrt(min(distances[v1]) / |v0 - v1|^2) / 3` (`l2` with `v2`); `distances[v]` holds
  * the squared lengths of the circle edges at `v`.
  */
@@ -401,14 +401,14 @@ class ArrangementLayout(val arrangement: Arrangement, val model: DrawModel, val 
 
     /**
      * Per circle a label position on its curve and the outward direction there: the middle of a
-     * longer arc between two crossings, the one farthest from the centre of the drawing that
+     * longer arc between two crossings, the one farthest from the center of the drawing that
      * keeps a distance from the labels placed before.
      */
     private fun labels(arcs: List<List<Cubic>>): List<Pair<Point, Point>> {
         val all = arcs.mapNotNull { it.firstOrNull()?.p0 }
         if (all.isEmpty()) return List(arr.n) { Point.ZERO to Point.ZERO }
-        val centre = Point(all.sumOf { it.x } / all.size, all.sumOf { it.y } / all.size)
-        val separation = LABEL_SEPARATION * all.maxOf { (it - centre).length }
+        val center = Point(all.sumOf { it.x } / all.size, all.sumOf { it.y } / all.size)
+        val separation = LABEL_SEPARATION * all.maxOf { (it - center).length }
         val placed = ArrayList<Point>()
         return (0 until arr.n).map { c ->
             val own = (arr.offset(c) until arr.offset(c + 1)).map { arcs[it] }.filter { it.isNotEmpty() }
@@ -416,10 +416,10 @@ class ArrangementLayout(val arrangement: Arrangement, val model: DrawModel, val 
             // the middles of the longer arcs, farthest out first
             val longest = own.maxOfOrNull(::chord) ?: 0.0
             val candidates = own.filter { chord(it) >= LONG_ARC * longest }.map(::middle)
-                .sortedByDescending { (it - centre).length }
+                .sortedByDescending { (it - center).length }
             val at = candidates.firstOrNull { p -> placed.all { (it - p).length >= separation } } ?: candidates.firstOrNull() ?: Point.ZERO
             placed += at
-            at to (at - centre).normalized()
+            at to (at - center).normalized()
         }
     }
 

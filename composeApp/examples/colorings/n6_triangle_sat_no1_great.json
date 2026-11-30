@@ -1,7 +1,7 @@
 {
   "name": "n6-great-triangle-saturated-1",
   "n": 6,
-  "group": "Triangle-saturated arrangements and colourings",
+  "group": "Triangle-saturated arrangements and colorings",
   "label": "n = 6, great, no. 1",
   "description": "A triangle-saturated arrangement of 6 great pseudocircles; its 20 triangles are the maximum for n = 6.",
   "links": [

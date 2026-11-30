@@ -2,6 +2,14 @@
 
 Requests and decisions. Newest first.
 
+## 2026-11-30: American spelling
+
+Manfred: "amerikanisch passt". American spelling everywhere (color, center, gray, neighbor, labeled,
+canceled, catalog, -ize) in UI strings, help, errors, comments, tests, identifiers and docs; the
+bundled group title is now "Triangle-saturated arrangements and colorings". Kept: JSON keys
+(`"crossingColors"` was already American), link titles of the website and papers, file names in
+`scripts/probe/`, and the historical `.colours` files of the import pipeline.
+
 ## 2026-11-30: Help structure and text sweep, same as PoCoView
 
 Request (Manfred, via the coordinator): one common help pattern for ArrView and PoCoView: General, the
@@ -87,7 +95,7 @@ families that are parametric constructions (to convert later, after Manfred's an
   (crossings ±(N_i × N_j), ordered by angle), so p3 is twice their Table 1: 2n(n - 3)/3 for
   n ≡ 0 (mod 6). n = 3, 4: 8 triangles (Krupp; outside the table).
 - Upper limit 42 for both: the largest bundled example (Füredi–Palásti n = 42) draws in about 2 s
-  on the JVM; n = 60 takes 4 to 6 s (model 1 and 2) and the centre of the drawing is a tangle.
+  on the JVM; n = 60 takes 4 to 6 s (model 1 and 2) and the center of the drawing is a tangle.
 - Examples dialog: a top-level node "Families" after the supergroups, as in PoCoView, with the
   intro "Constructions, generated for the n you choose."; a family is a radio leaf, selected it shows
   its description, "n =" with the compact number field and − / + (like the member chooser), then its
@@ -107,7 +115,7 @@ families that are parametric constructions (to convert later, after Manfred's an
 
 No other bundled group holds instances of a parametric construction: Database, Minimum and Maximum
 number of triangles, Maximum number of digons and Digongraphs are complete lists or computer searches,
-Non-circularizable and the triangle-saturated colourings are single named arrangements. Related
+Non-circularizable and the triangle-saturated colorings are single named arrangements. Related
 constructions from the literature that could become families: Grünbaum's 2n - 2 digons (the bound
 of Maximum number of digons) and Grünbaum's 2n - 4 triangles.
 
@@ -207,7 +215,7 @@ groups.
   intersecting with digons (every-triangle-Krupp, Edelsbrunner–Ramos, symmetry 6 no. 2, 3); n = 6,
   connected digon-free (symmetry 24, 8 no. 1, 8 no. 2, 4 no. 1, 4 no. 2; the file `..._sym8_2` is
   no. 1); n = 9, great (non-Pappus).
-- Constructions: Füredi–Palásti, Triangle-saturated arrangements and colourings.
+- Constructions: Füredi–Palásti, Triangle-saturated arrangements and colorings.
 
 ### Schema
 
@@ -255,14 +263,14 @@ database, combinatorial, non-circularizable, constructions. Details in DEVELOPME
 
 ### Request (Manfred, via the coordinator)
 
-Fixes to the example catalogue from a critical review (texts, labels, links, Koester's file name).
+Fixes to the example catalog from a critical review (texts, labels, links, Koester's file name).
 
 ### Done
 
 - Triangle-saturated means every edge lies on exactly one triangle (Chiu et al.), not every crossing
-  on a triangle: group description fixed; `triangleSaturatedColouringsAreProper` checks the edge
+  on a triangle: group description fixed; `triangleSaturatedColoringsAreProper` checks the edge
   property, `koesterHasSevenCirclesAndOneNonCrossingPair` that Koester's has 5 edges on no triangle.
-- Labels "n = N, <class>, <what>" in Non-circularizable and the colourings ("n = 5, connected,
+- Labels "n = N, <class>, <what>" in Non-circularizable and the colorings ("n = 5, connected,
   no. 2", "n = 9, great, non-Pappus", "n = 16, great, Simmons"). The website's "additional" files
   are named by symmetry as in the circularizability paper (N_6^{i6:k}, N_6^{c4:k}, N_6^{c8:k},
   N_6^{c24}): "n = 6, intersecting, symmetry 6, no. 2", "n = 6, connected digon-free, sym. 8,
@@ -347,26 +355,26 @@ first in RotSysView) and "denk bei arrview sind auch 5 px default, oder sollten 
 
 ### Request (Manfred)
 
-After "Export SVG does not draw the crossing colours": "jo mach bitte svg export sinnvoll".
+After "Export SVG does not draw the crossing colors": "jo mach bitte svg export sinnvoll".
 Read as: the SVG shows the drawing as the canvas shows it, without UI marks (hover, highlights, "!").
 
 ### Decisions
 
-- Export SVG draws the coloured crossings as the canvas does (disc radius 5 on a black rim of
+- Export SVG draws the colored crossings as the canvas does (disc radius 5 on a black rim of
   radius 6.5, same positions via `coloredCrossings`), while they are shown (unedited member).
 - Compared canvas and SVG: faces, curves (scheme, line width), model, outer face, touching points
-  and labels already matched; the crossing colours were the only drawing difference. There is no
+  and labels already matched; the crossing colors were the only drawing difference. There is no
   other picture export (no Ipe); the Export dialog's text formats (sequences, sparse6) carry no
-  colours, Save file does (`"crossingColors"`).
-- `ExportTest.svgShowsTheCrossingColours`: the 6 coloured examples, one disc per crossing in its colour.
+  colors, Save file does (`"crossingColors"`).
+- `ExportTest.svgShowsTheCrossingColors`: the 6 colored examples, one disc per crossing in its color.
 
-## 2026-11-20: Refit on resize, sequences (i), examples as JSON, coloured crossings
+## 2026-11-20: Refit on resize, sequences (i), examples as JSON, colored crossings
 
 ### Request (Manfred)
 
 Refit on resize "sounds reasonable"; the sequences (i) text: yes (sign from the circles'
-orientation, +j: circle j crosses circle i from the right of i to its left); colours only for the 6
-coloured examples, compare PoCoView's coloured point sets; "json should become standard ... every
+orientation, +j: circle j crosses circle i from the right of i to its left); colors only for the 6
+colored examples, compare PoCoView's colored point sets; "json should become standard ... every
 arrangement a json string, analogous to PoCoView with metadata, the json string is just one
 attribute, maybe there are more".
 
@@ -375,7 +383,7 @@ attribute, maybe there are more".
 1. Refit on resize, PoCoView's semantics (its commit 08889e1): every canvas size change (window,
    widget opened or closed, divider, portrait) refits the drawing, unless the user zoomed or panned
    since the last fit (wheel, pinch, two-finger pan, dragging, +/- keys, View zoom; all through
-   `ViewTransform.zoomAt` / `pan`); then the view keeps its centre. Every fit turns it back on: Fit
+   `ViewTransform.zoomAt` / `pan`); then the view keeps its center. Every fit turns it back on: Fit
    (menu, Home, 0), loading (example, file, Import), switching set members, and Apply in the
    Encoding widget, which now fits like PoCoView's Apply. Flips, collapses, creates, undo and redo
    never count and never refit. `RefitOnResizeUiTest`.
@@ -386,7 +394,7 @@ attribute, maybe there are more".
    (id, title, description, links, files); one JSON file per set, metadata first (name, n, group,
    label, description, links, source), then the data. The encoding is one attribute: `"mod1s6"`,
    `"mod2s6"` (sparse6 strings as on the website) or `"sequences"`; a set with several arrangements
-   has `"arrangements": [{"mod1s6": ...}, ...]`, one object per line. The catalogue moved from
+   has `"arrangements": [{"mod1s6": ...}, ...]`, one object per line. The catalog moved from
    `Examples.kt` into these files. Folders and file stems stay (`connected/all5.json`,
    `colorings/n6_triangle_sat_no2.json`, ...).
    `scripts/import_examples.py` rewrites the data and keeps the metadata of each file; it
@@ -395,11 +403,11 @@ attribute, maybe there are more".
    example files do. Open file and Import read that, `"mod1s6"` / `"mod2s6"` instead of
    `"sequences"`, one JSON object per line (PoCoView's set format), the older JSON list, and all
    plain formats as before. Other keys are ignored; a wrong `"n"` is an error.
-5. Coloured crossings: `"crossingColors"`, one colour word per entry of the sequences, PoCoView's
-   tokens R, G, B with PoCoView's colours (`tokenColor`; other words draw nothing). Only the 6
+5. Colored crossings: `"crossingColors"`, one color word per entry of the sequences, PoCoView's
+   tokens R, G, B with PoCoView's colors (`tokenColor`; other words draw nothing). Only the 6
    triangle-saturated examples have them. They are drawn while the shown member is as loaded (an
    edit removes them, undo brings them back), also for files and imports that carry them. No
-   toggle, as PoCoView has none for coloured point sets.
+   toggle, as PoCoView has none for colored point sets.
 
 ### Claude's choices
 
@@ -407,7 +415,7 @@ attribute, maybe there are more".
   instead of PoCoView's one object per line, so the set's metadata is not repeated per member.
 - Link titles carry the kind ("Website: ...", "Paper: ..."); a set shows only links its group
   does not show.
-- `"crossingColors"` (not `"colors"`, which is PoCoView's number of colours).
+- `"crossingColors"` (not `"colors"`, which is PoCoView's number of colors).
 
 ### Decided later
 
@@ -421,8 +429,8 @@ attribute, maybe there are more".
 - File names keep the old stems (`colorings/n8_koester.json` holds `n7-connected-koester`); PoCoView
   names files after the example. Rename? Done 2026-11-24: `colorings/n7_koester.json`.
 - PoCoView's `"reference"` and `"colors"` (count) keys are not used. Add `"colors": 3` to the
-  coloured files?
-- Export SVG does not draw the crossing colours (it did not before either). Done, see "SVG export".
+  colored files?
+- Export SVG does not draw the crossing colors (it did not before either). Done, see "SVG export".
 
 ## 2026-11-20: Maximum triangles for n = 8 and 9
 
@@ -537,13 +545,13 @@ arrangements; a note instead of a crash when the browser has no WebGL.
 
 ### Request (Manfred, via the coordinator)
 
-Reorganise the Examples by purpose, following the menu of the pseudocircles website: database,
+Reorganize the Examples by purpose, following the menu of the pseudocircles website: database,
 minimum / maximum number of triangles, Füredi–Palásti, non-circularizable (`?show=nomorecircles`),
-triangle-saturated arrangements and colourings (`?show=colorings`), Koester's arrangement
+triangle-saturated arrangements and colorings (`?show=colorings`), Koester's arrangement
 (`computations/biconnected_results/n8_koester.enc`, paper arXiv:2205.08181 Fig. 8b) and any other
 group with data. Every group gets one or two sentences and links (website page, paper); every
 example a short label understandable before expanding and a description after. Show the vertex
-colouring of the triangle-saturated arrangements if the data exists, do not invent colourings.
+coloring of the triangle-saturated arrangements if the data exists, do not invent colorings.
 
 ### Decisions
 
@@ -560,18 +568,18 @@ colouring of the triangle-saturated arrangements if the data exists, do not inve
   the bundled Edelsbrunner–Ramos file), the six digongraph files, the six triangle-saturated
   arrangements and Koester's. All-triangles-Krupp and Pappus (from the computations, not on the
   website) moved into Non-circularizable, without a website link.
-- Colourings: the website's drawings (`*.enc_1_1tutte7.ipe`, draw7 with coloured crossing marks,
-  classes red / green / blue) are the only colouring data. `scripts/import_examples.py` reads the
+- Colorings: the website's drawings (`*.enc_1_1tutte7.ipe`, draw7 with colored crossing marks,
+  classes red / green / blue) are the only coloring data. `scripts/import_examples.py` reads the
   curves and marks and writes the sequences (`.seq`) and the class of every crossing entry
-  (`.colours`); a test checks each against the website's `.enc` (isomorphic), that the colouring
+  (`.colours`); a test checks each against the website's `.enc` (isomorphic), that the coloring
   is proper, the same at both entries of a crossing, and that every crossing is on a triangle.
-  The canvas draws a filled disc at every crossing in its colour when the shown arrangement is
-  exactly a stored coloured example (after an edit, no discs). No toggle.
-- Koester's arrangement: no colouring data on disk (`n8_koester.enc.chi4+.txt` is empty; it needs 4
-  colours anyway). The file is the sparse6 of the crossing graph (40 vertices, 4-regular), neither
+  The canvas draws a filled disc at every crossing in its color when the shown arrangement is
+  exactly a stored colored example (after an edit, no discs). No toggle.
+- Koester's arrangement: no coloring data on disk (`n8_koester.enc.chi4+.txt` is empty; it needs 4
+  colors anyway). The file is the sparse6 of the crossing graph (40 vertices, 4-regular), neither
   model 1 nor model 2; `scripts/crossing_graph_sequences.sage` converts it. It has 7 circles (one
-  pair does not cross), as the paper says; the file name says n8. It goes into the colourings group.
-- Paper of the colourings group: arXiv:2205.08181, title as on arXiv ("Coloring circle
+  pair does not cross), as the paper says; the file name says n8. It goes into the colorings group.
+- Paper of the colorings group: arXiv:2205.08181, title as on arXiv ("Coloring circle
   arrangements: New 4-chromatic planar graphs"). The website names it "New 4-Vertex-Critical Planar
   Graphs" and links arXiv:1712.02149 (the circularizability paper) by mistake.
 - Digongraphs: the page's paper link is "arxiv.org/abs/todo", so the group links only the page. The
@@ -590,7 +598,7 @@ colouring of the triangle-saturated arrangements if the data exists, do not inve
   website's `sym*` files are "additional no. k" as in the page's section titles (Claude does not
   know what "sym6" means exactly). Paper links short: "Triangles and Drawings (Felsner, Scheucher)".
 - The selected set shows its website / paper links only where they differ from its group's (the
-  group intro shows them once, right above); no extra "crossings coloured" line (the group says it).
+  group intro shows them once, right above); no extra "crossings colored" line (the group says it).
 
 ## 2026-11-19: Layout implementation: classic / optimized
 
@@ -651,7 +659,7 @@ flipped: in model 1 the blue curve was a figure 8), and the curve construction w
 original code. Port the original B-splines and the layout literally from
 `program_py3/draw7.sage` (model 1) and `model2_program/draw3.sage` (model 2), no own schemes, no own
 safeguards that change the result; in model 2 the start example's outer cell was "a 4-gon and
-weirdly rotated". Max. iterations default 50. Colour schemes only Standard, rainbow and rainbow2.
+weirdly rotated". Max. iterations default 50. Color schemes only Standard, rainbow and rainbow2.
 Undo covers "Make outer face". Navigation through files and example sets with several
 arrangements as in PoCoView. A big test: every intersecting and connected arrangement with
 n = 3, 4, 5 and every single flip the app offers, valid by Linhart-Ortner and drawn cleanly.
@@ -772,7 +780,7 @@ show both identical. Nothing in ArrView changed (only `ArrangementLayout.control
 ### Settings, undo, sets
 
 - `LayoutSettings.maxIterations` 50; Help and the user guide take it from the code / say 50.
-- Colour schemes Standard, rainbow, rainbow2 (rainbow3-2, rainbow3-k removed); a stored removed
+- Color schemes Standard, rainbow, rainbow2 (rainbow3-2, rainbow3-k removed); a stored removed
   scheme falls back to the default (unknown enum name).
 - "Make outer face" is an undo step (not if the face already is outside).
 - Sets (PoCoView's `sets`, `setIndex`, `showSet`): opening or importing text with several
@@ -809,11 +817,11 @@ pseudocircles (same style as PoCoView's welcome). Final wording (Manfred's last 
 "ArrView is a viewer for arrangements of pseudocircles: closed curves where every two curves meet at
 most twice and cross at each meeting point. The curves need not be circles (hence "pseudo"); only the
 combinatorics counts. Change an arrangement by flips (click a triangle or a digon) and explore and
-visualise its combinatorial properties." Feedback box and buttons stay.
+visualize its combinatorial properties." Feedback box and buttons stay.
 
 Implementation: `WELCOME_TEXT` is the Welcome text. Help General starts with its first two sentences
 (`PSEUDOCIRCLES_INTRO`), then "ArrView shows connected arrangements (together the curves are
-connected)." and the colours; the click sentences follow in the next Help paragraph as before
+connected)." and the colors; the click sentences follow in the next Help paragraph as before
 (Claude's choice).
 
 ## 2026-11-18: Examples dialog: info area, singletons, website structure
@@ -822,7 +830,7 @@ connected)." and the colours; the click sentences follow in the next Help paragr
 
 The Examples dialog shows an info area for the selected entry, as PoCoView's; the description texts
 are "not good". A set with one arrangement gets no number selection. Two levels: Sets and Singletons.
-"Look at how the examples are best structured and labelled; also link the website and the
+"Look at how the examples are best structured and labeled; also link the website and the
 circularizability paper: https://www3.math.tu-berlin.de/diskremath/pseudocircles/".
 
 ### Decisions
@@ -876,7 +884,7 @@ circularizability paper: https://www3.math.tu-berlin.de/diskremath/pseudocircles
 - Triangle group titles shortened from the website headings ("Digonfree arrangement
   minimizing/maximizing the number of triangles", "Fueredi Palasti Construction"); the maximum group
   is not called digon-free since it contains all5_digon_13.
-- In a menu of several triples, a triple with one triangle is one entry labelled with the
+- In a menu of several triples, a triple with one triangle is one entry labeled with the
   (ascending) triple; its click flips that triangle.
 - The −/+ buttons have 8 dp horizontal padding (ktoy's compact buttons) instead of Material's 24 dp
   and a minimum width of 40 dp (square) instead of 58 dp.
@@ -916,9 +924,9 @@ everywhere, as in ktoy; space wasted nowhere.
 
 ### Decisions
 
-- Model: ktoy's StepsPerSecInput (`SimulatorScreen.kt`): a BasicTextField with a 1 dp grey rounded
+- Model: ktoy's StepsPerSecInput (`SimulatorScreen.kt`): a BasicTextField with a 1 dp gray rounded
   border, as high as the buttons next to it (ButtonDefaults.MinHeight), mono style, text vertically
-  centred, "−" / "+" buttons on either side. Copy that approach.
+  centered, "−" / "+" buttons on either side. Copy that approach.
 - One shared composable (CompactNumberField): width fits the longest allowed value (digits of the
   maximum plus padding), no 280 dp minimum; invalid input gets a red border, the hint ("at least 1",
   "1 to M") as small text below or beside, without making the field big.
@@ -931,7 +939,7 @@ everywhere, as in ktoy; space wasted nowhere.
 - `ui/NumberField.kt`: `CompactNumberField(state, value, parse, error, maxChars, tag, steppers)`,
   width measured from `maxChars` zeros in the mono style plus 2 x 6 dp padding; the hint in small red
   text below. `ParsedField` (the Material field) is gone.
-- Settings: "Max. iterations" and "eps" as rows (label left, field right, like the colour scheme
+- Settings: "Max. iterations" and "eps" as rows (label left, field right, like the color scheme
   row); Max. iterations with −/+ (− off at 1). Tags unchanged (`max-iterations`, `eps`,
   `example-index`).
 - Tests: `SettingsUiTest.compactNumberFields` (height = button height, width < 140 dp, −/+, typing,
@@ -992,7 +1000,7 @@ clickable.
 
 ### Implementation (2026-11-18)
 
-- Each entry ("1 3 (x2)") is a link (LinkText's colour, underlined, hand cursor); the prefix, the
+- Each entry ("1 3 (x2)") is a link (LinkText's color, underlined, hand cursor); the prefix, the
   commas and "none" stay plain text, the line wraps (FlowRow). The click goes through the same code
   as the graph (`actOnPair`, `actOnTriples`); a menu opens below the entry.
 - Tests (`ActionsUiTest`): unique create, collapse, ambiguous create with its menu, triple with one
@@ -1031,14 +1039,14 @@ rendered previews, rows B, C, D of `scripts/probe/colour_schemes_preview.py`).
 
 - `core/ColorPalettes.kt` replaced: `ColorPalette.lightness(n, i)` (band formula of blurred-memory
   kept) and `oklchToArgb` (the script's matrices; gamma, then clamp; channels `round(x * 255)` with
-  round half to even like Python's `round`). `ColorPaletteTest`: colours of all four schemes at six
-  (n, i) equal the script's output, plus opacity, never black, neighbours differ, lightness
+  round half to even like Python's `round`). `ColorPaletteTest`: colors of all four schemes at six
+  (n, i) equal the script's output, plus opacity, never black, neighbors differ, lightness
   structure (rainbow fixed, rainbow2 falling, rainbow3-2 bands alternating).
 
 ## 2026-11-18: Note on the Layout settings
 
 Manfred: say explicitly that the Layout group holds the parameters of the iterated Tutte drawing, i.e.
-visualisation only, and refer to the papers (triangles and drawings; circularizability for model 2 with
+visualization only, and refer to the papers (triangles and drawings; circularizability for model 2 with
 the primal-dual graphs). Done as a small note under the Layout heading of the Settings widget and in
 Help and USER_GUIDE.
 
@@ -1087,12 +1095,12 @@ with a reviewer and confirmed by Manfred.
 - "(xm) ... the same set as the menus": for the hypergraph, a click where several triangles overlap
   also opens a menu for triples with one cell. "(xm)" follows "drawn double strength" (m >= 2 cells).
 
-## 2026-11-18: Colour scheme and line width, Settings widget
+## 2026-11-18: Color scheme and line width, Settings widget
 
 ### Request (Manfred)
 
-Line width and colour spectrum adjustable. Port the colour schemes of ~/github/blurred-memory (several
-are implemented there) and offer the scheme as a dropdown; the colours are computed from n.
+Line width and color spectrum adjustable. Port the color schemes of ~/github/blurred-memory (several
+are implemented there) and offer the scheme as a dropdown; the colors are computed from n.
 
 ### Decisions
 
@@ -1101,27 +1109,27 @@ are implemented there) and offer the scheme as a dropdown; the colours are compu
   unchanged in its formulas: rainbow, rainbow2, rainbow3-2, rainbow3-k (see blurred-memory
   docs/11-color-palettes.md), with count = n and index = circle index. Also port its unit tests
   (ColorPaletteTest) where they apply.
-- Dropdown entries: Standard (ArrView's current fixed colours), rainbow, rainbow2, rainbow3-2,
+- Dropdown entries: Standard (ArrView's current fixed colors), rainbow, rainbow2, rainbow3-2,
   rainbow3-k. Default rainbow2 (Manfred); changed to Standard (Manfred, 2026-11-18).
 - Line width: slider 0.5 to 8, default 3 (Manfred; changed to 4 on 2026-11-18), for the curves on the canvas and in the SVG export.
 - Placement (Manfred: "Layout is really settings, layout is a subgroup"; decided with a reviewer): the
   Layout widget becomes "Settings", in the same toolbar slot. It has two subgroups with headings in
   PoCoView's style (copy it exactly):
-  - "Display": Colour scheme dropdown, then Line width.
+  - "Display": Color scheme dropdown, then Line width.
   - "Layout": Model 1/2 chips, Max. iterations, eps.
 
   One "Reset to defaults" at the bottom resets everything in the widget, as in PoCoView. The View menu
   item and the remembered open-widget pref follow the rename (an old stored "Layout" id still opens
   Settings).
-- The scheme colours everything that uses the circle colours: curves, labels, SVG export, and the
-  vertices of the intersection graph and of the triangle hypergraph. Colour scheme and line width are
+- The scheme colors everything that uses the circle colors: curves, labels, SVG export, and the
+  vertices of the intersection graph and of the triangle hypergraph. Color scheme and line width are
   remembered like the other display settings.
 
 ### Implementation (2026-11-18)
 
 - `core/ColorPalettes.kt` and `ColorPaletteTest` copied from blurred-memory (only the package and a
   provenance note changed). `ui/ColorScheme.kt`: Standard + the four palettes, `color(c, n)`.
-- Settings widget as PoCoView's Display widget: "Display" heading (titleSmall), Colour scheme
+- Settings widget as PoCoView's Display widget: "Display" heading (titleSmall), Color scheme
   (PoCoView's `SelectField` dropdown), "Line width: 3.0 px" + slider; 12 dp space, "Layout" heading,
   model chips, Max. iterations, eps; 8 dp space, Reset to defaults (always enabled, as in PoCoView).
 - Prefs `colorScheme` (enum name, unknown -> default) and `lineWidth` (clamped to 0.5..8).
@@ -1134,9 +1142,9 @@ are implemented there) and offer the scheme as a dropdown; the colours are compu
   the widget").
 - The SVG uses the same line width number as the canvas (the SVG is 1000 x 1000, the canvas in
   pixels), so the SVG curves look relatively thinner on a big canvas.
-- The colour scheme does not change the triangle/digon fills, the stripes or the highlights.
+- The color scheme does not change the triangle/digon fills, the stripes or the highlights.
 - Unlike PoCoView's Display widget, the first subgroup has a heading too ("Display"), as the spec says.
-- As in PoCoView, Reset to defaults is always enabled; the colour scheme dropdown is a row with the
+- As in PoCoView, Reset to defaults is always enabled; the color scheme dropdown is a row with the
   label left and the field (150 dp) right, like PoCoView's dropdowns.
 
 ### Open questions
@@ -1187,7 +1195,7 @@ list them."
 
 - "Starting at its first edge": the first edge of circle i is the arc from the first to the second
   entry of its list; a side traversed backwards counts with its arc's position.
-- Right-click entries are labelled "Create digon 1 3" (verb as the other items "Flip triangle",
+- Right-click entries are labeled "Create digon 1 3" (verb as the other items "Flip triangle",
   "Collapse digon"); they come after Flip / Collapse and before Make outer face. Unlike the left
   click, the pair level is kept even when the face has only one pair ("one entry per pair").
 - A cell that circle i touches several times sits in the graph menu at its first touch (the first
@@ -1333,7 +1341,7 @@ hypergraph). A triple with several triangle cells is drawn twice as strong. Clic
 - "!": a drawn badge (dark teal disc of radius 9 px with a white bar and dot, no font), at the grid
   point of the cell farthest from its boundary; for a model 1 digon 16 px above the touching dot.
 - Intersection graph: stripe `#FFD600` at alpha 0.4, 10 dp wide; twice as strong = drawn twice.
-  Dashed edge 5 dp dash / 4 dp gap, same colour as the solid edges. A click hits the nearest striped
+  Dashed edge 5 dp dash / 4 dp gap, same color as the solid edges. A click hits the nearest striped
   pair within 8 dp of its edge.
 - Triangle hypergraph: fill orange `#FB8C00` at alpha 0.18 with a thin outline at alpha 0.4, a triple
   with >= 2 triangle cells drawn twice. Above it "p3 triangles on k triples". A click on a point in a
@@ -1384,7 +1392,7 @@ that is implemented".
   one line per circle, Apply validates with Linhart-Ortner, reason in the error dialog, unapplied
   draft counts as unsaved); Encoding (model 1 sparse6 if intersecting, else a note why not; model 2
   sparse6; editable with Apply, Copy); Intersection graph (K_n on a circle, labels 1..n in the circle
-  colours, edge ij iff i and j cross, small fixed size); Layout (max iterations, eps, Model 1/2,
+  colors, edge ij iff i and j cross, small fixed size); Layout (max iterations, eps, Model 1/2,
   Reset to defaults).
 - Examples dialog (Arrangement menu, first item, and from Welcome): the core groups as a tree, each
   set a leaf; the selected set shows description, size and for lists a member chooser (number
@@ -1422,7 +1430,7 @@ that is implemented".
   value is valid (max. iterations >= 1, eps > 0); no upper bound on max. iterations (Manfred).
 - Export dialog: format chips Sequences / Model 1 sparse6 / Model 2 sparse6 (model 1 disabled if not
   intersecting) instead of PoCoView's dropdown. Export SVG uses the drawing of the current
-  arrangement and model (disabled while it is computed), 1000 x 1000, colours as on the canvas.
+  arrangement and model (disabled while it is computed), 1000 x 1000, colors as on the canvas.
 - About: website link, the EJC page of Linhart-Ortner, the two Felsner-Scheucher papers as plain
   citations (no DOI links, to avoid wrong links), build line, license texts. Feedback address and
   mailto as in PoCoView.
@@ -1445,7 +1453,7 @@ that is implemented".
   polygon, iterate until the weight change is below eps or max iterations), plain Kotlin solver.
   Model 1 (primal graph, digons as touchings, intersecting only) and model 2 (vertex-edge-face
   graph, always). Default view model 1 if possible. Outer face: largest face (or draw7's maximal
-  symmetry if cheap); right-click a face, "Make outer face". Smooth curves, one colour and a label
+  symmetry if cheap); right-click a face, "Make outer face". Smooth curves, one color and a label
   per circle; triangles and digons filled; hover highlight. Layout off the UI thread, cancellable,
   never crashing.
 - Click a triangle: flip; click a digon: collapse ("the arrangement would fall apart" if refused);
@@ -1480,7 +1488,7 @@ that is implemented".
   2-subdivision (points at distance `d(v)` <= 1/3 of the shortest edge at `v`) and a B-spline,
   which does not pass through the crossings. ArrView draws every arc between two crossings as one
   cubic Bezier piece through the crossings, so that the face fills and the hit tests follow the
-  curves exactly. The tangent at a crossing is parallel to the line through its two neighbours on
+  curves exactly. The tangent at a crossing is parallel to the line through its two neighbors on
   the circle and shortened by the turn there (factor `(1 + cos(turn)) / 2`, so sharp turns stay
   sharp, which keeps the curves inside the outer polygon); handles are a third of the chord. With
   short handles as in the paper (`d(v)`) the curves looked pinched and wavy. In model 2 the arc
@@ -1493,8 +1501,8 @@ that is implemented".
   model chosen in the menu / toolbar is remembered (also across sessions); after a digon collapse
   the drawing falls back to model 2, and model 1 returns with undo.
 - Labels: per circle at the middle of one of its longer pieces (at least half the longest),
-  farthest from the centre, at least 0.15 times the drawing radius away from earlier labels.
-- Colours: 12 distinct circle colours (cycled for n > 12); triangles light orange, digons light
+  farthest from the center, at least 0.15 times the drawing radius away from earlier labels.
+- Colors: 12 distinct circle colors (cycled for n > 12); triangles light orange, digons light
   blue, other faces unfilled; the outer face is never filled.
 - Interaction: left click on a bounded triangle flips it, on a digon collapses it, other faces do
   nothing; a click into the outer face does nothing (empty space is for panning; superseded on
@@ -1530,14 +1538,14 @@ pseudocircles interactively. Later possibly a general "ArrView" with modes for l
 vertical lines), pseudolines, circles (center, radius) and pseudocircles. Focus now: pseudocircles,
 with the data of the pseudocircles website / the results folders.
 
-- Drawing like `draw7` (iterated weighted Tutte embedding, smooth curves), faces coloured.
+- Drawing like `draw7` (iterated weighted Tutte embedding, smooth curves), faces colored.
 - Click a triangle: combinatorial triangle flip. Click a digon: the digon flips over, the two
   pseudocircles become disjoint (only if the arrangement stays connected).
 - Show the intersection orders (like the λ matrix in PoCoView) and the sparse6 string; both are
   editable (unlike λ in PoCoView, the combinatorics is the whole data here). Invalid input is
   rejected with an explanation (validity: Linhart–Ortner).
 - Properties: p-vector (p2, p3, … ; p2 and p3 are the most relevant), number of non-intersecting
-  pairs, and an intersection graph widget: K_n straight-line drawing, vertices labelled 1..n, edge
+  pairs, and an intersection graph widget: K_n straight-line drawing, vertices labeled 1..n, edge
   ij only if circles i and j cross.
 - Not only pairwise intersecting arrangements: connected ones too (model 2). No touchings as
   a concept of their own; digons may be drawn as touchings (as in the old model 2 drawings).
@@ -1587,7 +1595,7 @@ with the data of the pseudocircles website / the results folders.
   version used it and wrongly rejected mirror images and flips).
 - sparse6 strings written by ArrView (model 1 and model 2) use an arbitrary vertex numbering, so they
   are equal to the research/website strings (sage `canonical_label().sparse6_string()`) only up to
-  isomorphism. Open point for the UI phase: canonical labelling of exported strings, if wanted.
+  isomorphism. Open point for the UI phase: canonical labeling of exported strings, if wanted.
 - Ortner's 4-tuple criterion (Manfred: checking all 4-tuples suffices, given a cyclic order per
   pseudocircle, to know that a description is an arrangement of pseudocircles): the source is not
   available locally, so it is NOT implemented. It awaits the source from Manfred.
@@ -1596,7 +1604,7 @@ with the data of the pseudocircles website / the results folders.
   outer face can be chosen (default: as in draw7, maximal symmetry or the largest face).
 - Bundled examples (phase 2): compiled into the app, no runtime loading. The data files are in
   `composeApp/examples/` (copied by `scripts/import_examples.py`, sources in
-  `doc/DEVELOPMENT.md`); the Gradle task `generateExamples` embeds them as strings; the catalogue
+  `doc/DEVELOPMENT.md`); the Gradle task `generateExamples` embeds them as strings; the catalog
   (names, groups, descriptions) is `core/Examples.kt`. Lists are stored compactly as the original
   sparse6 lines and decoded on demand, members addressed by index ("#17 of 278"), so large lists
   need no tree rows. Raw data: 505 KB (limit ~2 MB).

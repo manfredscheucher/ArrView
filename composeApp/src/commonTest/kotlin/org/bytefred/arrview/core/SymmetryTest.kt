@@ -84,7 +84,7 @@ class SymmetryTest {
     }
 
     private fun adjacency(g: PlaneGraph): MutableList<MutableSet<Int>> =
-        MutableList(g.vertexCount) { v -> g.neighbours(v).toMutableSet() }
+        MutableList(g.vertexCount) { v -> g.neighbors(v).toMutableSet() }
 
     /** Number of automorphisms of the simple graph [adj] (connected), by backtracking in BFS order. */
     private fun countAutomorphisms(adj: List<Set<Int>>): Int {

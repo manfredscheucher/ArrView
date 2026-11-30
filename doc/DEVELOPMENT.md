@@ -99,7 +99,7 @@ A file is the metadata, then the data:
 {
   "name": "n6-digonfree-triangle-saturated-2",
   "n": 6,
-  "group": "Triangle-saturated arrangements and colourings",
+  "group": "Triangle-saturated arrangements and colorings",
   "label": "n = 6, no. 2",
   "description": "A triangle-saturated arrangement of 6 pseudocircles.",
   "links": [{"title": "Website: ...", "url": "..."}, {"title": "Paper: ...", "url": "..."}],
@@ -110,7 +110,7 @@ A file is the metadata, then the data:
 ```
 
 The encoding is one attribute: `"mod1s6"` or `"mod2s6"` (a sparse6 string, as on the website) or
-`"sequences"`; `"crossingColors"` (only with sequences) gives a colour word per entry. A file with
+`"sequences"`; `"crossingColors"` (only with sequences) gives a color word per entry. A file with
 several arrangements has `"arrangements": [{"mod1s6": "..."}, ...]` (one object per line) instead.
 The app reads the same objects in Open file and Import (`readArrangementFile` in `core/Formats.kt`).
 Names: `n<N>-<class>-<description>`. The dialog shows a selected set's description, n and count, the
@@ -122,8 +122,8 @@ To refresh the data, run `python3 scripts/import_examples.py` (reads
 and must be added to `index.json`). The connected digon-free sets are the digon-free members of the
 connected ones (`DIGON_FREE_MEMBERS`: a face vertex of model 2 with two arcs is a digon);
 `ExamplesTest.subclassesAgree` checks them against the decoded arrangements, `listSizes` the counts
-1, 3, 30 of Table 1 of On Circularizability. It takes the sparse6 lines verbatim, except the colour
-dictionaries of the old sage code (`*.txt`, the dual graph with edges coloured by circle), which it
+1, 3, 30 of Table 1 of On Circularizability. It takes the sparse6 lines verbatim, except the color
+dictionaries of the old sage code (`*.txt`, the dual graph with edges colored by circle), which it
 converts to model 1 sparse6, and the conversions to sequences below. The JSON files were converted
 from the former plain files by `scripts/probe/ConvertExamplesProbe.kt` (one-off); the importer
 reproduces them byte for byte.
@@ -148,7 +148,7 @@ identical to `~/Documents/2024/TUB/pseudocircles/website/` for these files):
 | `named/n6_nonr_all_triangles_krupp_number2`, `named/n6_nonr_edelsbrunnerramos`, `named/n9_nonr_pappus` | `computations/results/` |
 | `named/n6_sym6_{2,3}`, `named/n6_connected_digonfree_sym*` | `website/arrangements/nomorecircles/{intersecting,connected}/additional/` |
 | `digongraphs/*` | `website/arrangements/digongraphs/data/` (model 1, although the page says primal-dual graphs) |
-| `colorings/n*_triangle_sat_*` | `website/arrangements/colorings/triangle_sat/*.enc_1_1tutte7.ipe` (sequences and crossing colours R, G, B read from the drawings; `ExampleColoursDataTest` checks them against the `.enc` files, copied to `jvmTest/resources/data/colorings/`) |
+| `colorings/n*_triangle_sat_*` | `website/arrangements/colorings/triangle_sat/*.enc_1_1tutte7.ipe` (sequences and crossing colors R, G, B read from the drawings; `ExampleColorsDataTest` checks them against the `.enc` files, copied to `jvmTest/resources/data/colorings/`) |
 | `colorings/n7_koester` | `computations/biconnected_results/n8_koester.enc` (sparse6 of the crossing graph, converted by `scripts/crossing_graph_sequences.sage`; 7 circles despite the source name) |
 
 ## Tests
@@ -194,7 +194,7 @@ user guide against the code.
 | Widgets and toolbar | `WidgetsUiTest`, `WidgetButtonsUiTest` (Properties values, chips, close buttons, Layout fields) |
 | Settings | `EditingSessionTest` (remembered and corrupt display settings), `AppStateTest`, `SplitPaneTest` |
 | Files | `EditingSessionTest` (desktop read / write helpers, file names), `ExportTest` |
-| Help texts | `HelpClaimsTest` (defaults, shortcuts, menus, colours, formats; also `doc/USER_GUIDE.md`) |
+| Help texts | `HelpClaimsTest` (defaults, shortcuts, menus, colors, formats; also `doc/USER_GUIDE.md`) |
 
 Not covered: the system file dialogs (Open file, Save JSON / text, Export SVG), which a test cannot
 drive, and the macOS Quit handler in `main.kt`. `jsTest` is not part of `scripts/test.sh`: the

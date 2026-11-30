@@ -6,7 +6,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * The OKLCH rainbow schemes: colours equal to the reference `scripts/probe/colour_schemes_preview.py`
+ * The OKLCH rainbow schemes: colors equal to the reference `scripts/probe/colour_schemes_preview.py`
  * (values computed with it), and the invariants kept from blurred-memory's ColorPaletteTest.
  */
 class ColorPaletteTest {
@@ -50,9 +50,9 @@ class ColorPaletteTest {
     }
 
     @Test
-    fun neighboursDiffer() {
+    fun neighborsDiffer() {
         for (p in ColorPalette.entries) for (n in listOf(4, 8, 16, 40)) for (i in 0 until n - 1) {
-            assertNotEquals(p.color(n, i), p.color(n, i + 1), "$p neighbours $i/${i + 1} of $n")
+            assertNotEquals(p.color(n, i), p.color(n, i + 1), "$p neighbors $i/${i + 1} of $n")
         }
     }
 

@@ -88,7 +88,7 @@ class StatusMessage(val text: String, val transient: Boolean)
  */
 class ArrangementSet(
     val size: Int,
-    /** The colours of the crossings of member i as stored (JSON `"crossingColors"`), or null. */
+    /** The colors of the crossings of member i as stored (JSON `"crossingColors"`), or null. */
     val colors: (Int) -> List<String>? = { null },
     private val member: (Int) -> Arrangement,
 ) {
@@ -99,7 +99,7 @@ class ArrangementSet(
     companion object {
         fun of(arrangements: List<Arrangement>) = ArrangementSet(arrangements.size) { arrangements[it] }
 
-        /** What a file or an import holds, with the crossing colours its JSON gives. */
+        /** What a file or an import holds, with the crossing colors its JSON gives. */
         fun read(read: List<NamedArrangement>) = ArrangementSet(read.size, { read[it].colors }) { read[it].arrangement }
     }
 }
@@ -163,7 +163,7 @@ class AppState(
     private fun member(i: Int): Arrangement = if (i == setIndex) arrangement else edits[i] ?: arrangementSet[i]
 
     /**
-     * The colours of the crossings of the shown arrangement (one colour word per entry of its
+     * The colors of the crossings of the shown arrangement (one color word per entry of its
      * sequences): those stored with the set member while it is unedited, else null.
      */
     val crossingColors: List<String>?
@@ -202,7 +202,7 @@ class AppState(
     val outerFace: Int?
         get() = currentDrawing?.outerFace
 
-    /** The colours of the circles (Settings widget). */
+    /** The colors of the circles (Settings widget). */
     var colorScheme by mutableStateOf(ColorScheme.DEFAULT)
 
     /** Width of the curves in pixels, on the canvas and in the SVG export (Settings widget). */
@@ -213,7 +213,7 @@ class AppState(
         get() = colorScheme == ColorScheme.DEFAULT && lineWidth == DEFAULT_LINE_WIDTH && maxColumns == DEFAULT_MAX_WIDGETS &&
             preferredModel == DrawModel.MODEL2 && layoutSettings == LayoutSettings()
 
-    /** Settings widget "Reset to defaults": colour scheme, line width, max. widgets, visualization, max. iterations. */
+    /** Settings widget "Reset to defaults": color scheme, line width, max. widgets, visualization, max. iterations. */
     fun resetSettings() {
         colorScheme = ColorScheme.DEFAULT
         lineWidth = DEFAULT_LINE_WIDTH
@@ -519,7 +519,7 @@ class AppState(
     }
 
     /**
-     * Starts computing the drawing of the current state (cancelling a running one), or takes it
+     * Starts computing the drawing of the current state (canceling a running one), or takes it
      * from the cache. The previous drawing stays until the new one is done.
      */
     private fun relayout() {
@@ -546,7 +546,7 @@ class AppState(
             ?: arr.defaultOuterFace(key.model)
         val layout = ArrangementLayout(arr, key.model, outer)
         val tutte = IteratedTutte(layout.problem, key.settings)
-        // one embedding per step; in between the UI runs (the web has one thread) or the job is cancelled
+        // one embedding per step; in between the UI runs (the web has one thread) or the job is canceled
         while (!tutte.step()) yield()
         return layout.drawing(tutte.positions)
     }
@@ -756,9 +756,9 @@ class AppState(
     }
 
     /**
-     * A file save finished as [fileName], or was cancelled or failed (null). The saved arrangement
+     * A file save finished as [fileName], or was canceled or failed (null). The saved arrangement
      * is the new clean state; a pending action goes on once nothing is unsaved (else "Save
-     * changes?" stays), a cancelled or failed save cancels it.
+     * changes?" stays), a canceled or failed save cancels it.
      */
     fun fileSaved(fileName: String?) {
         val done = saving

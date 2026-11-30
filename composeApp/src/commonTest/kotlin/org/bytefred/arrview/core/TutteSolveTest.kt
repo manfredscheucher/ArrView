@@ -31,7 +31,7 @@ class TutteSolveTest {
         assertTrue(err <= 1e-9 * scale, "$what: difference $err")
     }
 
-    /** sage's `tutte_layout`: rows of the outer vertices are the identity, else `sum w` on the diagonal and `-w` per neighbour. */
+    /** sage's `tutte_layout`: rows of the outer vertices are the identity, else `sum w` on the diagonal and `-w` per neighbor. */
     private fun directSolve(p: TutteProblem, w: DoubleArray): DoubleArray {
         val n = p.vertexCount
         val l = p.outer.size

@@ -194,7 +194,7 @@ class ExamplesDialogUiTest {
         click(Examples.group("connected-digonfree").title)
         click("Connected digon-free, n = 5 (30)")
         onNodeWithText("n = 5, 30 arrangements").assertExists()
-        // a coloured one; Koester's arrangement is with them
+        // a colored one; Koester's arrangement is with them
         openGroup(Examples.group("colorings"))
         click("n = 6, no. 2")
         for (link in Examples.byName("n6-digonfree-triangle-saturated-2")!!.links) onAllNodesWithText(link.title).assertCountEquals(1)
@@ -252,7 +252,7 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun aColouredExampleLoadsWithItsColours() = runComposeUiTest {
+    fun aColoredExampleLoadsWithItsColors() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
@@ -269,7 +269,7 @@ class ExamplesDialogUiTest {
         assertEquals(null, s.crossingColors)
         s.undo()
         assertEquals(set.colors(0), s.crossingColors)
-        // an uncoloured example has none
+        // an uncolored example has none
         s.loadSet("x", ArrangementSet(1, Examples.start.set::colors) { Examples.start.arrangement() })
         assertEquals(null, s.crossingColors)
     }

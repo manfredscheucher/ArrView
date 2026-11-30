@@ -81,7 +81,7 @@ class FilesTest {
         assertEquals("k", m1.name)
         assertEquals(krupp.canonical, m1.arrangement.canonical)
         assertEquals(krupp.canonical, readArrangement("{\"mod2s6\": ${jsonString(Model2.encode(krupp))}}").arrangement.canonical)
-        // crossing colours: one word per entry, written and read back with the sequences
+        // crossing colors: one word per entry, written and read back with the sequences
         val colors = List(krupp.size) { listOf("R", "G", "B")[it % 3] }
         val json = arrangementFile("c", krupp, FileFormat.JSON, colors)
         assertTrue("\"$CROSSING_COLORS_KEY\": [" in json)

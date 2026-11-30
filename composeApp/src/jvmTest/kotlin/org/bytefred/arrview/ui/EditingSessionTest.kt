@@ -19,7 +19,7 @@ import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.digonCollapse
 import org.bytefred.arrview.core.hasModel1
 import org.bytefred.arrview.core.readArrangement
-import org.bytefred.arrview.core.relabelled
+import org.bytefred.arrview.core.relabeled
 import org.bytefred.arrview.core.triangleFlip
 import java.io.File
 import java.nio.file.Files
@@ -185,7 +185,7 @@ class EditingSessionTest {
         assertFalse(s.canUndo)
         assertNull(s.error)
         // other circle numbers: a change, one undo step
-        val swapped = s.arrangement.relabelled(listOf(5, 4, 3, 2, 1, 0))
+        val swapped = s.arrangement.relabeled(listOf(5, 4, 3, 2, 1, 0))
         s.editDraft(TextFormat.SEQUENCES, swapped.toString())
         s.applyDraft(TextFormat.SEQUENCES)
         assertEquals(swapped, s.arrangement)

@@ -82,7 +82,7 @@ class ViewTransform {
     /**
      * New canvas size (window resize, a widget opened or closed, a divider moved): refit to [bounds]
      * (the shown drawing's, null while there is none) unless the user zoomed or panned since the last
-     * fit; then the view keeps its centre.
+     * fit; then the view keeps its center.
      */
     fun resize(newSize: IntSize, bounds: DoubleArray?) {
         // keep the last real size while the canvas is squeezed to nothing
@@ -280,7 +280,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                 val current = drawing.arrangement == state.arrangement
                 val hover = state.hoverFace.takeIf { current }
                 drawArrangement(drawing, view, hover, state.menuHighlight.takeIf { current }, state.colorScheme, state.lineWidth)
-                // crossings coloured in the data (JSON "crossingColors", e.g. the triangle-saturated
+                // crossings colored in the data (JSON "crossingColors", e.g. the triangle-saturated
                 // examples) while the arrangement is unedited
                 if (current) state.crossingColors?.let { drawCrossingColors(drawing, view, it) }
                 // "!" in the hovered cell when a click does something there; for the outer face in a corner
@@ -395,7 +395,7 @@ internal val HIGHLIGHT_SIDE = Color(0xFFFFB300)
 /** A face highlighted from a menu entry: yellow, stronger than the hover. */
 internal val HIGHLIGHT_FILL = Color(0x88FFD600)
 
-/** Colour of a colour word (PoCoView's tokens: R, G, B, as the website's drawings colour the crossings). */
+/** Color of a color word (PoCoView's tokens: R, G, B, as the website's drawings color the crossings). */
 fun tokenColor(token: String?): Color? = when (token?.uppercase()) {
     "R" -> Color(0xFFC62828)
     "B" -> Color(0xFF1565C0)
@@ -404,8 +404,8 @@ fun tokenColor(token: String?): Color? = when (token?.uppercase()) {
 }
 
 /**
- * The coloured crossings of [d]: where each crossing lies and the colour of its word ([AppState.crossingColors],
- * one per entry of the sequences); a word without a colour ([tokenColor]) gives none.
+ * The colored crossings of [d]: where each crossing lies and the color of its word ([AppState.crossingColors],
+ * one per entry of the sequences); a word without a color ([tokenColor]) gives none.
  */
 internal fun coloredCrossings(d: Drawing, colors: List<String>): List<Pair<Point, Color>> {
     val arr = d.arrangement
@@ -417,11 +417,11 @@ internal fun coloredCrossings(d: Drawing, colors: List<String>): List<Pair<Point
     }
 }
 
-/** Radius of a coloured crossing's disc and of its dark rim. */
+/** Radius of a colored crossing's disc and of its dark rim. */
 internal const val CROSSING_DISC = 5f
 internal const val CROSSING_RIM = 6.5f
 
-/** A filled disc with a dark rim at every coloured crossing ([coloredCrossings]). */
+/** A filled disc with a dark rim at every colored crossing ([coloredCrossings]). */
 private fun DrawScope.drawCrossingColors(d: Drawing, view: ViewTransform, colors: List<String>) {
     for ((at, color) in coloredCrossings(d, colors)) {
         val s = view.toScreen(at)

@@ -11,7 +11,7 @@ import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.Model2
 import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.readArrangement
-import org.bytefred.arrview.core.relabelled
+import org.bytefred.arrview.core.relabeled
 import org.bytefred.arrview.core.sequencesText
 import org.bytefred.arrview.core.triangleFlip
 import kotlin.test.BeforeTest
@@ -34,12 +34,12 @@ class EditingStateTest {
     @Test
     fun applyingEditedSequencesIsUndoable() {
         val s = state()
-        val relabelled = start.relabelled(listOf(1, 0, 2, 3, 4, 5))
-        s.editDraft(TextFormat.SEQUENCES, relabelled.toString())
+        val relabeled = start.relabeled(listOf(1, 0, 2, 3, 4, 5))
+        s.editDraft(TextFormat.SEQUENCES, relabeled.toString())
         assertTrue(s.unappliedDraft)
         assertTrue(s.unsavedChanges)
         s.applyDraft(TextFormat.SEQUENCES)
-        assertEquals(relabelled, s.arrangement)
+        assertEquals(relabeled, s.arrangement)
         assertFalse(s.unappliedDraft)
         assertNull(s.error)
         s.undo()
@@ -121,7 +121,7 @@ class EditingStateTest {
         s.fileSaved("x.json")
         assertTrue(left)
         assertFalse(s.arrangementUnsaved)
-        // a cancelled save cancels the pending action
+        // a canceled save cancels the pending action
         s.flipTriangle(s.arrangement.faces.indices.first { s.arrangement.faces[it].size == 3 && it != s.outerFace })
         left = false
         s.leave { left = true }
