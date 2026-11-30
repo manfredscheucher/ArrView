@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import org.bytefred.arrview.core.DrawModel
+import org.bytefred.arrview.core.LOAD_EXTENSIONS
 import org.bytefred.arrview.core.LayoutSettings
 
 /** The Help menu's pages, in menu order (About has its own dialog). */
@@ -94,122 +95,129 @@ private fun KeyLine(key: String, action: String) {
 
 /** What arrangements of pseudocircles are (Welcome dialog and the first Help paragraph). */
 internal const val PSEUDOCIRCLES_INTRO = "ArrView is a viewer for arrangements of pseudocircles: closed curves where every " +
-    "two curves meet at most twice and cross at each meeting point. The curves need not be circles (hence " +
-    "\"pseudo\"); only the combinatorics counts."
+    "two curves meet at most twice and cross at each meeting point. The curves need not be circles, hence " +
+    "\"pseudo\"; only the combinatorics counts."
 
 /** The Welcome dialog's text (Manfred's wording). */
-internal const val WELCOME_TEXT = "$PSEUDOCIRCLES_INTRO Change an arrangement by flips (click a triangle or a " +
-    "digon) and explore and visualise its combinatorial properties."
+internal const val WELCOME_TEXT = "$PSEUDOCIRCLES_INTRO Change an arrangement by clicking faces: flip a triangle, " +
+    "collapse or create a digon, and explore and visualise its combinatorial properties."
 
 private val GENERAL_TEXT = listOf(
-    "$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements (together the curves are connected). " +
+    "$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected. " +
         "Triangles are filled light orange, digons light blue.",
-    "Click a triangle to flip it. Click a digon to collapse it, so that its two circles no longer cross; " +
-        "this is refused if the arrangement would fall apart. Click a face where two circles that do not " +
-        "cross both have a side to create a digon: one is pushed across the other, they cross twice. If there " +
-        "are several ways, a menu lists the pairs of circles (or directly the ways of the only pair), and a " +
-        "pair with several ways opens a submenu: " +
-        "the face with a star after the two sides that are pushed together. The outer face works the same. " +
-        "A \"!\" appears in the face under the mouse when a click does something there (for the outer face " +
-        "in a corner of the canvas). The Edit menu has Undo and Redo; Make outer face can be undone like a flip.",
+    "Click a triangle to flip it. Click a digon to collapse it; this is refused if the arrangement would fall " +
+        "apart. Click a face where two non-crossing circles both have a side to create a digon. If there are " +
+        "several ways, a menu lists them. A star marks the two sides that are pushed together. The outer face " +
+        "works the same. A \"!\" appears in the face under the mouse when a click does something there; for the " +
+        "outer face it appears in a corner of the canvas. The Edit menu has Undo and Redo; Make outer face can be " +
+        "undone like a flip.",
     "In menus a face is written as the circles of its sides in order around it, for example 1 2 1 3. " +
-        "Pointing at a menu entry highlights its face in yellow (the outer face: its boundary, and the entry " +
-        "says (outer face)), the two sides of a digon create in orange.",
-    "Right-click a face (Ctrl+click on a Mac, long press on touch screens) for its menu: Flip triangle, " +
-        "Collapse digon, one Create digon entry per pair of circles that can create a digon there (several " +
-        "ways: a submenu), and Make outer face, which draws that face around the rest. Drag to pan, zoom " +
+        "Pointing at a menu entry highlights its face in yellow, the outer face by its boundary. For a digon " +
+        "create, its two sides are orange.",
+    "Right-click a face for its menu; on a Mac Ctrl+click, on touch screens long press. It has Flip triangle, " +
+        "Collapse digon, one Create digon entry per pair of circles that can create a digon there, with a submenu " +
+        "if there are several ways, and Make outer face, which draws that face around the rest. Drag to pan, zoom " +
         "with the wheel or by pinching.",
-    "Where there are several ways to create a digon of circles i and j, they are listed along circle i " +
-        "(the smaller number), in the order of its sequence, then along circle j.",
-    "The drawing is model 2 by default; model 1 (legacy) is chosen in the Settings widget (Visualization) " +
-        "and shows intersecting arrangements only. The Help page Visualization explains both.",
-    "In the Arrangement menu, Examples... lists the bundled arrangements in supergroups (Database, " +
-        "Combinatorial properties, Non-circularizable, Constructions) and their groups; an open supergroup or " +
-        "group says what it is, a selected set shows its description. Families generates a construction " +
-        "for the n you choose. Loading a member of a " +
-        "set opens the whole set: < and > in the toolbar (or PageUp / PageDown) step through it. " +
-        "Import... reads pasted text and " +
-        "Export... gives the text to copy. Open file... and Save file... read and write files, Export SVG... " +
-        "saves the picture.",
+    "Where there are several ways to create a digon of circles i and j, they are listed along circle i, the " +
+        "smaller number, in the order of its sequence, then along circle j.",
+    "The drawing is model 2 by default. Model 1, the legacy drawing, is chosen under Visualization in the " +
+        "Settings widget and shows intersecting arrangements only. Help > Visualization explains both.",
+    "In the Arrangement menu, Examples... lists the bundled arrangements in supergroups and their groups. The " +
+        "supergroups are Database, Combinatorial properties, Non-circularizable and Constructions; an open " +
+        "supergroup or group says what it is. A selected entry shows its description, then its sources. " +
+        "Families, below the supergroups, generates a construction for the n you choose. Load opens the whole " +
+        "entry at the chosen arrangement: < and > in the toolbar or PageUp and PageDown step through it. " +
+        "Import... reads pasted text and Export... gives the text to copy. Open file... and Save file... read and " +
+        "write files, Export SVG... saves the picture.",
     "If the arrangement has changed since it was loaded or saved, ArrView asks whether to save it before " +
-        "it replaces it. On the desktop, closing the app asks too. An unapplied edit in a widget is never " +
-        "saved, only discarded.",
+        "it replaces it. On the desktop, closing the app asks too. An unapplied edit in the Encoding widget is " +
+        "never saved, only discarded.",
 )
 
 private const val VISUALIZATION_INTRO = "ArrView draws an arrangement as a plane embedding of one of its graphs. " +
     "The figures show the three graphs of the start example n6-digonfree-nonr-8-triangles over its model 2 curves."
 
 private val VISUALIZATION_TEXT = listOf(
-    "Model 1 (legacy) is the iterated weighted Tutte embedding of the primal graph; each circle is a B-spline " +
-        "through its crossings. The Tutte embedding needs a 3-connected graph, so model 1 shows intersecting " +
-        "arrangements (every two circles cross) of at least 3 circles only. The two arcs of a digon are one edge " +
-        "there: the two circles touch along a short piece (blue dot).",
-    "Model 2 (default) is the same on the primal-dual graph; each circle is a B-spline through its crossing and " +
-        "arc vertices. It works for every connected arrangement and draws digons as regions.",
+    "Model 1, the legacy drawing, is the iterated weighted Tutte embedding of the primal graph; each circle is a " +
+        "B-spline through its crossings. The Tutte embedding needs a 3-connected graph, so model 1 shows only " +
+        "intersecting arrangements of at least 3 circles, where every two circles cross. The two arcs of a digon " +
+        "are one edge there: the two circles touch along a short piece, marked by a blue dot.",
+    "Model 2, the default, is the same on the primal-dual graph; each circle is a B-spline through its crossing " +
+        "and arc vertices. It works for every connected arrangement and draws digons as regions.",
     "Iterated: the first embedding has equal edge weights; then each edge weight grows with the edge's length " +
-        "and the areas of its two faces, and the graph is embedded again, up to Max. iterations times (Settings). " +
-        "The outer face is a regular polygon; by default it is the face with the most symmetries, of those the " +
-        "largest (a larger outer face gives a rounder drawing).",
+        "and the areas of its two faces, and the graph is embedded again, up to Max. iterations times, set in the " +
+        "Settings widget. The outer face is a regular polygon. By default it is the face with the most symmetries, " +
+        "of those the largest, since a larger outer face gives a rounder drawing.",
     "References:",
 )
 
 private val VISUALIZATION_REFERENCES = PAPERS.take(2) +
-    "The information page of the pseudocircles website (models and formats; see About)."
+    "The information page of the pseudocircles website on models and formats. The website is linked in " +
+    "Help > About ArrView."
 
 private val WIDGETS_TEXT = listOf(
-    "Widgets are columns next to the canvas (below it on a narrow window). The toolbar and the View menu " +
-        "show and hide them. By default at most ${AppState.DEFAULT_MAX_WIDGETS} are open (Settings widget, Max. widgets); " +
-        "opening another one closes the one you clicked least recently. The open widgets, the divider positions and the " +
+    "Widgets are columns next to the canvas or below it. The toolbar and the View menu show and hide them. " +
+        "Layout in the View menu says where they go: auto puts them next to the canvas in a wide window and " +
+        "below it in a narrow one, portrait always below, landscape always next to it. By default at most " +
+        "${AppState.DEFAULT_MAX_WIDGETS} are open, see Max. widgets in the Settings widget; opening another one " +
+        "closes the one you clicked least recently. The open widgets, the divider positions, the layout and the " +
         "settings are remembered for the next start.",
-    "Properties: n, the numbers of crossings and faces, the p-vector (pk faces with k sides, p2 digons " +
-        "and p3 triangles), the pairs of circles that do not cross, the classes and how many triples of " +
-        "pairwise crossing circles are Krupp or NonKrupp. Intersecting: every two circles cross. " +
-        "Digon-free: no digon. Pseudo great circles: intersecting and every triple a Krupp. Cylindrical: " +
+    "Properties: n, the numbers of crossings and faces, the p-vector, where pk is the number of faces with k " +
+        "sides, so p2 counts the digons and p3 the triangles, the pairs of circles that do not cross, the classes " +
+        "and how many triples of pairwise crossing circles are Krupp or NonKrupp. Intersecting: every two circles " +
+        "cross. Digon-free: no digon. Pseudo great circles: intersecting and every triple a Krupp. Cylindrical: " +
         "two faces are separated by every circle.",
-    "Encoding: the sequences, the model 1 and the model 2 sparse6 string (see Formats); the (i) next to each " +
-        "says what it encodes. Edit one and press Apply; ArrView checks the conditions of Linhart and Ortner " +
-        "and says why invalid input is rejected. Revert brings back the current text, Copy puts a sparse6 " +
+    "Encoding: the sequences, the model 1 and the model 2 sparse6 string, see Help > Formats; the round i next " +
+        "to each says what it encodes. Edit one and press Apply; ArrView checks the conditions of Linhart and " +
+        "Ortner and says why invalid input is rejected. Revert brings back the current text, Copy puts a sparse6 " +
         "string on the clipboard. Model 1 exists only for intersecting arrangements.",
-    "Intersections: the intersection graph, the circles as vertices 1 to n in their colours, an edge where two circles cross. " +
-        "A dashed edge: the two circles do not cross but can create a digon. A yellow stripe marks every pair " +
-        "that can create or collapse a digon, twice as strong if there are several ways; click it to do it " +
-        "(a menu lists the faces if there are several, a face with several ways opens a submenu). Below the " +
-        "graph: the possible digon creates and collapses, e.g. possible digon creates (3): 1 3 (x2), 2 4, 2 5. " +
-        "(x2) marks a pair with 2 ways. The entries are links: a click does what a click on the pair in the " +
-        "graph does, and pointing at one highlights the pair and its faces.",
-    "Triangles: the triangle hypergraph, the same vertices, and a transparent triangle for every triple of circles that " +
-        "bounds a triangle face, so overlapping triangles add up to darker areas. A triple with two or more " +
-        "triangle faces is twice as strong. Click a triangle to flip it; where several are under the mouse, " +
-        "a menu lists them with their faces (several triples: a submenu per triple). A triple is always written " +
-        "ascending, as in the menu title Flip a triangle of 1 2 3; the entries are the faces in their own " +
-        "order around, e.g. 1 3 2. Below it: the possible " +
-        "triangle flips, e.g. possible triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it " +
-        "(several triangles: a menu); pointing at one highlights the triple and its faces.",
-    "Settings: Display, Widgets and Layout. Display: the colour scheme of the circles (" +
-        ColorScheme.entries.joinToString(", ") { if (it == ColorScheme.DEFAULT) "${it.label} (default)" else it.label } +
-        "; Standard is a fixed list of 12 colours, rainbow and rainbow2 are computed from n) and the line width (default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px, also in Export SVG). The " +
-        "scheme colours the curves, labels, SVG and the vertices of the graph views. Widgets: Max. widgets " +
-        "(default ${AppState.DEFAULT_MAX_WIDGETS}). Layout, the drawing only: Visualization (default " +
-        "${DrawModel.MODEL2.option}; see Help > Visualization) and Max. iterations (default ${LayoutSettings().maxIterations}). Reset to defaults resets " +
-        "everything in the widget.",
+    "Intersections: the intersection graph, the circles as vertices 1 to n in their colours, an edge where two " +
+        "circles cross. A dashed edge: the two circles do not cross but can create a digon. A yellow stripe marks " +
+        "every pair that can create or collapse a digon, twice as strong if there are several ways; click it to " +
+        "do it. If there are several faces, a menu lists them, and a face with several ways opens a submenu. " +
+        "Below the graph: the possible digon creates and collapses, e.g. possible digon creates (3): 1 3 (x2), " +
+        "2 4, 2 5. (x2) marks a pair with 2 ways. The entries are links: a click does what a click on the pair " +
+        "in the graph does, and pointing at one highlights the pair and its faces.",
+    "Triangles: the triangle hypergraph, the same vertices, and a transparent triangle for every triple of " +
+        "circles that bounds a triangle face, so overlapping triangles add up to darker areas. A triple with two " +
+        "or more triangle faces is twice as strong. Click a triangle to flip it; where several are under the " +
+        "mouse, a menu lists them with their faces, with a submenu per triple if there are several triples. A " +
+        "triple is always written ascending, as in the menu title Flip a triangle of 1 2 3; the entries are the " +
+        "faces in their own order around, e.g. 1 3 2. Below it: the possible triangle flips, e.g. possible " +
+        "triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it, with a menu if there are " +
+        "several triangles; pointing at one highlights the triple and its faces.",
+    "Settings: three groups, Display, Widgets and Layout. Display: the colour scheme of the circles and the line " +
+        "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px, also used in Export SVG. The schemes are " +
+        ColorScheme.entries.dropLast(1).joinToString(", ") { it.label } + " and ${ColorScheme.entries.last().label}; " +
+        "${ColorScheme.DEFAULT.label}, the default, is a " +
+        "fixed list of 12 colours, the others are computed from n. The scheme colours the curves, labels, SVG and " +
+        "the vertices of the graph views. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. The " +
+        "Layout group is about the drawing only, not the Layout of the View menu: Visualization, default " +
+        "\"${DrawModel.MODEL2.option}\", see Help > Visualization, and Max. iterations, default " +
+        "${LayoutSettings().maxIterations}. Reset to defaults resets everything in the widget.",
 )
 
 private val FORMATS_TEXT = listOf(
     "Sequences: {1: [2, -2, 3, -3], 2: [...], ...}. List i has the crossings of circle i in the order of " +
         "its orientation: +j where circle j crosses from the right of circle i to its left, -j where it " +
         "crosses from left to right. So +j in list i and -i in list j are the same crossing.",
-    "Model 1 sparse6: the dual graph of an intersecting arrangement (a vertex per face, an edge per arc " +
-        "between two crossings) in the sparse6 format of nauty.",
-    "Model 2 sparse6: the primal-dual graph (a vertex per crossing, arc and face, an edge from every arc " +
-        "to its two crossings and two faces) plus a leaf at every face vertex, so faces can be told apart. It works for every " +
-        "arrangement. The older encoding with marker hubs is read too.",
-    "Both are the formats of the pseudocircles website (see About). ArrView may number the vertices " +
-        "differently, so its strings describe the same arrangements but need not be equal to the website's.",
-    "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]} (list i for circle i; plus " +
-        "\"crossingColors\" if coloured) or the sequences as text. Open file and Import read both, \"mod1s6\" or " +
-        "\"mod2s6\" instead of \"sequences\", and sparse6 lines (model 1 first).",
-    "A file with several arrangements (e.g. one sparse6 string per line, or a JSON set like the example files) is " +
-        "loaded as a set: < and > in the toolbar (or PageUp / PageDown) step through it, and Save file writes all of them.",
+    "Model 1 sparse6: the dual graph of an intersecting arrangement, with a vertex per face and an edge per arc " +
+        "between two crossings, in the sparse6 format of nauty.",
+    "Model 2 sparse6: the primal-dual graph, with a vertex per crossing, arc and face and an edge from every arc " +
+        "to its two crossings and two faces, plus a leaf at every face vertex, so faces can be told apart. It " +
+        "works for every arrangement. The older encoding with marker hubs is read too.",
+    "Both are the formats of the pseudocircles website, linked in Help > About ArrView. ArrView may number the " +
+        "vertices differently, so its strings describe the same arrangements but need not be equal to the " +
+        "website's.",
+    "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, plus " +
+        "\"crossingColors\" if the crossings are coloured, or the sequences as text. Open file and Import read " +
+        "both, JSON also with \"mod1s6\" or \"mod2s6\" instead of \"sequences\", and plain sparse6 lines, model 1 " +
+        "or model 2.",
+    "Open file accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +
+        " and .${LOAD_EXTENSIONS.last()} files.",
+    "A file with several arrangements, for example one sparse6 string per line or a JSON object with " +
+        "\"arrangements\" like the example files, is shown one arrangement at a time: < and > in the toolbar or " +
+        "PageUp and PageDown step through it, and Save file writes all of them.",
 )
 
 /** The keyboard shortcuts page: key and action (doc/USER_GUIDE.md has the same list). */
@@ -221,10 +229,11 @@ private val SHORTCUTS = listOf(
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
     "+ / -" to "zoom in / out",
     "Home or 0" to "fit",
-    "PageUp or , / PageDown or ." to "previous / next arrangement of a file or example set",
+    "PageUp or ," to "previous arrangement of a file or example entry",
+    "PageDown or ." to "next arrangement of a file or example entry",
     "Mouse" to "click a triangle to flip it, a digon to collapse it, a face to create a digon, right-click a face " +
-        "(long press on touch screens) for its menu, drag to pan, wheel or pinch to zoom",
+        "or long press it on touch screens for its menu, drag to pan, wheel or pinch to zoom",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys " +
-    "do nothing while you type in a field or a menu is open (except Esc, Ctrl+O and Ctrl+S)."
+    "do nothing while you type in a field or a menu is open; Esc, Ctrl+O and Ctrl+S still work."

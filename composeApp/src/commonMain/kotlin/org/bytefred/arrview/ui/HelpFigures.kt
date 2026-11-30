@@ -35,17 +35,19 @@ import kotlin.math.sin
 enum class GraphKind(val title: String, val caption: String) {
     PRIMAL(
         "Primal graph",
-        "A vertex per crossing (dots), an edge per arc (drawn along the curve). The two arcs of a digon are a double edge.",
+        "A vertex per crossing, drawn as a dot, and an edge per arc, drawn along the curve. The two arcs of a digon are a " +
+            "double edge.",
     ),
     DUAL(
         "Dual graph",
-        "A vertex per cell (dots), an edge across every arc, joining the two cells on its sides; every crossing becomes a " +
-            "quadrangle. The outer cell's vertex is outside, its edges go around the drawing. The model 1 sparse6 encodes this graph.",
+        "A vertex per face, drawn as a dot, and an edge across every arc, joining the two faces on its sides; every " +
+            "crossing becomes a quadrangle. The outer face's vertex is outside, its edges go around the drawing. The " +
+            "model 1 sparse6 encodes this graph.",
     ),
     PRIMAL_DUAL(
         "Primal-dual graph",
-        "A vertex per crossing (black), arc (green) and cell (blue), an edge for every incidence of a crossing or a cell " +
-            "with an arc. The outer cell's vertex is outside, as in the dual graph.",
+        "A black vertex per crossing, a green one per arc and a blue one per face, and an edge for every incidence of " +
+            "a crossing or a face with an arc. The outer face's vertex is outside, as in the dual graph.",
     ),
 }
 

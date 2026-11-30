@@ -318,7 +318,7 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
             SourceCodeLine("https://github.com/manfredscheucher/ArrView")
             Spacer(Modifier.height(8.dp))
             Text("Related links", style = MaterialTheme.typography.titleSmall)
-            LinkText("Arrangements of pseudocircles (website, data and formats)", PSEUDOCIRCLES_WEBSITE, MaterialTheme.typography.bodyMedium)
+            LinkText("Arrangements of pseudocircles: website, data and formats", PSEUDOCIRCLES_WEBSITE, MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Text("Literature", style = MaterialTheme.typography.titleSmall)
             for (paper in PAPERS) Text(paper, Modifier.padding(vertical = 2.dp), style = MaterialTheme.typography.bodySmall)
@@ -349,17 +349,17 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
     },
 )
 
-private const val ABOUT = "ArrView is a Kotlin viewer for arrangements of pseudocircles: it draws them with iterated " +
-    "Tutte embeddings and lets you change them by triangle flips and digon collapses."
+internal const val ABOUT = "ArrView is a Kotlin viewer for arrangements of pseudocircles: it draws them with iterated " +
+    "Tutte embeddings and lets you change them by triangle flips, digon collapses and digon creates."
 
 
 private const val LINHART_ORTNER = "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v11i1r30"
 
 internal val PAPERS = listOf(
-    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: Triangles and Drawings. Discrete & Computational Geometry (2021).",
-    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: On Circularizability. Discrete & Computational Geometry (2020).",
+    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: Triangles and Drawings. Discrete & Computational Geometry, 2021.",
+    "S. Felsner, M. Scheucher: Arrangements of Pseudocircles: On Circularizability. Discrete & Computational Geometry, 2020.",
     "J. Linhart, R. Ortner: On the combinatorial structure of arrangements of oriented pseudocircles. " +
-        "Electronic Journal of Combinatorics 11 (2004), #R30.",
+        "Electronic Journal of Combinatorics 11, 2004, #R30.",
 )
 
 /** "Commit:", "Committed:", "Built:" lines (GeneratedBuildInfo, written at build time); unknown parts are left out. */

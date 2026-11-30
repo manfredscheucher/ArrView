@@ -5,6 +5,7 @@ import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FileFormat
+import org.bytefred.arrview.core.LOAD_EXTENSIONS
 import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.arrangementFile
 import org.bytefred.arrview.core.canBeOuter
@@ -48,14 +49,14 @@ class HelpClaimsTest {
 
     @Test
     fun layoutDefaults() {
-        assertSays(HelpPage.WIDGETS, "Max. iterations (default ${LayoutSettings().maxIterations})")
-        assertSays(HelpPage.WIDGETS, "Max. widgets (default ${AppState.DEFAULT_MAX_WIDGETS})")
+        assertSays(HelpPage.WIDGETS, "Max. iterations, default ${LayoutSettings().maxIterations}.")
+        assertSays(HelpPage.WIDGETS, "Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}.")
         assertTrue("eps" !in pages.getValue(HelpPage.WIDGETS), "eps is not in the GUI")
     }
 
     @Test
     fun modelNames() {
-        assertSays(HelpPage.WIDGETS, "Visualization (default ${DrawModel.MODEL2.option};")
+        assertSays(HelpPage.WIDGETS, "Visualization, default \"${DrawModel.MODEL2.option}\", see Help > Visualization")
         assertSays(HelpPage.GENERAL, "The drawing is model 2 by default")
     }
 
@@ -79,7 +80,7 @@ class HelpClaimsTest {
         for (kind in GraphKind.entries) assertSays(HelpPage.VISUALIZATION, kind.title)
         assertSays(HelpPage.VISUALIZATION, Examples.start.name)
         for (paper in PAPERS.take(2)) assertSays(HelpPage.VISUALIZATION, paper)
-        assertSays(HelpPage.VISUALIZATION, "up to Max. iterations times (Settings)")
+        assertSays(HelpPage.VISUALIZATION, "up to Max. iterations times, set in the Settings widget.")
     }
 
     @Test
@@ -100,7 +101,7 @@ class HelpClaimsTest {
 
     @Test
     fun model1NeedsAnIntersectingArrangementOfThreeCircles() {
-        assertSays(HelpPage.VISUALIZATION, "so model 1 shows intersecting arrangements (every two circles cross) of at least 3 circles only.")
+        assertSays(HelpPage.VISUALIZATION, "so model 1 shows only intersecting arrangements of at least 3 circles, where every two circles cross.")
         for (set in Examples.sets.filter { it.n <= 5 }) for (i in 0 until set.size) {
             val arr = set.arrangement(i)
             assertEquals(arr.isIntersecting && arr.n >= 3, arr.hasModel1, set.memberName(i))
@@ -110,12 +111,12 @@ class HelpClaimsTest {
     @Test
     fun faceColours() {
         assertSays(HelpPage.GENERAL, "Triangles are filled light orange, digons light blue.")
-        assertTrue(helpText(HelpPage.GENERAL).first().startsWith("$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements"))
+        assertTrue(helpText(HelpPage.GENERAL).first().startsWith("$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected."))
         assertEquals(
             "ArrView is a viewer for arrangements of pseudocircles: closed curves where every two curves meet at most " +
-                "twice and cross at each meeting point. The curves need not be circles (hence \"pseudo\"); only the " +
-                "combinatorics counts. Change an arrangement by flips (click a triangle or a digon) and explore and " +
-                "visualise its combinatorial properties.",
+                "twice and cross at each meeting point. The curves need not be circles, hence \"pseudo\"; only the " +
+                "combinatorics counts. Change an arrangement by clicking faces: flip a triangle, collapse or create a " +
+                "digon, and explore and visualise its combinatorial properties.",
             WELCOME_TEXT,
         )
         assertTrue(WELCOME_TEXT.all { it.code in 32..126 }, "ASCII only")
@@ -134,15 +135,15 @@ class HelpClaimsTest {
             val (key, action) = line.split(": ")
             assertTrue("| $key | $action |" in guide, "USER_GUIDE.md: $line")
         }
-        assertTrue("PageUp or , / PageDown or .: previous / next arrangement of a file or example set" in lines)
+        assertTrue("PageUp or ,: previous arrangement of a file or example entry" in lines)
+        assertTrue("PageDown or .: next arrangement of a file or example entry" in lines)
         assertTrue("| PageUp or , | previous arrangement" in guide && "| PageDown or . | next arrangement" in guide, "USER_GUIDE.md: PageUp / PageDown")
         assertSays(HelpPage.SHORTCUTS, "On a Mac, Cmd works like Ctrl")
         assertTrue("On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click." in flatGuide)
-        // the key rows of the guide's table (before the mouse rows) are exactly the Help's keys, PageUp / PageDown split
+        // the key rows of the guide's table (before the mouse rows) are exactly the Help's keys
         val guideKeys = guide.substringAfter("## Keyboard and mouse").lines().filter { it.startsWith("| ") }
             .map { it.split(" | ").first().removePrefix("| ") }.drop(1).takeWhile { !it.startsWith("Click") }
         val helpKeys = lines.filter { ": " in it && !it.startsWith("Mouse") }.map { it.substringBefore(": ") }
-            .flatMap { if (it.startsWith("PageUp")) listOf("PageUp or ,", "PageDown or .") else listOf(it) }
         assertEquals(helpKeys, guideKeys)
     }
 
@@ -179,26 +180,30 @@ class HelpClaimsTest {
 
     @Test
     fun examplesInSupergroups() {
-        val titles = Examples.supergroups.joinToString(", ") { it.title }
+        val titles = Examples.supergroups.map { it.title }.let { it.dropLast(1).joinToString(", ") + " and " + it.last() }
         assertSays(
             HelpPage.GENERAL,
-            "Examples... lists the bundled arrangements in supergroups ($titles) and their groups; an open supergroup or group says what it is, a selected set shows its description.",
+            "Examples... lists the bundled arrangements in supergroups and their groups. The supergroups are $titles; " +
+                "an open supergroup or group says what it is. A selected entry shows its description, then its sources.",
         )
-        assertSays(HelpPage.GENERAL, "Families generates a construction for the n you choose.")
+        // ... which needs a description on every supergroup and group
+        for (sg in Examples.supergroups) assertTrue(sg.description != null, sg.title)
+        for (g in Examples.groups) assertTrue(g.description != null, g.title)
+        assertSays(HelpPage.GENERAL, "Families, below the supergroups, generates a construction for the n you choose.")
         assertEquals(FAMILIES_KEY, "Families")
     }
 
     @Test
     fun settingsWidget() {
-        assertSays(HelpPage.WIDGETS, "colour scheme of the circles (Standard (default), rainbow, rainbow2;")
+        assertSays(HelpPage.WIDGETS, "The schemes are Standard, rainbow and rainbow2; Standard, the default, is a fixed list of 12 colours")
         assertEquals("Standard", ColorScheme.DEFAULT.label)
-        assertSays(HelpPage.WIDGETS, "line width (default 5 px, also in Export SVG)")
+        assertSays(HelpPage.WIDGETS, "line width, default 5 px, also used in Export SVG.")
         assertSays(HelpPage.WIDGETS, "Reset to defaults resets everything in the widget.")
     }
 
     @Test
     fun savedFileFormat() {
-        assertSays(HelpPage.FORMATS, "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]} (list i for circle i")
+        assertSays(HelpPage.FORMATS, "Save file writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i")
         val json = arrangementFile("x", Arrangement.krupp(), FileFormat.JSON)
         val root = parseJson(json) as Map<*, *>
         assertEquals(listOf("name", "n", "sequences"), root.keys.toList())
@@ -212,15 +217,15 @@ class HelpClaimsTest {
 
     @Test
     fun flipsInTheGraphViewsAndTheMenuNotation() {
-        assertSays(HelpPage.GENERAL, "Click a face where two circles that do not cross both have a side to create a digon")
+        assertSays(HelpPage.GENERAL, "Click a face where two non-crossing circles both have a side to create a digon.")
         assertSays(HelpPage.GENERAL, "A \"!\" appears in the face under the mouse")
         assertSays(HelpPage.GENERAL, "Pointing at a menu entry highlights its face in yellow")
-        assertSays(HelpPage.GENERAL, "the face with a star after the two sides that are pushed together. The outer face works the same.")
-        assertSays(HelpPage.GENERAL, "(for the outer face in a corner of the canvas)")
-        assertSays(HelpPage.GENERAL, "one Create digon entry per pair of circles that can create a digon there (several ways: a submenu)")
-        assertSays(HelpPage.GENERAL, "they are listed along circle i (the smaller number), in the order of its sequence, then along circle j.")
+        assertSays(HelpPage.GENERAL, "A star marks the two sides that are pushed together. The outer face works the same.")
+        assertSays(HelpPage.GENERAL, "for the outer face it appears in a corner of the canvas.")
+        assertSays(HelpPage.GENERAL, "one Create digon entry per pair of circles that can create a digon there, with a submenu if there are several ways")
+        assertSays(HelpPage.GENERAL, "they are listed along circle i, the smaller number, in the order of its sequence, then along circle j.")
         assertTrue("\"Create digon i j\" per pair" in flatGuide && "listed along circle i" in flatGuide, "USER_GUIDE.md: right-click creates, order")
-        assertSays(HelpPage.GENERAL, "the two sides of a digon create in orange")
+        assertSays(HelpPage.GENERAL, "For a digon create, its two sides are orange.")
         // orange: red > green > blue
         assertTrue(HIGHLIGHT_SIDE.red > HIGHLIGHT_SIDE.green && HIGHLIGHT_SIDE.green > HIGHLIGHT_SIDE.blue)
         assertSays(HelpPage.WIDGETS, "A dashed edge: the two circles do not cross but can create a digon.")
@@ -236,5 +241,47 @@ class HelpClaimsTest {
         assertTrue(example in entries, "$entries")
         assertTrue("`$example`" in guide, "USER_GUIDE.md: create menu example")
         assertTrue("## Triangles" in guide && "A dashed edge: the two circles do not cross but can create a digon." in flatGuide, "USER_GUIDE.md: graph views")
+    }
+
+    @Test
+    fun noParenthesesInTheTexts() {
+        // only the quoted list format of the graph views keeps them: "possible digon creates (3): 1 3 (x2)"
+        val literal = Regex("""\((\d+|x\d+)\)""")
+        val texts = pages.mapKeys { it.key.title } + mapOf("Welcome" to WELCOME_TEXT, "About" to ABOUT, "Papers" to PAPERS.joinToString(" "))
+        for ((where, text) in texts) {
+            val bad = literal.replace(text, "").filter { it == '(' || it == ')' }
+            assertEquals("", bad, "parentheses in $where")
+        }
+        assertSays(HelpPage.WIDGETS, "possible digon creates (3): 1 3 (x2), 2 4, 2 5.")
+    }
+
+    @Test
+    fun aboutNamesAllThreeOperations() {
+        assertTrue("triangle flips, digon collapses and digon creates" in ABOUT)
+        assertTrue(ABOUT.startsWith("ArrView is a Kotlin viewer"))
+    }
+
+    @Test
+    fun helpPagesAreReferredToAsHelpMenuPaths() {
+        for ((page, text) in pages) {
+            assertTrue("Help page" !in text && "page Visualization" !in text, "Help ${page.title}: write Help > X")
+            for (ref in Regex("""Help > ([A-Z][a-z]+( ArrView)?)""").findAll(text).map { it.groupValues[1] }) {
+                assertTrue(ref in HelpPage.entries.map { it.title } + "About ArrView", "Help > $ref is no Help menu entry")
+            }
+        }
+    }
+
+    @Test
+    fun openFileExtensions() {
+        assertEquals(listOf("json", "txt", "enc", "mod1s6", "mod2s6", "s6"), LOAD_EXTENSIONS)
+        assertSays(HelpPage.FORMATS, "Open file accepts .json, .txt, .enc, .mod1s6, .mod2s6 and .s6 files.")
+        assertTrue("`.json`, `.txt`, `.enc`, `.mod1s6`, `.mod2s6` and `.s6`" in flatGuide)
+    }
+
+    @Test
+    fun layoutModesOfTheViewMenu() {
+        assertEquals(listOf("auto", "portrait", "landscape"), LayoutMode.entries.map { it.name.lowercase() })
+        assertSays(HelpPage.WIDGETS, "auto puts them next to the canvas in a wide window and below it in a narrow one, portrait always below, landscape always next to it.")
+        assertSays(HelpPage.WIDGETS, "The Layout group is about the drawing only, not the Layout of the View menu")
     }
 }

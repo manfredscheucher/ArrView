@@ -65,6 +65,7 @@
     {
       "id": "combinatorial",
       "title": "Combinatorial properties",
+      "description": "Arrangements with the fewest or the most triangles, the most digons, or every type of digongraph.",
       "groups": [
         {
           "id": "min-triangles",
@@ -132,6 +133,7 @@
         {
           "id": "nonr-5",
           "title": "n = 5 (connected, intersecting)",
+          "description": "Non-circularizable connected arrangements of 5 pseudocircles; no. 1 is intersecting.",
           "files": [
             "named/n5_nonr_number1_intersecting.json",
             "named/n5_nonr_number2.json",
@@ -142,6 +144,7 @@
         {
           "id": "nonr-6-digonfree",
           "title": "n = 6, digon-free intersecting",
+          "description": "Non-circularizable intersecting arrangements of 6 pseudocircles without digons.",
           "files": [
             "named/n6_nonr_number1_8triangles.json",
             "named/n6_nonr_number2.json",
@@ -151,6 +154,7 @@
         {
           "id": "nonr-6-intersecting",
           "title": "n = 6, intersecting with digons",
+          "description": "Non-circularizable intersecting arrangements of 6 pseudocircles with digons.",
           "files": [
             "named/n6_nonr_all_triangles_krupp_number2.json",
             "named/n6_nonr_edelsbrunnerramos.json",
@@ -161,6 +165,7 @@
         {
           "id": "nonr-6-connected",
           "title": "n = 6, connected digon-free",
+          "description": "Non-circularizable connected arrangements of 6 pseudocircles without digons.",
           "files": [
             "named/n6_connected_digonfree_sym24.json",
             "named/n6_connected_digonfree_sym8_2.json",
@@ -172,6 +177,7 @@
         {
           "id": "nonr-9-great",
           "title": "n = 9, great",
+          "description": "Great pseudocircles from the non-Pappus arrangement of pseudolines.",
           "files": [
             "named/n9_nonr_pappus.json"
           ]
@@ -181,6 +187,7 @@
     {
       "id": "constructions",
       "title": "Constructions",
+      "description": "Arrangements from known constructions.",
       "groups": [
         {
           "id": "furedi-palasti",

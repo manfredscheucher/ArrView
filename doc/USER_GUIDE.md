@@ -10,9 +10,9 @@ except where this manual says otherwise.
 ## What you can do
 
 - Load examples by purpose: the database of small arrangements, minimum and maximum number of
-  triangles, Füredi–Palásti, non-circularizable, triangle-saturated with coloured crossings,
-  digongraphs, Krupp / NonKrupp / 3-Chain; generate the families Füredi–Palásti and digon-free with
-  ⌈4n/3⌉ triangles for the n you choose.
+  triangles, maximum number of digons, digongraphs, non-circularizable, Füredi–Palásti,
+  triangle-saturated with coloured crossings; generate the families Füredi–Palásti and digon-free
+  with ⌈4n/3⌉ triangles for the n you choose.
 - Paste and open arrangements as JSON, intersection sequences or sparse6 (model 1 and model 2); save
   them as JSON or sequences; copy any of these forms.
 - Browse files and example sets that hold several arrangements, one at a time.
@@ -31,7 +31,7 @@ except where this manual says otherwise.
 
 - An arrangement of pseudocircles is a set of closed curves where every two curves meet at most
   twice and cross at each meeting point. The curves need not be circles; only the combinatorics
-  counts. ArrView shows connected arrangements (together the curves are connected).
+  counts. ArrView shows connected arrangements: the union of the curves is connected.
 - The curves cut the plane into faces. A face with 3 sides is a triangle (filled light orange), one
   with 2 sides a digon (filled light blue).
 - Circles are numbered from 1, with the number next to the curve. The colour scheme gives each circle
@@ -282,7 +282,8 @@ remembered: the arrangement and the Examples choices.
 ## Help
 
 The Help menu has short pages (General, Visualization, Widgets, Formats, Keyboard shortcuts) and
-About ArrView (links to GitHub and the pseudocircles website, literature, build, license texts).
+About ArrView: what ArrView is, the source code link, related links and literature, Terms & privacy
+on the web, Version information, License texts and the feedback box.
 
 ## Keyboard and mouse
 
@@ -295,8 +296,8 @@ About ArrView (links to GitHub and the pseudocircles website, literature, build,
 | Ctrl+Shift+Z or Ctrl+Y | redo |
 | + / - | zoom in / out |
 | Home or 0 | fit |
-| PageUp or , | previous arrangement of the file or set |
-| PageDown or . | next arrangement of the file or set |
+| PageUp or , | previous arrangement of a file or example entry |
+| PageDown or . | next arrangement of a file or example entry |
 | Click a triangle | flip it |
 | Click a digon | collapse it |
 | Click another face | create a digon (several ways: a menu) |
