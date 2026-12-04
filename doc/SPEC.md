@@ -2,6 +2,62 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-04: Insert mode fixes after a browser test
+
+### Request (via the coordinator)
+
+Bugs from a browser tester of the insert / remove feature: (1) after closing an insertion (also
+Redo) the drawing was about 1.4x zoomed and clipped, and in insert mode it got bigger although the
+canvas got smaller; (2) an open canvas menu and a window resize across the landscape / portrait
+switch threw "RootNodeOwner is already disposed"; (3) the curve so far had Z / zigzag chords,
+spikes and kinks in thin faces, and in the outer face it ran off the canvas (under the bar); points
+should avoid circle labels if cheap; (4) the start point and new points should sit where the user
+clicked, not at even fractions that jump; (5) a left click on no candidate in insert mode should say
+what to click.
+
+### Done
+
+- (1) Cause: an add or remove changes the drawing's size, but nothing refitted (edits do not), and
+  the resize by the insert bar fitted whatever drawing was there, later the n+1 drawing came. Now
+  `ViewTransform.fittedCircles` remembers the number of circles of the drawing last fitted; until
+  the user zooms or pans, a drawing with another number (remove, insert, their undo and redo) is
+  fitted. Flips, collapses and creates still do not refit. Test:
+  `CircleEditUiTest.removeAndInsertKeepTheViewFittedUnlessTheUserZoomed`.
+- (2) Cause: the layout switch happened in the measure pass (BoxWithConstraints), which disposed the
+  canvas with the menu's popup while the scene measured it. App now applies a switch of
+  `PanelArrangement` (scrolled columns, columns, stacked) one recomposition later; the menu then
+  closes cleanly with the old canvas. `MenuLayoutSwitchUiTest` (face menu landscape / portrait,
+  circle menu columns / scrolled columns, by resizing the app). PoCoView's PointCanvas menu has the
+  same crash (reported, not fixed there).
+- (3) `InsertionPicture`: a bounded face's chords are first routed through a Delaunay triangulation
+  of the face (each chord in its own slot of every diagonal, in the order of the ends, so they do
+  not cross), then relaxed: least bending, clearance from the boundary and the other chords
+  (0.4 inradius, at most 0.3 of the distance between the ends), ends square to the arcs, then
+  averaged and corners cut; no step may cross anything. The outer face keeps the route around the
+  center, now between the outer boundary and a box 4% around the drawing; nested outer chords
+  that would cross get one level each. The fit leaves room for that box also on a large canvas
+  (beyond the 36 px label margin). A straight route along the boundary gets a bump into the face,
+  no chord may touch the boundary away from its ends, and the points next to the ends must lie in
+  the face. Pictures reuse the chords of unchanged faces; a face the geometry cannot handle gets
+  straight chords instead of hiding the whole picture. Tests:
+  `InsertionPictureTest.chordsAreSmoothKeepAwayFromTheBoundaryAndStayOnTheCanvas` (no turn over 60
+  degrees away from the ends, the old chords had 120 and more; at least 0.1 inradius off the
+  boundary; inside the box), the crossing test now also on n4-intersecting-digongraphs.
+- (4) `AppState.insertionAt`: the fraction along its arc of every point. The start point goes where
+  the arc was right-clicked, a new point where its piece was clicked, kept inside the piece, 0.08
+  of the arc (at most a quarter of the piece) off its neighbors; points never move afterwards.
+  Tests: `CircleEditUiTest.pointsGoWhereClickedAndStayThere`, `CircleEditSessionTest`.
+- (5) A click that is no move shows the info "Click a highlighted edge" (`AppState.missInsertion`).
+
+### Decisions and open points (Claude's)
+
+- Labels: the points follow the user's clicks, so they are not moved off the labels; a chord can
+  still pass over a label. Left open.
+- A thin face still gives an S-shaped chord when its ends are offset (both ends leave square).
+- Rare leftovers (a fresh reviewer's random sessions over all bundled sets): in model 2 about 1 in
+  800 chords has a corner of 45 to 65 degrees, and a chord between two points a fraction of a pixel
+  apart may cut the boundary; model 1 (a sketch) has some needles next to touchings.
+
 ## 2026-12-04: Remove and insert a circle (GUI)
 
 ### Request (Manfred, via the coordinator, translated)

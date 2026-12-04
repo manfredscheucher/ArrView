@@ -48,13 +48,20 @@ class CircleEditSessionTest {
             val drawing = s.currentDrawing!!
             repeat(3) {
                 val slots = s.circleSlots
-                s.startInsertion(random.nextInt(arr.dartCount))
+                s.startInsertion(random.nextInt(arr.dartCount), random.nextDouble())
                 var steps = 0
+                var shown: InsertionPicture? = null
                 while (true) {
                     val ins = s.insertion ?: break
-                    InsertionPicture(drawing, ins)
+                    val at = s.insertionAt
+                    // the points stay where they were placed, in their order along every arc
+                    assertEquals(at, InsertionPicture.fractions(ins, at).toList())
+                    val pic = InsertionPicture(drawing, ins, at, shown)
+                    shown?.let { assertEquals(it.points.take(pic.points.size), pic.points.take(it.points.size), "no point moves") }
+                    shown = pic
                     assertTrue(ins.candidates.isNotEmpty(), "never stranded")
-                    if (ins.previous != null && random.nextInt(5) == 0) s.undo() else s.stepInsertion(ins.candidates.random(random))
+                    if (ins.previous != null && random.nextInt(5) == 0) s.undo()
+                    else s.stepInsertion(ins.candidates.random(random), random.nextDouble().takeIf { random.nextBoolean() })
                     assertTrue(++steps <= 20 * arr.n, "closes")
                 }
                 val result = s.arrangement

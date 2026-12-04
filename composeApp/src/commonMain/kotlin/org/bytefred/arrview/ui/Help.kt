@@ -122,7 +122,8 @@ private val GENERAL_TEXT = listOf(
         "here and Remove circle i. Remove is grayed out if the rest would fall apart or only one circle would be " +
         "left; the other circles keep their colors.",
     "Insert pseudocircle here starts insert mode: a bar above the canvas says what to do, the new curve is " +
-        "drawn in its color, and the arc pieces it can cross next pulse in orange. Click one to cross it; at the " +
+        "drawn in its color from where the arc was right-clicked, and the arc pieces it can cross next pulse in " +
+        "orange. Click one to cross it there; at the " +
         "start both faces next to the arc are open. When the curve can come back, an orange ring pulses around " +
         "its start point: click it to close, and the new circle is added as the last one. Only moves after which " +
         "the curve can still be closed are offered. Undo step, Backspace or Ctrl+Z take back a step, Cancel or " +

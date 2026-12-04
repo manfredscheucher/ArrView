@@ -100,7 +100,7 @@ class CircleEditUiTest {
      */
     private fun ComposeUiTest.clickable(s: AppState, view: ViewTransform): List<Pair<InsertionMove, Offset>> {
         val ins = s.insertion!!
-        val pic = InsertionPicture(s.currentDrawing!!, ins)
+        val pic = InsertionPicture(s.currentDrawing!!, ins, s.insertionAt)
         assertEquals(ins.candidates.count { it is InsertionMove.Cross }, pic.pieces.size, "every candidate crossing is highlighted")
         val radius = 12 / view.scale
         val result = pic.pieces.map { (move, line) -> move to InsertionPicture.along(line, 0.5) }
@@ -216,6 +216,75 @@ class CircleEditUiTest {
     }
 
     @Test
+    fun removeAndInsertKeepTheViewFittedUnlessTheUserZoomed() = runComposeUiTest {
+        val s = state()
+        val view = ViewTransform()
+        show(s, view, ThreeCircles.nonKrupp)
+        fun fitted(message: String) {
+            awaitDrawing(s)
+            waitForIdle()
+            assertFitted(s.currentDrawing!!, view, message)
+        }
+        runOnIdle { s.removeCircle(0) }
+        fitted("after the remove")
+        rightClickArc(s, view, 0)
+        menuItem("Insert pseudocircle here").performClick()
+        waitForIdle()
+        fitted("in insert mode (the bar took room)")
+        val random = Random(3)
+        var steps = 0
+        while (s.insertion != null) {
+            val options = clickable(s, view)
+            val (_, at) = options.firstOrNull { it.first == InsertionMove.Close && steps >= 2 } ?: options.filter { it.first != InsertionMove.Close }.random(random)
+            clickAt(at)
+            steps++
+        }
+        assertEquals(3, s.arrangement.n)
+        fitted("after the insert (the bar is gone)")
+        keys { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        fitted("after undo")
+        keys { withKeyDown(Key.CtrlLeft) { pressKey(Key.Y) } }
+        fitted("after redo")
+        // zoomed by the user: kept
+        runOnIdle { view.zoomCenter(1.5) }
+        val scale = view.scale
+        runOnIdle { s.removeCircle(2) }
+        awaitDrawing(s)
+        waitForIdle()
+        assertEquals(2, s.arrangement.n)
+        assertEquals(scale, view.scale)
+    }
+
+    @Test
+    fun pointsGoWhereClickedAndStayThere() = runComposeUiTest {
+        val s = state()
+        val view = ViewTransform()
+        show(s, view)
+        val d = s.currentDrawing!!
+        // a spot at 30 % of an arc (not its middle) that a right-click takes as that arc
+        val (k, f) = (0 until d.arrangement.size).flatMap { k -> listOf(0.3, 0.7).map { k to it } }
+            .first { (k, f) -> canvasTarget(d, InsertionPicture.along(d.arcLines[k], f), view.scale) == CanvasTarget.Arc(k) }
+        val spot = view.toScreen(InsertionPicture.along(d.arcLines[k], f))
+        onNodeWithTag("canvas").performMouseInput { rightClick(spot) }
+        waitForIdle()
+        menuItem("Insert pseudocircle here").performClick()
+        waitForIdle()
+        fun pic() = InsertionPicture(s.currentDrawing!!, s.insertion!!, s.insertionAt)
+        // (the insert bar took room: the view moved, so in drawing coordinates)
+        assertTrue((pic().start - InsertionPicture.along(d.arcLines[k], f)).length * view.scale < 1, "the start point where right-clicked")
+        // clicks at 35 % of highlighted pieces (not their middle): the new point there, the others stay
+        repeat(4) {
+            val before = pic()
+            val (_, at) = before.pieces.map { (move, line) -> move to InsertionPicture.along(line, 0.35) }
+                .first { (move, at) -> before.moveAt(at, 12 / view.scale) == move }
+            clickAt(view.toScreen(at))
+            val after = pic()
+            assertEquals(before.points, after.points.dropLast(1), "the points so far stay")
+            assertTrue((view.toScreen(after.points.last()) - view.toScreen(at)).getDistance() < 1f, "the new point where clicked")
+        }
+    }
+
+    @Test
     fun undoStepBackspaceCtrlZEscAndCancel() = runComposeUiTest {
         val s = state()
         val view = ViewTransform()
@@ -242,12 +311,13 @@ class CircleEditUiTest {
         assertFalse(s.canUndo, "the app's history is untouched")
         // other edits wait while threading: a face click does not flip, a flip from a widget is refused
         val d = s.currentDrawing!!
-        val pic = InsertionPicture(d, s.insertion!!)
+        val pic = InsertionPicture(d, s.insertion!!, s.insertionAt)
         val t = start.faces.indices.first { f ->
             start.faces[f].size == 3 && f != d.outerFace && pic.moveAt(view.toWorld(view.at(d, f)), 12 / view.scale) == null
         }
         clickAt(view.at(d, t))
         assertEquals(1, s.insertion!!.points.size)
+        assertEquals("Click a highlighted edge", s.status?.text, "a click that is no move says what to click")
         runOnIdle { s.flipTriangle(s.bounded(3)) }
         assertEquals(start, s.arrangement)
         assertEquals("Finish or cancel the new pseudocircle first", s.status?.text)

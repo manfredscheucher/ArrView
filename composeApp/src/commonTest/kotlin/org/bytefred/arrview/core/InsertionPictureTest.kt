@@ -1,5 +1,8 @@
 package org.bytefred.arrview.core
 
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,15 +33,21 @@ class InsertionPictureTest {
     private fun crossings(u: List<Point>, v: List<Point>, ends: List<Point>, eps: Double): Int {
         var count = 0
         for (i in 0 until u.size - 1) for (j in 0 until v.size - 1) {
+            // (boxes first: the chords have many points)
+            if (maxOf(u[i].x, u[i + 1].x) < minOf(v[j].x, v[j + 1].x) || minOf(u[i].x, u[i + 1].x) > maxOf(v[j].x, v[j + 1].x)) continue
+            if (maxOf(u[i].y, u[i + 1].y) < minOf(v[j].y, v[j + 1].y) || minOf(u[i].y, u[i + 1].y) > maxOf(v[j].y, v[j + 1].y)) continue
             val at = cross(u[i], u[i + 1], v[j], v[j + 1]) ?: continue
             if (ends.none { (it - at).length < eps }) count++
         }
         return count
     }
 
-    /** Checks the picture of [ins]: finite, one piece per candidate crossing, every piece and the start point pick their move. */
-    private fun check(d: Drawing, ins: CircleInsertion): InsertionPicture {
-        val pic = InsertionPicture(d, ins)
+    /**
+     * Checks the picture of [ins] (lending it the chords of [reuse], as the canvas does): finite,
+     * one piece per candidate crossing, every piece and the start point pick their move.
+     */
+    private fun check(d: Drawing, ins: CircleInsertion, reuse: InsertionPicture? = null): InsertionPicture {
+        val pic = InsertionPicture(d, ins, reuse = reuse)
         assertEquals(ins.points.size, pic.points.size)
         for (line in pic.chords + pic.pieces.map { it.second } + listOf(pic.points)) {
             assertTrue(line.all { it.x.isFinite() && it.y.isFinite() }, "finite points")
@@ -68,12 +77,13 @@ class InsertionPictureTest {
             repeat(4) {
                 var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
                 var steps = 0
+                var last: InsertionPicture? = null
                 while (!ins.isClosed) {
-                    check(d, ins)
+                    last = check(d, ins, last)
                     ins = ins.step(ins.candidates.random(random))
                     assertTrue(++steps <= 2 * arr.n + 1)
                 }
-                check(d, ins)
+                check(d, ins, last)
             }
         }
     }
@@ -85,7 +95,9 @@ class InsertionPictureTest {
         var crossing = 0
         var leaving = 0
         val five = Examples.byName("n5-connected-all")!!.let { s -> (0 until s.size step 97).map(s::arrangement) }
-        for (arr in examples + five) {
+        // (outer face chords around each other: they crossed once)
+        val nested = Examples.byName("n4-intersecting-digongraphs")!!.let { s -> (0 until s.size step 2).map(s::arrangement) }
+        for (arr in examples + five + nested) {
             val d = drawing(arr)
             repeat(6) {
                 var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
@@ -103,6 +115,62 @@ class InsertionPictureTest {
         assertTrue(chords > 100)
         assertEquals(0, crossing, "chord pairs that cross")
         assertEquals(0, leaving, "chords that cross an arc")
+    }
+
+    /** The largest turn (radians) between consecutive segments of [line], segments shorter than [tiny] skipped. */
+    private fun sharpestTurn(line: List<Point>, tiny: Double): Double {
+        val dirs = line.zipWithNext { a, b -> b - a }.filter { it.length > tiny }
+        return dirs.zipWithNext { u, v -> abs(atan2(u.x * v.y - u.y * v.x, u.dot(v))) }.maxOrNull() ?: 0.0
+    }
+
+    /** Random closed sessions on the examples in model 2, every chord with its face. */
+    private fun sessions(seed: Int, perArrangement: Int): List<Triple<Drawing, InsertionPicture, List<Int>>> {
+        val random = Random(seed)
+        return (examples + ThreeCircles.nonKrupp.removeCircle(0)!!).flatMap { arr ->
+            val d = drawing(arr)
+            List(perArrangement) {
+                var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+                val at = mutableListOf(random.nextDouble())
+                while (!ins.isClosed) {
+                    val move = ins.candidates.random(random)
+                    if (move is InsertionMove.Cross) at += InsertionPicture.place(ins, at, move, random.nextDouble())
+                    ins = ins.step(move)
+                }
+                val pts = ins.points
+                val faces = (1 until pts.size).map { arr.faceOfDart[pts[it].dart] } + arr.faceOfDart[pts[0].dart]
+                Triple(d, InsertionPicture(d, ins, at), faces)
+            }
+        }
+    }
+
+    @Test
+    fun chordsAreSmoothKeepAwayFromTheBoundaryAndStayOnTheCanvas() {
+        var worstTurn = 0.0
+        var worstClearance = Double.MAX_VALUE
+        var outside = 0
+        for ((d, pic, faces) in sessions(5, 6)) {
+            val (minX, minY, maxX, maxY) = d.bounds.toList()
+            val size = maxOf(maxX - minX, maxY - minY)
+            val m = InsertionPicture.BOX_MARGIN * size
+            for ((chord, f) in pic.chords.zip(faces)) {
+                if (chord.any { it.x < minX - m || it.x > maxX + m || it.y < minY - m || it.y > maxY + m }) outside++
+                if (f == d.outerFace) continue
+                // away from the ends (an inradius of the face): smooth, and well off the face's boundary
+                val poly = d.polygons[f]
+                val r = d.inradius(f)
+                val lengths = chord.zipWithNext { a, b -> (b - a).length }.runningFold(0.0) { x, y -> x + y }
+                val inner = chord.filterIndexed { i, _ -> minOf(lengths[i], lengths.last() - lengths[i]) >= r }
+                worstTurn = maxOf(worstTurn, sharpestTurn(inner, 2e-3 * size))
+                for (p in inner) {
+                    val clear = poly.indices.minOf { Drawing.distanceToSegment(p, poly[it], poly[(it + 1) % poly.size]) } / r
+                    worstClearance = minOf(worstClearance, clear)
+                }
+            }
+        }
+        assertEquals(0, outside, "chords leaving the box around the drawing")
+        // (the old radial chords had Z turns of 120 degrees and more)
+        assertTrue(worstTurn < PI / 3, "sharpest turn ${worstTurn * 180 / PI} degrees")
+        assertTrue(worstClearance > 0.1, "closest to the boundary: $worstClearance inradii")
     }
 
     @Test

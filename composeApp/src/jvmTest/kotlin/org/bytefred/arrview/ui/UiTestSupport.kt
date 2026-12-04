@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.text.AnnotatedString
 import org.bytefred.arrview.core.Drawing
 import org.bytefred.arrview.core.Point
+import kotlin.test.assertEquals
 
 // Helpers shared by the UI tests.
 
@@ -38,6 +39,14 @@ fun Drawing.inside(f: Int): Point {
 
 /** The screen position (canvas coordinates) inside face [f] of the drawing [d]. */
 fun ViewTransform.at(d: Drawing, f: Int): Offset = toScreen(d.inside(f))
+
+/** The view is exactly a fresh fit of [d] to the current canvas size. */
+fun assertFitted(d: Drawing, view: ViewTransform, message: String = "") {
+    val fresh = ViewTransform().apply { size = view.size; fit(d.bounds) }
+    assertEquals(fresh.scale, view.scale, 1e-9, "scale $message")
+    assertEquals(fresh.ox, view.ox, 1e-6, "ox $message")
+    assertEquals(fresh.oy, view.oy, 1e-6, "oy $message")
+}
 
 /** A face with [sides] sides that is not the outer face. */
 fun AppState.bounded(sides: Int): Int = arrangement.faces.indices.first { arrangement.faces[it].size == sides && it != outerFace }

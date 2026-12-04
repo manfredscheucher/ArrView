@@ -28,6 +28,7 @@ import org.bytefred.arrview.core.Drawing
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FileFormat
 import org.bytefred.arrview.core.InsertionMove
+import org.bytefred.arrview.core.InsertionPicture
 import org.bytefred.arrview.core.InvalidArrangementException
 import org.bytefred.arrview.core.IteratedTutte
 import org.bytefred.arrview.core.LayoutSettings
@@ -589,7 +590,7 @@ class AppState(
         setIndex = e.setIndex
         edits = e.edits
         editSlots = e.editSlots
-        insertion = null
+        endInsertion()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -693,7 +694,7 @@ class AppState(
         setIndex = index
         arrangement = next
         outerKey = null
-        insertion = null
+        endInsertion()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -913,27 +914,41 @@ class AppState(
     var insertion by mutableStateOf<CircleInsertion?>(null)
         private set
 
-    /** Starts threading a new pseudocircle at a point inside the edge of [dart] (insert mode). */
-    fun startInsertion(dart: Int) {
+    /**
+     * Where the points of the [insertion] lie, one per point: the fraction of its arc from the
+     * arc's crossing k (see [InsertionPicture]); where the user clicked, kept when more points come.
+     */
+    var insertionAt by mutableStateOf<List<Double>>(emptyList())
+        private set
+
+    /**
+     * Starts threading a new pseudocircle at a point inside the edge of [dart] (insert mode), at
+     * fraction [at] of its arc (where the user right-clicked; the middle if null).
+     */
+    fun startInsertion(dart: Int, at: Double? = null) {
         if (insertion != null || dart !in 0 until arrangement.dartCount) return
         insertion = CircleInsertion.start(arrangement, dart)
+        insertionAt = listOf(InsertionPicture.startFraction(at))
         hoverFace = null
         menuHighlight = null
     }
 
     /**
-     * One move of the insertion (a candidate). When it closes the curve the new circle is added
-     * (one undoable change, the new circle gets the smallest free color slot) and the mode ends.
+     * One move of the insertion (a candidate), a crossing at fraction [at] of its arc (where the
+     * user clicked, kept inside the crossed part; its middle if null). When it closes the curve the
+     * new circle is added (one undoable change, the new circle gets the smallest free color slot)
+     * and the mode ends.
      */
-    fun stepInsertion(move: InsertionMove) {
+    fun stepInsertion(move: InsertionMove, at: Double? = null) {
         val ins = insertion ?: return
         if (ins.arrangement != arrangement || move !in ins.candidates) return
         val next = ins.step(move)
         if (!next.isClosed) {
+            if (move is InsertionMove.Cross) insertionAt = insertionAt + InsertionPicture.place(ins, insertionAt, move, at)
             insertion = next
             return
         }
-        insertion = null
+        endInsertion()
         val result = try {
             next.result()
         } catch (e: InvalidArrangementException) {
@@ -945,13 +960,26 @@ class AppState(
 
     /** Takes back the last move of the insertion (nothing at its start). */
     fun undoInsertionStep() {
-        insertion = insertion?.let { it.previous ?: it }
+        val back = insertion?.let { it.previous ?: it } ?: return
+        insertion = back
+        insertionAt = insertionAt.take(back.points.size)
+    }
+
+    /** Leaves insert mode (no picture state stays behind). */
+    private fun endInsertion() {
+        insertion = null
+        insertionAt = emptyList()
+    }
+
+    /** A click in insert mode that is no move: says what to click. */
+    fun missInsertion() {
+        if (insertion != null) showInfo("Click a highlighted edge")
     }
 
     /** Leaves insert mode without a change. */
     fun cancelInsertion() {
         if (insertion == null) return
-        insertion = null
+        endInsertion()
         showInfo("Canceled the new pseudocircle")
     }
 

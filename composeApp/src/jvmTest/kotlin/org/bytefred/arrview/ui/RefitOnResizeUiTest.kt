@@ -47,13 +47,7 @@ class RefitOnResizeUiTest {
         }
     }
 
-    /** The view is exactly a fresh fit of the drawing to the current canvas size. */
-    private fun assertFitted(s: AppState, view: ViewTransform) {
-        val fresh = ViewTransform().apply { size = view.size; fit(s.drawing!!.bounds) }
-        assertEquals(fresh.scale, view.scale, 1e-9)
-        assertEquals(fresh.ox, view.ox, 1e-6)
-        assertEquals(fresh.oy, view.oy, 1e-6)
-    }
+    private fun assertFitted(s: AppState, view: ViewTransform) = assertFitted(s.drawing!!, view)
 
     @Test
     fun openingAndClosingWidgetsRefits() = runDesktopComposeUiTest(1200, 800) {

@@ -59,7 +59,6 @@ import org.bytefred.arrview.core.canBeOuter
 import org.bytefred.arrview.core.initialSlots
 import org.bytefred.arrview.core.slotsAfterAdd
 import kotlin.math.abs
-import kotlin.math.min
 import kotlin.math.pow
 
 /** World (drawing coordinates, y up) <-> screen (pixels, y down): screen = origin + (x, -y) * scale. */
@@ -71,6 +70,13 @@ class ViewTransform {
 
     /** The [AppState.fitRequest] this view was last fitted for: a re-created canvas keeps the zoom. */
     var fittedRequest = -1
+
+    /**
+     * Number of circles of the drawing last fitted: until the user zooms or pans, a drawing with
+     * another number (a circle removed or inserted, or that undone) is fitted again.
+     */
+    var fittedCircles = -1
+        private set
 
     /**
      * The user zoomed or panned since the last fit: a new canvas size keeps the view. Until then the
@@ -99,17 +105,17 @@ class ViewTransform {
     }
 
     /**
-     * New canvas size (window resize, a widget opened or closed, a divider moved): refit to [bounds]
-     * (the shown drawing's, null while there is none) unless the user zoomed or panned since the last
-     * fit; then the view keeps its center.
+     * New canvas size (window resize, the insert bar, a widget opened or closed, a divider moved):
+     * refit to [drawing] (the shown one, null while there is none) unless the user zoomed or panned
+     * since the last fit; then the view keeps its center.
      */
-    fun resize(newSize: IntSize, bounds: DoubleArray?) {
+    fun resize(newSize: IntSize, drawing: Drawing?) {
         // keep the last real size while the canvas is squeezed to nothing
         if (newSize.width == 0 || newSize.height == 0) return
         val old = size
         size = newSize
         if (old == IntSize.Zero || newSize == old) return
-        if (!userAdjusted && bounds != null) fit(bounds)
+        if (!userAdjusted && drawing != null) fit(drawing)
         else {
             ox += (newSize.width - old.width) / 2.0
             oy += (newSize.height - old.height) / 2.0
@@ -118,6 +124,13 @@ class ViewTransform {
 
     fun zoomCenter(factor: Double) = zoomAt(Offset(size.width / 2f, size.height / 2f), factor)
 
+    /** Shows [drawing] in the middle, with room for the labels around it. */
+    fun fit(drawing: Drawing) {
+        if (size.width == 0 || size.height == 0) return
+        fit(drawing.bounds)
+        fittedCircles = drawing.arrangement.n
+    }
+
     /** Shows the box (minX, minY, maxX, maxY) in the middle, with room for the labels around it. */
     fun fit(bounds: DoubleArray) {
         if (size.width == 0 || size.height == 0) return
@@ -125,7 +138,12 @@ class ViewTransform {
         val (minX, minY, maxX, maxY) = bounds.toList()
         val w = maxOf(1e-9, maxX - minX)
         val h = maxOf(1e-9, maxY - minY)
-        scale = min((size.width - 2 * FIT_MARGIN) / w, (size.height - 2 * FIT_MARGIN) / h).coerceAtLeast(1e-3)
+        // room for the labels, and on a large canvas for the box of the insert mode's outer chords
+        val room = InsertionPicture.BOX_MARGIN * maxOf(w, h)
+        scale = minOf(
+            (size.width - 2 * FIT_MARGIN) / w, (size.height - 2 * FIT_MARGIN) / h,
+            size.width / (w + 2 * room), size.height / (h + 2 * room),
+        ).coerceAtLeast(1e-3)
         ox = size.width / 2.0 - (minX + maxX) / 2 * scale
         oy = size.height / 2.0 + (minY + maxY) / 2 * scale
     }
@@ -178,14 +196,17 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
     val drawing = state.drawing
 
     // fit on request once the canvas has a size and the drawing of the current arrangement (not the
-    // previous one while the new layout is computed); a later resize refits until the user zooms or pans
+    // previous one while the new layout is computed); a later resize refits until the user zooms or
+    // pans, and so does a drawing with another number of circles (its size differs; a resize by the
+    // insert bar may have fitted the previous drawing meanwhile)
     val ready = view.size.width > 0 && view.size.height > 0 && state.currentDrawing != null
-    LaunchedEffect(state.fitRequest, ready) {
+    LaunchedEffect(state.fitRequest, ready, state.currentDrawing) {
         val d = st.currentDrawing
-        if (ready && d != null && view.fittedRequest != st.fitRequest) {
-            view.fit(d.bounds)
+        if (!ready || d == null) return@LaunchedEffect
+        if (view.fittedRequest != st.fitRequest) {
+            view.fit(d)
             view.fittedRequest = st.fitRequest
-        }
+        } else if (!view.userAdjusted && view.fittedCircles != d.arrangement.n) view.fit(d)
     }
 
     // the face or arc whose context menu is open (right-click or long press on it) and where it opens
@@ -211,14 +232,30 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
 
     // insert mode: the new curve and its candidates over the drawing (null if the drawing is stale)
     val insertion = state.insertion
-    val picture = remember(drawing, insertion) { insertionPicture(drawing, insertion) }
+    // the previous picture lends its chords of faces that did not change
+    val last = remember { LastPicture() }
+    val picture = remember(drawing, insertion, state.insertionAt) {
+        insertionPicture(drawing, insertion, state.insertionAt, last.picture).also { last.picture = it }
+    }
     val currentPicture by rememberUpdatedState(picture)
     // the candidate under the mouse (drawn stronger)
     var hoverMove by remember { mutableStateOf<InsertionMove?>(null) }
 
+    /** The picture of the current insertion, if it is drawn. */
+    fun shownPicture(): InsertionPicture? = currentPicture?.takeIf { it.insertion == st.insertion }
+
     /** The insertion move a click at a screen position means, if any. */
-    fun moveAt(pos: Offset): InsertionMove? =
-        currentPicture?.takeIf { it.insertion == st.insertion }?.moveAt(view.toWorld(pos), PICK_RADIUS / view.scale)
+    fun moveAt(pos: Offset): InsertionMove? = shownPicture()?.moveAt(view.toWorld(pos), PICK_RADIUS / view.scale)
+
+    /** A click at a screen position in insert mode: the move there, the point where clicked; else a note. */
+    fun clickInInsertMode(pos: Offset) {
+        val pic = shownPicture() ?: return
+        when (val move = moveAt(pos)) {
+            null -> st.missInsertion()
+            is InsertionMove.Cross -> st.stepInsertion(move, pic.placeAt(move, view.toWorld(pos)))
+            else -> st.stepInsertion(move)
+        }
+    }
 
     // the candidates breathe (alpha and width) while threading
     val breath = if (insertion != null) {
@@ -235,7 +272,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                     .testTag("canvas")
                     .clipToBounds()
                     .background(MaterialTheme.colorScheme.surface)
-                    .onSizeChanged { view.resize(it, st.drawing?.bounds) }
+                    .onSizeChanged { view.resize(it, st.drawing) }
                     .pointerInput(gestures) {
                         awaitPointerEventScope {
                             var down: Offset? = null
@@ -322,7 +359,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                                         if (pressed.isEmpty()) {
                                             val start = down
                                             if (start != null && !moved) {
-                                                if (st.insertion != null) moveAt(start)?.let(st::stepInsertion)
+                                                if (st.insertion != null) clickInInsertMode(start)
                                                 else hit(start)?.let { f ->
                                                     if (st.actions.createsIn(f).size >= 2) createMenu = Triple(st.arrangement, f, start)
                                                     else st.clickFace(f)
@@ -386,11 +423,16 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                 if (canvasMenu?.first != state.arrangement) canvasMenu = null
             }
             // the piece under the mouse belongs to the previous step
-        LaunchedEffect(insertion) { hoverMove = null }
+            LaunchedEffect(insertion) { hoverMove = null }
             canvasMenu?.takeIf { it.first == state.arrangement }?.let { (_, t, at) ->
                 when (t) {
                     is CanvasTarget.Face -> FaceMenu(state, t.face, at) { canvasMenu = null }
-                    is CanvasTarget.Arc -> ArcMenu(state, t.arc, at) { canvasMenu = null }
+                    is CanvasTarget.Arc -> {
+                        // where on the arc the menu was opened: there the new curve starts
+                        val line = drawing?.takeIf { it.arrangement == state.arrangement }?.arcLines?.getOrNull(t.arc)
+                        val fraction = line?.let { InsertionPicture.fractionOn(it, view.toWorld(at)) }
+                        ArcMenu(state, t.arc, at, fraction) { canvasMenu = null }
+                    }
                 }
             }
             createMenu?.takeIf { it.first == state.arrangement }?.let { (_, f, at) ->
@@ -427,19 +469,19 @@ private fun FaceMenu(state: AppState, f: Int, at: Offset, close: () -> Unit) {
 
 /**
  * The context menu of arc [k] (from crossing k along its circle) at [at]: "Insert pseudocircle
- * here" starts insert mode on it, "Remove circle i" removes its circle (disabled with the reason
- * when the rest would not be an arrangement).
+ * here" starts insert mode on it, at [fraction] of the arc (where the menu was opened), "Remove
+ * circle i" removes its circle (disabled with the reason when the rest would not be an arrangement).
  */
 @Composable
-private fun ArcMenu(state: AppState, k: Int, at: Offset, close: () -> Unit) {
+private fun ArcMenu(state: AppState, k: Int, at: Offset, fraction: Double?, close: () -> Unit) {
     val arr = state.arrangement
     if (k !in 0 until arr.size) return
     val c = arr.circleOfCrossing(k)
-    val entries = remember(arr, k) {
+    val entries = remember(arr, k, fraction) {
         val reason = state.removeCircleReason(c)
         val circle = (arr.offset(c) until arr.offset(c + 1)).map { 2 * it }.toSet()
         listOf(
-            MenuNode("Insert pseudocircle here", Highlight(emptySet(), setOf(2 * k))) { state.startInsertion(2 * k) },
+            MenuNode("Insert pseudocircle here", Highlight(emptySet(), setOf(2 * k))) { state.startInsertion(2 * k, fraction) },
             MenuNode("Remove circle ${c + 1}", Highlight(emptySet(), circle), enabled = reason == null, detail = reason) { state.removeCircle(c) },
         )
     }
@@ -487,11 +529,19 @@ internal fun canvasTarget(d: Drawing, p: Point, scale: Double): CanvasTarget {
     return if (dist * scale <= minOf(ARC_RADIUS, thin / 3)) CanvasTarget.Arc(k) else CanvasTarget.Face(f)
 }
 
-/** The picture of [insertion] over [drawing], or null if there is none or the drawing shows another arrangement. */
-private fun insertionPicture(drawing: Drawing?, insertion: CircleInsertion?): InsertionPicture? {
+/** The insert mode picture drawn last (the next one reuses its chords). */
+private class LastPicture {
+    var picture: InsertionPicture? = null
+}
+
+/**
+ * The picture of [insertion] over [drawing] with its points at [at] (reusing [reuse]'s chords where
+ * they did not change), or null if there is none or the drawing shows another arrangement.
+ */
+private fun insertionPicture(drawing: Drawing?, insertion: CircleInsertion?, at: List<Double>, reuse: InsertionPicture?): InsertionPicture? {
     if (drawing == null || insertion == null || drawing.arrangement != insertion.arrangement) return null
     return try {
-        InsertionPicture(drawing, insertion)
+        InsertionPicture(drawing, insertion, at, reuse)
     } catch (_: IllegalArgumentException) {
         null
     }

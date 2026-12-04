@@ -174,9 +174,10 @@ arc, or the whole circle, in orange.
 - **Remove circle i** removes it; the circles after it move down by one. It is grayed out, with the
   reason, if the rest would fall apart ("would disconnect the arrangement") or only one circle would
   be left ("needs at least 2 circles"). The other circles keep their colors.
-- **Insert pseudocircle here** starts the new circle at a point on that arc and switches to insert
-  mode: a bar above the canvas says what to do, the curve so far is drawn in the color the new
-  circle will get, and the arc pieces it can cross next pulse in orange. Click one to cross it. At
+- **Insert pseudocircle here** starts the new circle where the arc was right-clicked and switches to
+  insert mode: a bar above the canvas says what to do, the curve so far is drawn in the color the new
+  circle will get, and the arc pieces it can cross next pulse in orange. Click one to cross it there
+  (a click elsewhere shows "Click a highlighted edge"). At
   the start both faces next to the arc are open; the first click picks the side. When the curve can
   come back to its start point, an orange ring pulses around it: click it to close the curve. Then
   the new circle is added as circle n+1 (one Undo takes it back) and insert mode ends.
