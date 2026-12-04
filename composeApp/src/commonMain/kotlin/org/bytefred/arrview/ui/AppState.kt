@@ -21,11 +21,13 @@ import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.ArrangementFile
 import org.bytefred.arrview.core.ArrangementLayout
 import org.bytefred.arrview.core.CellActions
+import org.bytefred.arrview.core.CircleInsertion
 import org.bytefred.arrview.core.DigonCreate
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Drawing
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FileFormat
+import org.bytefred.arrview.core.InsertionMove
 import org.bytefred.arrview.core.InvalidArrangementException
 import org.bytefred.arrview.core.IteratedTutte
 import org.bytefred.arrview.core.LayoutSettings
@@ -41,6 +43,7 @@ import org.bytefred.arrview.core.faceWithKey
 import org.bytefred.arrview.core.hasModel1
 import org.bytefred.arrview.core.initialSlots
 import org.bytefred.arrview.core.readArrangementFile
+import org.bytefred.arrview.core.removeCircle
 import org.bytefred.arrview.core.slotsAfterAdd
 import org.bytefred.arrview.core.slotsAfterRemove
 import org.bytefred.arrview.core.triangleFlip
@@ -526,7 +529,7 @@ class AppState(
 
     /** Draws face [f] (of the current arrangement) as the outer face (undoable). */
     fun makeOuterFace(f: Int) {
-        if (!arrangement.canBeOuter(f, model) || f == outerFace) return
+        if (!arrangement.canBeOuter(f, model) || f == outerFace || blockedByInsertion()) return
         undoStack.addLast(snapshot())
         if (undoStack.size > MAX_UNDO) undoStack.removeFirst()
         redoStack.clear()
@@ -586,6 +589,7 @@ class AppState(
         setIndex = e.setIndex
         edits = e.edits
         editSlots = e.editSlots
+        insertion = null
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -602,7 +606,7 @@ class AppState(
         next: Arrangement,
         info: String,
         slots: List<Int> = if (next.n == arrangement.n) circleSlots else initialSlots(next.n),
-    ) = showing(next) {
+    ) = if (blockedByInsertion()) Unit else showing(next) {
         // the face drawn outside now stays outside if the change keeps it
         val keep = outerFace?.let { arrangement.faceKey(it) } ?: outerKey
         undoStack.addLast(snapshot())
@@ -624,7 +628,9 @@ class AppState(
         canRedo = redoStack.isNotEmpty()
     }
 
+    /** Undo; while a pseudocircle is threaded in, its last step ([undoInsertionStep]). */
     fun undo() {
+        if (insertion != null) return undoInsertionStep()
         val prev = undoStack.lastOrNull() ?: return
         showing(prev.arrangement) {
             undoStack.removeLast()
@@ -636,6 +642,7 @@ class AppState(
     }
 
     fun redo() {
+        if (blockedByInsertion()) return
         val next = redoStack.lastOrNull() ?: return
         showing(next.arrangement) {
             redoStack.removeLast()
@@ -686,6 +693,7 @@ class AppState(
         setIndex = index
         arrangement = next
         outerKey = null
+        insertion = null
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -826,6 +834,7 @@ class AppState(
      */
     fun applyDraft(format: TextFormat) {
         val text = drafts[format] ?: return
+        if (blockedByInsertion()) return
         val next = try {
             format.read(text)
         } catch (e: InvalidArrangementException) {
@@ -856,8 +865,7 @@ class AppState(
     }
 
     /**
-     * Replaces the arrangement by [next], which is it without circle [i] (undoable; for the coming
-     * remove-a-circle action): the removed circle's color slot is freed, the others keep theirs.
+     * Replaces the arrangement by [next], which is it without circle [i] (undoable; [removeCircle]): the removed circle's color slot is freed, the others keep theirs.
      */
     fun changeRemovingCircle(next: Arrangement, i: Int, info: String) {
         require(next.n == arrangement.n - 1) { "removing a circle leaves ${arrangement.n - 1} circles, not ${next.n}" }
@@ -866,11 +874,92 @@ class AppState(
 
     /**
      * Replaces the arrangement by [next], which is it with one more circle as the last one
-     * (undoable; for the coming add-a-circle action): the new circle gets the smallest free slot.
+     * (undoable; the closing [stepInsertion]): the new circle gets the smallest free slot.
      */
     fun changeAddingCircle(next: Arrangement, info: String) {
         require(next.n == arrangement.n + 1) { "adding a circle gives ${arrangement.n + 1} circles, not ${next.n}" }
         change(next, info, slotsAfterAdd(circleSlots))
+    }
+
+    // ---- remove and insert a circle -------------------------------------------------------
+
+    /**
+     * Why circle [c] cannot be removed (the canvas menu shows it), or null: the rest would be
+     * disconnected, or fewer than 2 circles.
+     */
+    fun removeCircleReason(c: Int): String? = when {
+        arrangement.n <= 2 -> "needs at least 2 circles"
+        c !in 0 until arrangement.n -> "no circle ${c + 1}"
+        arrangement.removeCircle(c) == null -> "would disconnect the arrangement"
+        else -> null
+    }
+
+    /** Removes circle [c] (undoable); its color slot is freed, the others keep theirs. */
+    fun removeCircle(c: Int) {
+        if (c !in 0 until arrangement.n) return
+        val next = arrangement.removeCircle(c)
+        if (next == null) {
+            showNote("Cannot remove circle ${c + 1}: ${removeCircleReason(c)}")
+            return
+        }
+        changeRemovingCircle(next, c, "Removed circle ${c + 1}")
+    }
+
+    /**
+     * The pseudocircle being threaded in (insert mode), or null. While it is set the canvas offers
+     * its candidate moves and every other edit is refused; a load or a set step ends it ([undo]
+     * takes back a step of it).
+     */
+    var insertion by mutableStateOf<CircleInsertion?>(null)
+        private set
+
+    /** Starts threading a new pseudocircle at a point inside the edge of [dart] (insert mode). */
+    fun startInsertion(dart: Int) {
+        if (insertion != null || dart !in 0 until arrangement.dartCount) return
+        insertion = CircleInsertion.start(arrangement, dart)
+        hoverFace = null
+        menuHighlight = null
+    }
+
+    /**
+     * One move of the insertion (a candidate). When it closes the curve the new circle is added
+     * (one undoable change, the new circle gets the smallest free color slot) and the mode ends.
+     */
+    fun stepInsertion(move: InsertionMove) {
+        val ins = insertion ?: return
+        if (ins.arrangement != arrangement || move !in ins.candidates) return
+        val next = ins.step(move)
+        if (!next.isClosed) {
+            insertion = next
+            return
+        }
+        insertion = null
+        val result = try {
+            next.result()
+        } catch (e: InvalidArrangementException) {
+            showNote("Cannot insert the pseudocircle: ${e.message}")
+            return
+        } ?: return
+        changeAddingCircle(result, "Inserted circle ${result.n}")
+    }
+
+    /** Takes back the last move of the insertion (nothing at its start). */
+    fun undoInsertionStep() {
+        insertion = insertion?.let { it.previous ?: it }
+    }
+
+    /** Leaves insert mode without a change. */
+    fun cancelInsertion() {
+        if (insertion == null) return
+        insertion = null
+        showInfo("Canceled the new pseudocircle")
+    }
+
+    /** True (with a note) while a pseudocircle is threaded in: other edits wait until it is done or canceled. */
+    private fun blockedByInsertion(): Boolean {
+        if (insertion == null) return false
+        showNote("Finish or cancel the new pseudocircle first")
+        return true
     }
 
     /** Digon create (undoable): circles i and j get two crossings and a digon in the face. */

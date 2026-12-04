@@ -130,7 +130,7 @@ class HelpClaimsTest {
     fun shortcutsAreTheHandledKeysAndTheUserGuideHasTheSame() {
         // the keys themselves: CanvasInteractionUiTest (undoRedoShortcuts, zoomAndFitKeys, shortcutsAreOff...)
         val lines = helpText(HelpPage.SHORTCUTS)
-        for (line in listOf("Esc: close the open menu", "Ctrl+Z: undo", "Ctrl+Shift+Z or Ctrl+Y: redo", "+ / -: zoom in / out", "Home or 0: fit")) {
+        for (line in listOf("Esc: close the open menu; in insert mode cancel the new circle", "Ctrl+Z: undo", "Backspace: in insert mode undo the last step", "Ctrl+Shift+Z or Ctrl+Y: redo", "+ / -: zoom in / out", "Home or 0: fit")) {
             assertTrue(line in lines, line)
             val (key, action) = line.split(": ")
             assertTrue("| $key | $action |" in guide, "USER_GUIDE.md: $line")
@@ -249,6 +249,18 @@ class HelpClaimsTest {
         assertTrue(example in entries, "$entries")
         assertTrue("`$example`" in guide, "USER_GUIDE.md: create menu example")
         assertTrue("## Triangles" in guide && "A dashed edge: the two circles do not cross but can create a digon." in flatGuide, "USER_GUIDE.md: graph views")
+    }
+
+    @Test
+    fun circleMenuAndInsertMode() {
+        // the labels of the canvas (CircleEditUiTest clicks them)
+        for (claim in listOf("Insert pseudocircle here and Remove circle i", "Undo step, Backspace or Ctrl+Z", "Cancel or Esc")) {
+            assertSays(HelpPage.GENERAL, claim)
+        }
+        for (claim in listOf("Insert pseudocircle here and Remove circle i", "\"would disconnect the arrangement\"", "\"needs at least 2 circles\"",
+            "**Undo step** in the bar, Backspace or Ctrl+Z", "**Cancel** or Esc")) {
+            assertTrue(claim in flatGuide, "USER_GUIDE.md: $claim")
+        }
     }
 
     @Test

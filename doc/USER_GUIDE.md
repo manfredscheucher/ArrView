@@ -16,7 +16,8 @@ except where this manual says otherwise.
 - Paste and open arrangements as JSON, intersection sequences or sparse6 (model 1 and model 2); save
   them as JSON or sequences; copy any of these forms.
 - Browse files and example sets that hold several arrangements, one at a time.
-- Flip a triangle, collapse a digon, create a digon; undo and redo.
+- Flip a triangle, collapse a digon, create a digon; remove a circle or thread in a new one; undo and
+  redo.
 - Choose the outer face of the drawing.
 - See the numbers and classes of the arrangement: crossings, faces, p-vector, Krupp triples,
   intersecting, digon-free, pseudo great circles, cylindrical.
@@ -162,6 +163,31 @@ model 1 a digon cannot be the outer face. The desktop app has no long press.
 Esc or a click outside closes a menu. Undo and Redo are in the Edit menu (Ctrl+Z, Ctrl+Shift+Z or
 Ctrl+Y); they also take back Make outer face.
 
+### Remove a circle, insert a new one
+
+**Circle menu**: right-click an arc of a circle, the piece between two crossings (long press on touch
+screens, Ctrl+click on a Mac), for a menu headed "Circle i": Insert pseudocircle here and Remove
+circle i. The click has to be within a few pixels of the arc; in a thin face only closer than a third
+of its width, so the inside of a face still opens the face menu. Pointing at an entry highlights the
+arc, or the whole circle, in orange.
+
+- **Remove circle i** removes it; the circles after it move down by one. It is grayed out, with the
+  reason, if the rest would fall apart ("would disconnect the arrangement") or only one circle would
+  be left ("needs at least 2 circles"). The other circles keep their colors.
+- **Insert pseudocircle here** starts the new circle at a point on that arc and switches to insert
+  mode: a bar above the canvas says what to do, the curve so far is drawn in the color the new
+  circle will get, and the arc pieces it can cross next pulse in orange. Click one to cross it. At
+  the start both faces next to the arc are open; the first click picks the side. When the curve can
+  come back to its start point, an orange ring pulses around it: click it to close the curve. Then
+  the new circle is added as circle n+1 (one Undo takes it back) and insert mode ends.
+- Only moves after which the curve can still be closed are offered. The new circle never passes
+  through a crossing and crosses every circle twice or not at all.
+- **Undo step** in the bar, Backspace or Ctrl+Z take back the last crossing; **Cancel** or Esc leave
+  insert mode without a change. While inserting, other edits wait (a note says so); loading another
+  arrangement or stepping through a file ends insert mode.
+- Where the new curve goes inside a face is only a sketch; the drawing after closing is a fresh
+  layout of the new arrangement.
+
 ## Widgets and layout
 
 The widget buttons in the toolbar and the View menu show and hide the widgets. The x in
@@ -290,10 +316,11 @@ on the web, Version information, License texts and the feedback box.
 
 | Key or gesture | Action |
 |---|---|
-| Esc | close the open menu |
+| Esc | close the open menu; in insert mode cancel the new circle |
 | Ctrl+O | open a file |
 | Ctrl+S | save to a file |
 | Ctrl+Z | undo |
+| Backspace | in insert mode undo the last step |
 | Ctrl+Shift+Z or Ctrl+Y | redo |
 | + / - | zoom in / out |
 | Home or 0 | fit |
@@ -303,6 +330,8 @@ on the web, Version information, License texts and the feedback box.
 | Click a digon | collapse it |
 | Click another face | create a digon (several ways: a menu) |
 | Right-click or long press on a face | its menu |
+| Right-click or long press on an arc | its circle's menu: insert a pseudocircle, remove the circle |
+| Click a highlighted arc piece (insert mode) | cross it; the start point closes the curve |
 | Drag | pan |
 | Wheel or pinch | zoom |
 | Two fingers | pan and zoom |

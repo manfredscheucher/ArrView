@@ -53,9 +53,17 @@ data class Highlight(val faces: Set<Int>, val darts: Set<Int> = emptySet())
 
 /**
  * An entry of an [ActionMenu]: a leaf runs [run]; a group has [children], which open in a second
- * column next to the menu (a submenu) when the pointer is on it or it is clicked.
+ * column next to the menu (a submenu) when the pointer is on it or it is clicked. A disabled entry
+ * ([enabled] false) is grayed out; [detail] is a second, smaller line (e.g. why it is disabled).
  */
-class MenuNode(val label: String, val highlight: Highlight, val children: List<MenuNode> = emptyList(), val run: (() -> Unit)? = null)
+class MenuNode(
+    val label: String,
+    val highlight: Highlight,
+    val children: List<MenuNode> = emptyList(),
+    val enabled: Boolean = true,
+    val detail: String? = null,
+    val run: (() -> Unit)? = null,
+)
 
 /** An entry for [options] under [label]: a group, or the single option itself (a level with one option is skipped). */
 fun group(label: String, highlight: Highlight, options: List<MenuNode>): MenuNode =
@@ -79,7 +87,15 @@ fun ActionMenu(state: AppState, at: Offset, heading: String, nodes: List<MenuNod
     fun Entries(entries: List<MenuNode>, top: Boolean) {
         for ((node, label) in entries.zip(menuLabels(entries.map { it.label }))) {
             DropdownMenuItem(
-                text = { Text(label) },
+                text = {
+                    val detail = node.detail
+                    if (detail == null) Text(label)
+                    else Column {
+                        Text(label)
+                        Text(detail, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                enabled = node.enabled,
                 onClick = {
                     val run = node.run
                     if (run != null) {

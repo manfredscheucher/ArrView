@@ -118,6 +118,15 @@ private val GENERAL_TEXT = listOf(
         "Collapse digon, one Create digon entry per pair of circles that can create a digon there, with a submenu " +
         "if there are several ways, and Make outer face, which draws that face around the rest. Drag to pan, zoom " +
         "with the wheel or by pinching.",
+    "Right-click an arc of a circle, the piece between two crossings, for the circle menu: Insert pseudocircle " +
+        "here and Remove circle i. Remove is grayed out if the rest would fall apart or only one circle would be " +
+        "left; the other circles keep their colors.",
+    "Insert pseudocircle here starts insert mode: a bar above the canvas says what to do, the new curve is " +
+        "drawn in its color, and the arc pieces it can cross next pulse in orange. Click one to cross it; at the " +
+        "start both faces next to the arc are open. When the curve can come back, an orange ring pulses around " +
+        "its start point: click it to close, and the new circle is added as the last one. Only moves after which " +
+        "the curve can still be closed are offered. Undo step, Backspace or Ctrl+Z take back a step, Cancel or " +
+        "Esc leave without a change; other edits wait until then.",
     "Where there are several ways to create a digon of circles i and j, they are listed along circle i, the " +
         "smaller number, in the order of its sequence, then along circle j.",
     "The drawing is model 2 by default. Model 1, the legacy drawing, is chosen under Visualization in the " +
@@ -225,17 +234,19 @@ private val FORMATS_TEXT = listOf(
 
 /** The keyboard shortcuts page: key and action (doc/USER_GUIDE.md has the same list). */
 private val SHORTCUTS = listOf(
-    "Esc" to "close the open menu",
+    "Esc" to "close the open menu; in insert mode cancel the new circle",
     "Ctrl+O" to "open a file",
     "Ctrl+S" to "save to a file",
     "Ctrl+Z" to "undo",
+    "Backspace" to "in insert mode undo the last step",
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
     "+ / -" to "zoom in / out",
     "Home or 0" to "fit",
     "PageUp or ," to "previous arrangement of a file or example entry",
     "PageDown or ." to "next arrangement of a file or example entry",
     "Mouse" to "click a triangle to flip it, a digon to collapse it, a face to create a digon, right-click a face " +
-        "or long press it on touch screens for its menu, drag to pan, wheel or pinch to zoom",
+        "or an arc, or long press it on touch screens, for its menu, in insert mode click a highlighted arc piece, " +
+        "drag to pan, wheel or pinch to zoom",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. The keys " +

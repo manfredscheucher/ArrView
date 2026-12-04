@@ -114,6 +114,12 @@ class Drawing(
     val outerBoundary: List<Cubic> = emptyList(),
     /** The curve of every arc, from crossing k to the next one on its circle. */
     val arcs: List<List<Cubic>> = emptyList(),
+    /**
+     * A center of every bounded face from the embedding (null for the outer face): model 2 its face
+     * vertex, model 1 the average of its crossings. The embedding's faces are convex around it, so
+     * the curved face is about star-shaped around it.
+     */
+    val faceCenters: List<Point?> = emptyList(),
 ) {
     /** The face boundaries as polygons (for hit tests and fills of the hover highlight). */
     val polygons: List<List<Point>> by lazy { faces.map { flatten(it) } }
@@ -143,6 +149,32 @@ class Drawing(
 
     /** Points along all curves (for distances to the drawing). */
     val curvePoints: List<Point> by lazy { circles.flatMap { flatten(it) } }
+
+    /** Every arc of [arcs] as a polyline from its first crossing to the next one (the face polygons' points). */
+    val arcLines: List<List<Point>> by lazy { arcs.map { if (it.isEmpty()) emptyList() else flatten(it) + it.last().p3 } }
+
+    /** The arc (index k, from crossing k) nearest to [p] and its distance, if one is within [radius]. */
+    fun arcAt(p: Point, radius: Double): Pair<Int, Double>? {
+        var best: Pair<Int, Double>? = null
+        for ((k, line) in arcLines.withIndex()) {
+            val d = distanceToPolyline(p, line)
+            if (d <= radius && d < (best?.second ?: Double.MAX_VALUE)) best = k to d
+        }
+        return best
+    }
+
+    private val inradii = HashMap<Int, Double>()
+
+    /**
+     * How far the [interiorPoint] of face [f] is from its boundary: about the radius of the largest
+     * disc in the face; infinite for the outer face, 0 for a model 1 digon.
+     */
+    fun inradius(f: Int): Double = inradii.getOrPut(f) {
+        if (f == outerFace) return@getOrPut Double.POSITIVE_INFINITY
+        val poly = polygons.getOrNull(f)?.takeIf { it.size >= 3 } ?: return@getOrPut 0.0
+        val p = interiorPoint(f) ?: return@getOrPut 0.0
+        poly.indices.minOf { distanceToSegment(p, poly[it], poly[(it + 1) % poly.size]) }
+    }
 
     private val interiorPoints = HashMap<Int, Point?>()
 
@@ -189,6 +221,13 @@ class Drawing(
             val len2 = ab.dot(ab)
             val t = if (len2 > 0.0) ((p - a).dot(ab) / len2).coerceIn(0.0, 1.0) else 0.0
             return (p - (a + ab * t)).length
+        }
+
+        /** Distance from [p] to the open polyline [line] (infinite if it is empty). */
+        fun distanceToPolyline(p: Point, line: List<Point>): Double = when (line.size) {
+            0 -> Double.POSITIVE_INFINITY
+            1 -> (p - line[0]).length
+            else -> (0 until line.size - 1).minOf { distanceToSegment(p, line[it], line[it + 1]) }
         }
 
         /** Points per cubic piece when flattening. */
@@ -396,7 +435,15 @@ class ArrangementLayout(val arrangement: Arrangement, val model: DrawModel, val 
             circles[c][(3 * indexInSequence(k) + 1) % circles[c].size].at(0.5)
         }
         val faces = arr.faces.mapIndexed { f, darts -> if (f == outerFace || f in touchings) emptyList() else boundary(darts) }
-        return Drawing(arr, model, outerFace, circles, faces, touchings, labels(arcs), boundary(arr.faces[outerFace]), arcs)
+        fun at(v: Int) = Point(positions[2 * v], positions[2 * v + 1])
+        val centers = arr.faces.indices.map { f ->
+            when {
+                f == outerFace -> null
+                model == DrawModel.MODEL2 -> at(faceVertex(f))
+                else -> arr.faces[f].map { at(vertexOfCrossing(it / 2)) }.let { ps -> Point(ps.sumOf { it.x } / ps.size, ps.sumOf { it.y } / ps.size) }
+            }
+        }
+        return Drawing(arr, model, outerFace, circles, faces, touchings, labels(arcs), boundary(arr.faces[outerFace]), arcs, centers)
     }
 
     /**

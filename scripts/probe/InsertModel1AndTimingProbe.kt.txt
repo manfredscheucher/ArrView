@@ -1,0 +1,40 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.random.Random
+import kotlin.test.Test
+
+class InsertTimingProbe {
+    private fun cross(a: Point, b: Point, p: Point, q: Point): Point? {
+        val r = b - a; val s = q - p; val den = r.x * s.y - r.y * s.x
+        if (den == 0.0) return null
+        val ap = p - a
+        val u = (ap.x * s.y - ap.y * s.x) / den; val v = (ap.x * r.y - ap.y * r.x) / den
+        return if (u > 0 && u < 1 && v > 0 && v < 1) a + r * u else null
+    }
+    private fun n(u: List<Point>, v: List<Point>, ends: List<Point>, eps: Double): Int {
+        var c = 0
+        for (i in 0 until u.size - 1) for (j in 0 until v.size - 1) { val at = cross(u[i], u[i + 1], v[j], v[j + 1]) ?: continue; if (ends.none { (it - at).length < eps }) c++ }
+        return c
+    }
+    @Test
+    fun model1() {
+        val r = Random(3)
+        var chords = 0; var cc = 0; var ca = 0
+        val list = listOf(ThreeCircles.krupp, ThreeCircles.nonKrupp, Examples.start.arrangement()) + Examples.byName("n4-intersecting-all")!!.let { s -> (0 until s.size).map(s::arrangement) }
+        for (arr in list) {
+            if (!arr.hasModel1) continue
+            val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings())
+            repeat(6) {
+                var ins = CircleInsertion.start(arr, r.nextInt(arr.dartCount))
+                while (!ins.isClosed) ins = ins.step(ins.candidates.random(r))
+                val pic = InsertionPicture(d, ins)
+                val eps = 1e-6 * (d.bounds[2] - d.bounds[0])
+                for (i in pic.chords.indices) for (j in i + 1 until pic.chords.size) if (n(pic.chords[i], pic.chords[j], pic.points, eps) > 0) cc++
+                for (c in pic.chords) for (a in d.arcLines) if (n(c, a, pic.points, eps) > 0) ca++
+                chords += pic.chords.size
+            }
+        }
+        println("PROBE model1 chords=$chords chordPairsCrossing=$cc chordArcCrossings=$ca")
+    }
+}

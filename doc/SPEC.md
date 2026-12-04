@@ -2,6 +2,71 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-04: Remove and insert a circle (GUI)
+
+### Request (Manfred, via the coordinator, translated)
+
+"Right-click on a circle -> remove; and a mode 'add pseudocircle' where you thread in a new
+pseudocircle: start with right-click on an edge and choose 'Insert pseudocircle', then (at the start
+of the circle you can continue in either of the two cells next to the edge, afterwards the direction
+is determined) you choose an edge in the cell to continue; highlight them, maybe even breathing; only
+show valid candidates; undo or so; lookahead whether threading is still possible at all."
+Coordinator's breakdown: arc hit test for right-click and long press; arc menu "Circle i" with
+"Insert pseudocircle here" and "Remove circle i" (disabled with a short reason); insert mode with the
+partial curve in the new circle's color, the start point, breathing candidates, a bar with Undo step
+(Backspace, Ctrl+Z) and Cancel (Esc); closing applies one undoable change; other edits disabled in
+the mode, a load cancels it; the partial curve must not cross itself.
+
+### Done
+
+- `canvasTarget` (ArrangementCanvas.kt): right-click or long press hits, in this order, a model 1
+  digon's touching point (10 px), an arc within 8 px but at most a third of the inradius of its
+  thinner side (`Drawing.inradius`), else the face. So the inside of a thin face (e.g. a model 2
+  digon) still opens the face menu. Left clicks are unchanged outside insert mode.
+- Arc menu "Circle i": "Insert pseudocircle here" (highlights the arc), "Remove circle i"
+  (highlights the circle; disabled with a second line "needs at least 2 circles" for n = 2, "would
+  disconnect the arrangement" when `removeCircle` is null). `MenuNode` got `enabled` and `detail`.
+- AppState: `removeCircle(c)` -> `changeRemovingCircle`; `insertion` (the `CircleInsertion`),
+  `startInsertion(dart)`, `stepInsertion(move)` (a closing move applies `changeAddingCircle`, status
+  "Inserted circle n+1"), `undoInsertionStep()`, `cancelInsertion()`. While inserting, `undo()` takes
+  back a step, redo, flips, collapses, creates, Make outer face and Apply in the Encoding widget are
+  refused with the note "Finish or cancel the new pseudocircle first"; a load
+  and a set step end the mode (`restore`, `switchToSet`). Edit menu: Undo enabled by the insertion,
+  Redo disabled.
+- Insert mode on the canvas: a bar above the canvas (not over it, it would hide candidates; the canvas
+  shrinks and refits unless zoomed): "Inserting a pseudocircle: click a highlighted edge [or the
+  start point to close]", Undo step, Cancel. Keys: Esc cancels, Backspace and Ctrl+Z undo a step.
+  Candidate arc pieces breathe in orange (alpha and width, 700 ms), the one under the mouse is
+  stronger; the curve so far is drawn in the color of slot `slotsAfterAdd` (index n of n+1 in the
+  other schemes), with a dot at its start and its end; when Close is offered, a breathing ring
+  around the start point. A click within 12 px of the start point closes (it wins over the arc
+  pieces next to it), else the nearest candidate piece within 12 px; a piece offered in both
+  directions (at the start) is crossed from the side of the click. Right-click and long press open
+  no menu in the mode.
+- `InsertionPicture` (core): the points on an arc sit at `i/(m+1)` of its length; a chord in a
+  bounded face is the straight chord of a disc mapped radially into the face around its center (the
+  model 2 face vertex, the model 1 mean of its crossings; else `interiorPoint`), kept 15% off the
+  boundary; in the outer face it goes around the drawing's center the shorter way, higher the more
+  angle it spans. Chords whose ends do not interleave do not cross; adaptive steps where the boundary
+  seen from the center jumps, then corner rounding. No sub-face accessor in `CircleInsertion` was
+  needed. Tests: no two chords cross and no chord crosses an arc (model 2, random sessions on 2..6
+  circles and samples of 4 and 5), every piece and the start point pick their move.
+- Tests: CircleEditUiTest (real right-clicks and long press, remove + undo + colors, disabled
+  reasons, a full session by clicks with one undo, Undo step / Backspace / Ctrl+Z / Esc / Cancel,
+  blocked edits, load ends the mode), CircleEditSessionTest (random sessions with undo steps on 7
+  examples up to n = 12, removes), RenderTest.insertModeInBothModels, InsertionPictureTest,
+  HelpClaimsTest.circleMenuAndInsertMode.
+
+### Decisions (Claude's, to be confirmed by Manfred)
+
+- Hit priority and radii as above (8 px arc, 12 px pick in insert mode).
+- The bar sits above the canvas, not over it.
+- Changing the model or the layout settings keeps insert mode (the picture follows the new drawing).
+- Model 1: the two arcs of a digon are drawn on top of each other, so a click there picks one of
+  them; a chord through a model 1 digon is a straight line.
+- A long press in insert mode opens no menu; its release counts as a click.
+- Welcome and About are unchanged (they name the flips only).
+
 ## 2026-12-04: Remove and insert a circle (core)
 
 ### Request (Manfred, via the coordinator)

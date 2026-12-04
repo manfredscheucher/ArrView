@@ -1,10 +1,22 @@
 package org.bytefred.arrview.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -32,13 +45,19 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.bytefred.arrview.core.Arrangement
+import org.bytefred.arrview.core.CircleInsertion
 import org.bytefred.arrview.core.Cubic
 import org.bytefred.arrview.core.Drawing
+import org.bytefred.arrview.core.InsertionMove
+import org.bytefred.arrview.core.InsertionPicture
 import org.bytefred.arrview.core.Point
 import org.bytefred.arrview.core.arcOfDart
 import org.bytefred.arrview.core.canBeOuter
+import org.bytefred.arrview.core.initialSlots
+import org.bytefred.arrview.core.slotsAfterAdd
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.pow
@@ -129,6 +148,18 @@ private const val TOUCH_SLOP = 4f
 /** Pixels around a model 1 touching point that hit its digon. */
 private const val TOUCH_RADIUS = 10.0
 
+/** Pixels around an arc that hit it (right-click, long press; see [canvasTarget]). */
+private const val ARC_RADIUS = 8.0
+
+/** Pixels around a candidate piece or the start point that pick it in insert mode. */
+private const val PICK_RADIUS = 12.0
+
+/** Milliseconds of one breath (in or out) of the candidates in insert mode. */
+private const val BREATH_MS = 700
+
+/** Radius of the start point of a new curve. */
+private const val START_DOT = 5f
+
 
 /** Width of a highlighted side under its curve. */
 private const val SIDE_WIDTH = 10f
@@ -136,7 +167,9 @@ private const val SIDE_WIDTH = 10f
 /**
  * The drawing of the arrangement: faces (triangles and digons filled), the curves and their labels.
  * Click a triangle to flip it, a digon to collapse it; right-click (or long press) a face for its
- * menu (also "Make outer face"); drag to pan, wheel to zoom.
+ * menu (also "Make outer face"), an arc for its circle's menu (insert a pseudocircle, remove the
+ * circle); drag to pan, wheel to zoom. In insert mode ([AppState.insertion]) a click on a
+ * highlighted arc piece or the start point is the next move.
  */
 @Composable
 fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier = Modifier, onInteract: () -> Unit = {}) {
@@ -155,9 +188,9 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
         }
     }
 
-    // the face whose context menu is open (right-click or long press on it) and where it opens
+    // the face or arc whose context menu is open (right-click or long press on it) and where it opens
     val gestures = LocalMenuGestures.current
-    var faceMenu by remember { mutableStateOf<Triple<Arrangement, Int, Offset>?>(null) }
+    var canvasMenu by remember { mutableStateOf<Triple<Arrangement, CanvasTarget, Offset>?>(null) }
     // the face with several digon creates whose menu is open, where it opens and for which
     // arrangement (not a remember key: the pointer handler below keeps the state object it saw first)
     var createMenu by remember { mutableStateOf<Triple<Arrangement, Int, Offset>?>(null) }
@@ -169,148 +202,201 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
         return d.faceAt(view.toWorld(pos), TOUCH_RADIUS / view.scale)
     }
 
-    Box(modifier.fillMaxSize()) {
-        Canvas(
-            Modifier
-                .fillMaxSize()
-                .testTag("canvas")
-                .clipToBounds()
-                .background(MaterialTheme.colorScheme.surface)
-                .onSizeChanged { view.resize(it, st.drawing?.bounds) }
-                .pointerInput(gestures) {
-                    awaitPointerEventScope {
-                        var down: Offset? = null
-                        var last = Offset.Zero
-                        var moved = false
-                        var pinchDist = 0f
-                        var pinchCenter = Offset.Zero
-                        // a one-finger press held still until then is a long press (event time)
-                        var longPressAt: Long? = null
-                        var lastTime = 0L
-                        while (true) {
-                            val deadline = longPressAt?.takeIf { down != null && !moved }
-                            val ev = if (deadline == null) awaitPointerEvent()
-                            else withTimeoutOrNull((deadline - lastTime).coerceAtLeast(0L)) { awaitPointerEvent() }
-                            if (ev == null) {
-                                // long press: the face menu like a right-click, the release then does nothing
-                                longPressAt = null
-                                val at = down
-                                val f = if (at != null) hit(at) else null
-                                if (at != null && f != null) { faceMenu = Triple(st.arrangement, f, at); down = null }
-                                continue
-                            }
-                            lastTime = ev.changes.first().uptimeMillis
-                            val pressed = ev.changes.filter { it.pressed }
-                            when (ev.type) {
-                                PointerEventType.Scroll -> {
-                                    val c = ev.changes.first()
-                                    // mouse wheels report about 1 per notch; some browsers report pixels
-                                    val dy = c.scrollDelta.y.toDouble()
-                                    val notches = (if (abs(dy) >= 10) dy / 100 else dy).coerceIn(-5.0, 5.0)
-                                    view.zoomAt(c.position, 1.15.pow(-notches))
-                                    c.consume()
+    /** The face or arc a right-click or long press at a screen position is for (see [canvasTarget]). */
+    fun target(pos: Offset): CanvasTarget? {
+        val d = st.drawing ?: return null
+        if (d.arrangement != st.arrangement) return null
+        return canvasTarget(d, view.toWorld(pos), view.scale)
+    }
+
+    // insert mode: the new curve and its candidates over the drawing (null if the drawing is stale)
+    val insertion = state.insertion
+    val picture = remember(drawing, insertion) { insertionPicture(drawing, insertion) }
+    val currentPicture by rememberUpdatedState(picture)
+    // the candidate under the mouse (drawn stronger)
+    var hoverMove by remember { mutableStateOf<InsertionMove?>(null) }
+
+    /** The insertion move a click at a screen position means, if any. */
+    fun moveAt(pos: Offset): InsertionMove? =
+        currentPicture?.takeIf { it.insertion == st.insertion }?.moveAt(view.toWorld(pos), PICK_RADIUS / view.scale)
+
+    // the candidates breathe (alpha and width) while threading
+    val breath = if (insertion != null) {
+        rememberInfiniteTransition(label = "breath").animateFloat(0f, 1f, infiniteRepeatable(tween(BREATH_MS), RepeatMode.Reverse), label = "breath")
+    } else null
+
+    // in insert mode its bar above the canvas (not over it: it would hide candidates)
+    Column(modifier.fillMaxSize()) {
+        if (insertion != null) InsertBar(state, insertion, picture?.canClose == true)
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            Canvas(
+                Modifier
+                    .fillMaxSize()
+                    .testTag("canvas")
+                    .clipToBounds()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .onSizeChanged { view.resize(it, st.drawing?.bounds) }
+                    .pointerInput(gestures) {
+                        awaitPointerEventScope {
+                            var down: Offset? = null
+                            var last = Offset.Zero
+                            var moved = false
+                            var pinchDist = 0f
+                            var pinchCenter = Offset.Zero
+                            // a one-finger press held still until then is a long press (event time)
+                            var longPressAt: Long? = null
+                            var lastTime = 0L
+                            while (true) {
+                                val deadline = longPressAt?.takeIf { down != null && !moved }
+                                val ev = if (deadline == null) awaitPointerEvent()
+                                else withTimeoutOrNull((deadline - lastTime).coerceAtLeast(0L)) { awaitPointerEvent() }
+                                if (ev == null) {
+                                    // long press: the menu like a right-click, the release then does nothing
+                                    // (nothing in insert mode)
+                                    longPressAt = null
+                                    val at = down
+                                    val t = if (at != null && st.insertion == null) target(at) else null
+                                    if (at != null && t != null) { canvasMenu = Triple(st.arrangement, t, at); down = null }
+                                    continue
                                 }
-                                PointerEventType.Press -> {
-                                    if (st.consumeMenuPress()) {
-                                        // the press only closes the open menu (its popup is not focusable)
-                                        st.openMenu = null
-                                        down = null
-                                    } else {
-                                        onInteract()
-                                        if (gestures.rightClick && (ev.buttons.isSecondaryPressed || ctrlClickIsRightClick && ev.keyboardModifiers.isCtrlPressed)) {
+                                lastTime = ev.changes.first().uptimeMillis
+                                val pressed = ev.changes.filter { it.pressed }
+                                when (ev.type) {
+                                    PointerEventType.Scroll -> {
+                                        val c = ev.changes.first()
+                                        // mouse wheels report about 1 per notch; some browsers report pixels
+                                        val dy = c.scrollDelta.y.toDouble()
+                                        val notches = (if (abs(dy) >= 10) dy / 100 else dy).coerceIn(-5.0, 5.0)
+                                        view.zoomAt(c.position, 1.15.pow(-notches))
+                                        c.consume()
+                                    }
+                                    PointerEventType.Press -> {
+                                        if (st.consumeMenuPress()) {
+                                            // the press only closes the open menu (its popup is not focusable)
+                                            st.openMenu = null
                                             down = null
-                                            if (pressed.size == 1) hit(pressed[0].position)?.let { faceMenu = Triple(st.arrangement, it, pressed[0].position) }
-                                        } else if (pressed.size == 1) {
-                                            down = pressed[0].position
+                                        } else {
+                                            onInteract()
+                                            if (gestures.rightClick && (ev.buttons.isSecondaryPressed || ctrlClickIsRightClick && ev.keyboardModifiers.isCtrlPressed)) {
+                                                down = null
+                                                if (pressed.size == 1 && st.insertion == null) target(pressed[0].position)?.let { canvasMenu = Triple(st.arrangement, it, pressed[0].position) }
+                                            } else if (pressed.size == 1) {
+                                                down = pressed[0].position
+                                                last = pressed[0].position
+                                                moved = false
+                                                longPressAt = if (gestures.longPress) lastTime + viewConfiguration.longPressTimeoutMillis else null
+                                            } else if (pressed.size == 2) {
+                                                // second finger: pinch zoom + two-finger pan
+                                                moved = true
+                                                pinchDist = (pressed[0].position - pressed[1].position).getDistance()
+                                                pinchCenter = (pressed[0].position + pressed[1].position) / 2f
+                                            }
+                                        }
+                                        ev.changes.forEach { it.consume() }
+                                    }
+                                    PointerEventType.Move -> {
+                                        if (pressed.size >= 2) {
+                                            val d = (pressed[0].position - pressed[1].position).getDistance()
+                                            val center = (pressed[0].position + pressed[1].position) / 2f
+                                            view.pan((center.x - pinchCenter.x).toDouble(), (center.y - pinchCenter.y).toDouble())
+                                            if (pinchDist > 0f && d > 0f) view.zoomAt(center, (d / pinchDist).toDouble())
+                                            pinchDist = d
+                                            pinchCenter = center
+                                        } else if (pressed.size == 1 && down != null) {
+                                            val pos = pressed[0].position
+                                            if (!moved && (pos - down).getDistance() > TOUCH_SLOP) moved = true
+                                            if (moved) {
+                                                view.pan((pos.x - last.x).toDouble(), (pos.y - last.y).toDouble())
+                                            }
+                                            last = pos
+                                        } else if (pressed.isEmpty()) {
+                                            val at = ev.changes.firstOrNull()?.position
+                                            if (st.insertion != null) {
+                                                st.hoverFace = null
+                                                hoverMove = at?.let(::moveAt)
+                                            } else st.hoverFace = at?.let(::hit)
+                                        }
+                                        ev.changes.forEach { it.consume() }
+                                    }
+                                    PointerEventType.Release -> {
+                                        if (pressed.isEmpty()) {
+                                            val start = down
+                                            if (start != null && !moved) {
+                                                if (st.insertion != null) moveAt(start)?.let(st::stepInsertion)
+                                                else hit(start)?.let { f ->
+                                                    if (st.actions.createsIn(f).size >= 2) createMenu = Triple(st.arrangement, f, start)
+                                                    else st.clickFace(f)
+                                                }
+                                            }
+                                            down = null
+                                            pinchDist = 0f
+                                        } else {
+                                            // back from pinch to one finger: continue panning from here
                                             last = pressed[0].position
-                                            moved = false
-                                            longPressAt = if (gestures.longPress) lastTime + viewConfiguration.longPressTimeoutMillis else null
-                                        } else if (pressed.size == 2) {
-                                            // second finger: pinch zoom + two-finger pan
-                                            moved = true
-                                            pinchDist = (pressed[0].position - pressed[1].position).getDistance()
-                                            pinchCenter = (pressed[0].position + pressed[1].position) / 2f
+                                            pinchDist = 0f
                                         }
+                                        ev.changes.forEach { it.consume() }
                                     }
-                                    ev.changes.forEach { it.consume() }
-                                }
-                                PointerEventType.Move -> {
-                                    if (pressed.size >= 2) {
-                                        val d = (pressed[0].position - pressed[1].position).getDistance()
-                                        val center = (pressed[0].position + pressed[1].position) / 2f
-                                        view.pan((center.x - pinchCenter.x).toDouble(), (center.y - pinchCenter.y).toDouble())
-                                        if (pinchDist > 0f && d > 0f) view.zoomAt(center, (d / pinchDist).toDouble())
-                                        pinchDist = d
-                                        pinchCenter = center
-                                    } else if (pressed.size == 1 && down != null) {
-                                        val pos = pressed[0].position
-                                        if (!moved && (pos - down).getDistance() > TOUCH_SLOP) moved = true
-                                        if (moved) {
-                                            view.pan((pos.x - last.x).toDouble(), (pos.y - last.y).toDouble())
-                                        }
-                                        last = pos
-                                    } else if (pressed.isEmpty()) {
-                                        st.hoverFace = ev.changes.firstOrNull()?.let { hit(it.position) }
+                                    PointerEventType.Exit -> {
+                                        st.hoverFace = null
+                                        hoverMove = null
                                     }
-                                    ev.changes.forEach { it.consume() }
                                 }
-                                PointerEventType.Release -> {
-                                    if (pressed.isEmpty()) {
-                                        val start = down
-                                        if (start != null && !moved) hit(start)?.let { f ->
-                                            if (st.actions.createsIn(f).size >= 2) createMenu = Triple(st.arrangement, f, start)
-                                            else st.clickFace(f)
-                                        }
-                                        down = null
-                                        pinchDist = 0f
-                                    } else {
-                                        // back from pinch to one finger: continue panning from here
-                                        last = pressed[0].position
-                                        pinchDist = 0f
-                                    }
-                                    ev.changes.forEach { it.consume() }
-                                }
-                                PointerEventType.Exit -> st.hoverFace = null
                             }
                         }
+                    },
+            ) {
+                if (drawing != null) {
+                    val current = drawing.arrangement == state.arrangement
+                    val hover = state.hoverFace.takeIf { current }
+                    val pic = picture?.takeIf { current }
+                    drawArrangement(drawing, view, hover, state.menuHighlight.takeIf { current }, state.colorScheme, state.circleSlots, state.lineWidth) {
+                        if (pic != null) drawCandidates(pic, view, breath?.value ?: 1f, hoverMove)
                     }
-                },
-        ) {
-            if (drawing != null) {
-                val current = drawing.arrangement == state.arrangement
-                val hover = state.hoverFace.takeIf { current }
-                drawArrangement(drawing, view, hover, state.menuHighlight.takeIf { current }, state.colorScheme, state.circleSlots, state.lineWidth)
-                // crossings colored in the data (JSON "crossingColors", e.g. the triangle-saturated
-                // examples) while the arrangement is unedited
-                if (current) state.crossingColors?.let { drawCrossingColors(drawing, view, it) }
-                // "!" in the hovered cell when a click does something there; for the outer face in a corner
-                if (hover != null && state.actions.hasAction(hover)) {
-                    if (hover == drawing.outerFace) {
-                        outerMarkCorner(drawing, view, size.width, size.height)?.let { drawActionMark(it) }
-                    } else drawing.interiorPoint(hover)?.let { p ->
-                        val shift = if (hover in drawing.touchings) Offset(0f, -MARK_LIFT) else Offset.Zero
-                        drawActionMark(view.toScreen(p) + shift)
+                    if (pic != null) {
+                        val arr = drawing.arrangement
+                        val color = state.colorScheme.color(arr.n, arr.n + 1, slotsAfterAdd(state.circleSlots.takeIf { it.size == arr.n } ?: initialSlots(arr.n)))
+                        drawNewCurve(pic, view, color, state.lineWidth, breath?.value ?: 1f, hoverMove == InsertionMove.Close)
+                    }
+                    // crossings colored in the data (JSON "crossingColors", e.g. the triangle-saturated
+                    // examples) while the arrangement is unedited
+                    if (current) state.crossingColors?.let { drawCrossingColors(drawing, view, it) }
+                    // "!" in the hovered cell when a click does something there; for the outer face in a corner
+                    if (hover != null && state.actions.hasAction(hover)) {
+                        if (hover == drawing.outerFace) {
+                            outerMarkCorner(drawing, view, size.width, size.height)?.let { drawActionMark(it) }
+                        } else drawing.interiorPoint(hover)?.let { p ->
+                            val shift = if (hover in drawing.touchings) Offset(0f, -MARK_LIFT) else Offset.Zero
+                            drawActionMark(view.toScreen(p) + shift)
+                        }
                     }
                 }
+                drawing?.labels?.forEachIndexed { c, (at, outward) ->
+                    val s = view.toScreen(at) + Offset((outward.x * LABEL_OFFSET).toFloat(), (-outward.y * LABEL_OFFSET).toFloat())
+                    val layout = textMeasurer.measure("${c + 1}", TextStyle(color = state.colorScheme.color(c, drawing.arrangement.n, state.circleSlots), fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    val topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f)
+                    // only labels inside the canvas: drawText needs room right of / below its position
+                    if (topLeft.x >= 0f && topLeft.y >= 0f && topLeft.x + layout.size.width < size.width && topLeft.y + layout.size.height < size.height)
+                        drawText(layout, topLeft = topLeft)
+                }
             }
-            drawing?.labels?.forEachIndexed { c, (at, outward) ->
-                val s = view.toScreen(at) + Offset((outward.x * LABEL_OFFSET).toFloat(), (-outward.y * LABEL_OFFSET).toFloat())
-                val layout = textMeasurer.measure("${c + 1}", TextStyle(color = state.colorScheme.color(c, drawing.arrangement.n, state.circleSlots), fontSize = 14.sp, fontWeight = FontWeight.Bold))
-                val topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f)
-                // only labels inside the canvas: drawText needs room right of / below its position
-                if (topLeft.x >= 0f && topLeft.y >= 0f && topLeft.x + layout.size.width < size.width && topLeft.y + layout.size.height < size.height)
-                    drawText(layout, topLeft = topLeft)
+            // menus of a previous arrangement are dropped
+            LaunchedEffect(state.arrangement) {
+                if (createMenu?.first != state.arrangement) createMenu = null
+                if (canvasMenu?.first != state.arrangement) canvasMenu = null
             }
-        }
-        // menus of a previous arrangement are dropped
-        LaunchedEffect(state.arrangement) {
-            if (createMenu?.first != state.arrangement) createMenu = null
-            if (faceMenu?.first != state.arrangement) faceMenu = null
-        }
-        faceMenu?.takeIf { it.first == state.arrangement }?.let { (_, f, at) -> FaceMenu(state, f, at) { faceMenu = null } }
-        createMenu?.takeIf { it.first == state.arrangement }?.let { (_, f, at) ->
-            val entries = remember(state.arrangement, f) { state.createEntries(f) }
-            if (entries.isNotEmpty()) ActionMenu(state, at, state.createHeading(f), entries) { createMenu = null }
+            // the piece under the mouse belongs to the previous step
+        LaunchedEffect(insertion) { hoverMove = null }
+            canvasMenu?.takeIf { it.first == state.arrangement }?.let { (_, t, at) ->
+                when (t) {
+                    is CanvasTarget.Face -> FaceMenu(state, t.face, at) { canvasMenu = null }
+                    is CanvasTarget.Arc -> ArcMenu(state, t.arc, at) { canvasMenu = null }
+                }
+            }
+            createMenu?.takeIf { it.first == state.arrangement }?.let { (_, f, at) ->
+                val entries = remember(state.arrangement, f) { state.createEntries(f) }
+                if (entries.isNotEmpty()) ActionMenu(state, at, state.createHeading(f), entries) { createMenu = null }
+            }
         }
     }
 }
@@ -337,6 +423,113 @@ private fun FaceMenu(state: AppState, f: Int, at: Offset, close: () -> Unit) {
         }
     }
     ActionMenu(state, at, faceName(size) + if (outer) " (outer face)" else "", entries, close)
+}
+
+/**
+ * The context menu of arc [k] (from crossing k along its circle) at [at]: "Insert pseudocircle
+ * here" starts insert mode on it, "Remove circle i" removes its circle (disabled with the reason
+ * when the rest would not be an arrangement).
+ */
+@Composable
+private fun ArcMenu(state: AppState, k: Int, at: Offset, close: () -> Unit) {
+    val arr = state.arrangement
+    if (k !in 0 until arr.size) return
+    val c = arr.circleOfCrossing(k)
+    val entries = remember(arr, k) {
+        val reason = state.removeCircleReason(c)
+        val circle = (arr.offset(c) until arr.offset(c + 1)).map { 2 * it }.toSet()
+        listOf(
+            MenuNode("Insert pseudocircle here", Highlight(emptySet(), setOf(2 * k))) { state.startInsertion(2 * k) },
+            MenuNode("Remove circle ${c + 1}", Highlight(emptySet(), circle), enabled = reason == null, detail = reason) { state.removeCircle(c) },
+        )
+    }
+    ActionMenu(state, at, "Circle ${c + 1}", entries, close)
+}
+
+/**
+ * The bar above the canvas in insert mode: what to do, Undo step (also Backspace, Ctrl+Z) and Cancel
+ * (also Esc).
+ */
+@Composable
+private fun InsertBar(state: AppState, insertion: CircleInsertion, canClose: Boolean) {
+    Surface(Modifier.fillMaxWidth().testTag("insert-bar"), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Inserting a pseudocircle: click a highlighted edge" + if (canClose) " or the start point to close" else "",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = state::undoInsertionStep, enabled = insertion.previous != null, modifier = Modifier.testTag("insert-undo")) { Text("Undo step") }
+            TextButton(onClick = state::cancelInsertion, modifier = Modifier.testTag("insert-cancel")) { Text("Cancel") }
+        }
+    }
+}
+
+/** What a right-click or long press on the canvas is for: a face or an arc (k, from crossing k). */
+internal sealed interface CanvasTarget {
+    data class Face(val face: Int) : CanvasTarget
+    data class Arc(val arc: Int) : CanvasTarget
+}
+
+/**
+ * The target of a right-click or long press at [p] (world) when the view has [scale] pixels per
+ * unit: a model 1 digon within [TOUCH_RADIUS] pixels of its touching point; else an arc within
+ * [ARC_RADIUS] pixels, but at most a third of the inradius of its thinner side, so a thin face's
+ * inside still opens the face menu; else the face at [p].
+ */
+internal fun canvasTarget(d: Drawing, p: Point, scale: Double): CanvasTarget {
+    val f = d.faceAt(p, TOUCH_RADIUS / scale)
+    if (f in d.touchings) return CanvasTarget.Face(f)
+    val (k, dist) = d.arcAt(p, ARC_RADIUS / scale) ?: return CanvasTarget.Face(f)
+    val arr = d.arrangement
+    val sides = listOf(arr.faceOfDart[2 * k], arr.faceOfDart[arr.alpha(2 * k)]).filter { it !in d.touchings }
+    val thin = (sides.minOfOrNull { d.inradius(it) } ?: 0.0) * scale
+    return if (dist * scale <= minOf(ARC_RADIUS, thin / 3)) CanvasTarget.Arc(k) else CanvasTarget.Face(f)
+}
+
+/** The picture of [insertion] over [drawing], or null if there is none or the drawing shows another arrangement. */
+private fun insertionPicture(drawing: Drawing?, insertion: CircleInsertion?): InsertionPicture? {
+    if (drawing == null || insertion == null || drawing.arrangement != insertion.arrangement) return null
+    return try {
+        InsertionPicture(drawing, insertion)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+}
+
+/** A polyline (world) as a path in screen coordinates. */
+private fun linePath(points: List<Point>, view: ViewTransform): Path = Path().apply {
+    if (points.isEmpty()) return@apply
+    val s = view.toScreen(points.first())
+    moveTo(s.x, s.y)
+    for (p in points.drop(1)) {
+        val q = view.toScreen(p)
+        lineTo(q.x, q.y)
+    }
+}
+
+/** The candidate arc pieces as breathing bands ([breath] 0..1); the one under the mouse stronger. */
+private fun DrawScope.drawCandidates(pic: InsertionPicture, view: ViewTransform, breath: Float, hover: InsertionMove?) {
+    for ((move, line) in pic.pieces) {
+        val strong = move == hover
+        drawPath(
+            linePath(line, view), HIGHLIGHT_SIDE.copy(alpha = if (strong) 1f else 0.35f + 0.65f * breath),
+            style = Stroke(if (strong) SIDE_WIDTH + 8f else SIDE_WIDTH + 6f * breath, cap = StrokeCap.Round),
+        )
+    }
+}
+
+/** The new curve so far in [color] and its start point; a ring around it breathes when closing is offered. */
+private fun DrawScope.drawNewCurve(pic: InsertionPicture, view: ViewTransform, color: Color, width: Float, breath: Float, hoverClose: Boolean) {
+    for (chord in pic.chords) drawPath(linePath(chord, view), color, style = Stroke(width, cap = StrokeCap.Round))
+    val s = view.toScreen(pic.start)
+    if (pic.canClose) {
+        drawCircle(HIGHLIGHT_SIDE.copy(alpha = if (hoverClose) 1f else 0.35f + 0.65f * breath), if (hoverClose) 14f else 9f + 5f * breath, s)
+    }
+    drawCircle(Color.White, START_DOT + 2f, s)
+    drawCircle(color, START_DOT, s)
+    // the curve's end: where it goes on from
+    pic.points.lastOrNull()?.takeIf { pic.points.size > 1 && !pic.insertion.isClosed }?.let { drawCircle(color, START_DOT - 1.5f, view.toScreen(it)) }
 }
 
 private fun faceName(sides: Int) = when (sides) {
@@ -430,7 +623,11 @@ private fun DrawScope.drawCrossingColors(d: Drawing, view: ViewTransform, colors
     }
 }
 
-private fun DrawScope.drawArrangement(d: Drawing, view: ViewTransform, hover: Int?, highlight: Highlight?, scheme: ColorScheme, slots: List<Int>, lineWidth: Float) {
+/** The drawing [d]: faces, highlights, [under] (more bands under the curves), the curves. */
+private fun DrawScope.drawArrangement(
+    d: Drawing, view: ViewTransform, hover: Int?, highlight: Highlight?, scheme: ColorScheme, slots: List<Int>, lineWidth: Float,
+    under: DrawScope.() -> Unit = {},
+) {
     val faces = d.arrangement.faces
     for ((f, pieces) in d.faces.withIndex()) {
         if (pieces.isEmpty()) continue
@@ -458,6 +655,7 @@ private fun DrawScope.drawArrangement(d: Drawing, view: ViewTransform, hover: In
             if (arc.isNotEmpty()) drawPath(path(arc, view, close = false), HIGHLIGHT_SIDE, style = Stroke(SIDE_WIDTH, cap = StrokeCap.Round))
         }
     }
+    under()
     for ((c, pieces) in d.circles.withIndex()) {
         drawPath(path(pieces, view, close = true), scheme.color(c, d.arrangement.n, slots), style = Stroke(lineWidth, cap = StrokeCap.Round))
     }

@@ -192,6 +192,11 @@ private fun handleFileKey(e: KeyEvent, files: FileKeys): Boolean {
 private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolean {
     if (e.type != KeyEventType.KeyDown) return false
     val cmd = e.isCtrlPressed || e.isMetaPressed
+    // insert mode: Esc cancels, Backspace takes back a step (Ctrl+Z too, through undo)
+    if (state.insertion != null && !cmd) when (e.key) {
+        Key.Escape -> return true.also { state.cancelInsertion() }
+        Key.Backspace -> return true.also { state.undoInsertionStep() }
+    }
     when {
         cmd && e.key == Key.Z && e.isShiftPressed -> state.redo()
         cmd && e.key == Key.Z -> state.undo()

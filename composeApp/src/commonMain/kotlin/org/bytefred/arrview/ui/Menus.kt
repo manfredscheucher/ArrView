@@ -179,8 +179,10 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 }
             }
             MenuButton(state, "Edit") {
-                MenuItem(state, "Undo", enabled = state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
-                MenuItem(state, "Redo", enabled = state.canRedo, shortcut = "Ctrl+Shift+Z") { state.redo() }
+                // while a pseudocircle is threaded in, Undo takes back its last step and Redo waits
+                val inserting = state.insertion
+                MenuItem(state, "Undo", enabled = if (inserting != null) inserting.previous != null else state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
+                MenuItem(state, "Redo", enabled = state.canRedo && inserting == null, shortcut = "Ctrl+Shift+Z") { state.redo() }
             }
             MenuButton(state, "View") {
                 MenuItem(state, "Fit", shortcut = "0") { state.requestFit() }

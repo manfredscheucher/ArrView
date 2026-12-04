@@ -10,11 +10,13 @@ import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
+import org.bytefred.arrview.core.InsertionMove
 import org.bytefred.arrview.core.TextFormat
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 /**
@@ -51,6 +53,24 @@ class RenderTest {
         s.changeModel(DrawModel.MODEL2)
         render(s, file = "start-model2.png")
         render(s, w = 420, h = 860, file = "start-portrait.png")
+    }
+
+    @Test
+    fun insertModeInBothModels() {
+        val s = state()
+        s.changeModel(DrawModel.MODEL2)
+        runBlocking { s.awaitLayout() }
+        s.startInsertion(0)
+        render(s, file = "insert-start.png")
+        // a few steps, always the last candidate
+        repeat(4) { s.insertion?.candidates?.lastOrNull { it != InsertionMove.Close }?.let(s::stepInsertion) }
+        render(s, file = "insert-model2.png")
+        s.changeModel(DrawModel.MODEL1)
+        assertEquals(DrawModel.MODEL1, s.model)
+        render(s, file = "insert-model1.png")
+        assertEquals(DrawModel.MODEL1, s.currentDrawing?.model)
+        assertNotNull(s.insertion, "the mode survives a model change")
+        render(s, w = 420, h = 860, file = "insert-portrait.png")
     }
 
     @Test

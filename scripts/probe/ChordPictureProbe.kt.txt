@@ -1,0 +1,55 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.geom.Path2D
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.test.Test
+
+/** Throwaway: renders an insertion picture to PNG (scripts/probe copy). */
+class ChordPictureProbe {
+    @Test
+    fun render() {
+        val arr = Arrangement.parse(System.getProperty("probeArr") ?: "[[-2, 2, 3, -3], [1, -1, -4, 4, 3, -3], [-2, 2, 1, -1], [-2, 2]]")
+        val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
+        val random = kotlin.random.Random(3)
+        fun bad(pic: InsertionPicture): Boolean {
+            for (chord in pic.chords) for (arc in d.arcLines) for (i in 0 until chord.size - 1) for (j in 0 until arc.size - 1) {
+                val a = chord[i]; val b = chord[i + 1]; val p = arc[j]; val q = arc[j + 1]
+                val r = b - a; val s2 = q - p; val den = r.x * s2.y - r.y * s2.x
+                if (den == 0.0) continue
+                val ap = p - a
+                val u = (ap.x * s2.y - ap.y * s2.x) / den; val v = (ap.x * r.y - ap.y * r.x) / den
+                if (u > 0 && u < 1 && v > 0 && v < 1) { val at = a + r * u; if (pic.points.none { (it - at).length < 1e-6 }) return true }
+            }
+            return false
+        }
+        var pic: InsertionPicture
+        do {
+            var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+            while (!ins.isClosed) ins = ins.step(ins.candidates.random(random))
+            pic = InsertionPicture(d, ins)
+        } while (!bad(pic))
+        val img = BufferedImage(900, 900, BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.color = Color.WHITE; g.fillRect(0, 0, 900, 900)
+        val b = d.bounds
+        val sc = 600 / maxOf(b[2] - b[0], b[3] - b[1])
+        fun x(p: Point) = 150 + (p.x - b[0]) * sc
+        fun y(p: Point) = 750 - (p.y - b[1]) * sc
+        fun line(ps: List<Point>, c: Color, w: Float) {
+            val path = Path2D.Double(); path.moveTo(x(ps[0]), y(ps[0])); for (p in ps.drop(1)) path.lineTo(x(p), y(p))
+            g.color = c; g.stroke = BasicStroke(w); g.draw(path)
+        }
+        for (l in d.arcLines) line(l, Color.GRAY, 2f)
+        for (poly in d.polygons) if (poly.size > 2) line(poly + poly.first(), Color.LIGHT_GRAY, 1f)
+        val cols = listOf(Color.RED, Color.BLUE, Color.GREEN, Color.MAGENTA, Color.ORANGE, Color.CYAN)
+        for ((i, c) in pic.chords.withIndex()) line(c, cols[i % 6], 2f)
+        for ((i, p) in pic.points.withIndex()) { g.color = Color.BLACK; g.drawString("P$i", x(p).toFloat() + 4, y(p).toFloat() - 4) }
+        for ((f, c) in d.faceCenters.withIndex()) if (c != null) { g.color = Color.BLACK; g.drawString("c$f", x(c).toFloat(), y(c).toFloat()) }
+        ImageIO.write(img, "png", File(System.getProperty("probeOut") ?: "/private/tmp/claude-501/-Users-manfred-github-PoCoView/20fa1628-431a-44dc-89ed-6599ede76a4a/scratchpad/chord.png"))
+    }
+}
