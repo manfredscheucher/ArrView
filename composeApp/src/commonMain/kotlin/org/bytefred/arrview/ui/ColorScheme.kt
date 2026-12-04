@@ -2,23 +2,36 @@ package org.bytefred.arrview.ui
 
 import androidx.compose.ui.graphics.Color
 import org.bytefred.arrview.core.ColorPalette
+import org.bytefred.arrview.core.incrementalColor
 
 /**
- * The colors of the circles (Settings widget): Standard, ArrView's fixed list, or one of the
- * rainbow schemes rainbow and rainbow2 in OKLCH (Manfred, 2026-11-19: only these three), computed from n ([ColorPalette.color] with count = n, index = circle).
+ * The colors of the circles (Settings widget). Incremental, the default (Manfred, 2026-12-04),
+ * colors by the circle's color slot ([incrementalColor]), so a circle keeps its color when others
+ * come or go. Standard is ArrView's fixed list; rainbow and rainbow2 are OKLCH schemes computed
+ * from n ([ColorPalette.color] with count = n, index = circle).
  */
 enum class ColorScheme(val label: String, private val palette: ColorPalette?) {
+    INCREMENTAL("Incremental", null),
     STANDARD("Standard", null),
     RAINBOW("rainbow", ColorPalette.RAINBOW),
     RAINBOW2("rainbow2", ColorPalette.RAINBOW2),
     ;
 
-    /** The color of circle [c] of [n]. */
-    fun color(c: Int, n: Int): Color =
-        palette?.let { Color(it.color(n, c).toInt()) } ?: STANDARD_COLORS[c % STANDARD_COLORS.size]
+    /** The color of circle [c] of [n] with color slot [slot] (only Incremental uses the slot). */
+    fun color(c: Int, n: Int, slot: Int = c): Color = when {
+        this == INCREMENTAL -> Color(incrementalColor(slot).toInt())
+        palette != null -> Color(palette.color(n, c).toInt())
+        else -> STANDARD_COLORS[c % STANDARD_COLORS.size]
+    }
+
+    /**
+     * The color of circle [c] of [n] whose slot is `slots[c]`; [slots] belongs to another
+     * arrangement if its size is not [n] (a drawing that still shows the previous one), then c is the slot.
+     */
+    fun color(c: Int, n: Int, slots: List<Int>): Color = color(c, n, slots.takeIf { it.size == n }?.getOrNull(c) ?: c)
 
     companion object {
-        val DEFAULT = STANDARD
+        val DEFAULT = INCREMENTAL
     }
 }
 

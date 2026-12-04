@@ -250,10 +250,10 @@ internal class VertexCircle(val n: Int, width: Float, height: Float, val label: 
 /** The vertex circle of a graph view canvas of [size] pixels (labels need [GRAPH_LABEL] around it). */
 internal fun Density.vertexCircle(n: Int, size: Size) = VertexCircle(n, size.width, size.height, GRAPH_LABEL.toPx())
 
-/** The vertices as dots with their labels in the circle colors. */
-private fun DrawScope.drawVertices(circle: VertexCircle, measurer: TextMeasurer, scheme: ColorScheme) {
+/** The vertices as dots with their labels in the circle colors ([slots]: the circles' color slots). */
+private fun DrawScope.drawVertices(circle: VertexCircle, measurer: TextMeasurer, scheme: ColorScheme, slots: List<Int>) {
     for (c in 0 until circle.n) {
-        val color = scheme.color(c, circle.n)
+        val color = scheme.color(c, circle.n, slots)
         drawCircle(color, 4.dp.toPx(), circle.at(c))
         val layout = measurer.measure("${c + 1}", TextStyle(color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold))
         drawText(layout, topLeft = circle.at(c, circle.radius + circle.label / 2) - Offset(layout.size.width / 2f, layout.size.height / 2f))
@@ -310,7 +310,7 @@ private fun IntersectionsWidget(state: AppState) {
             for ((i, j) in striped) if (actions.createsOf(i, j).isNotEmpty()) {
                 drawLine(edgeColor, circle.at(i), circle.at(j), strokeWidth = 1.5f, pathEffect = dashes)
             }
-            drawVertices(circle, measurer, state.colorScheme)
+            drawVertices(circle, measurer, state.colorScheme, state.circleSlots)
         }
         menu?.let { (pair, at) ->
             val (i, j) = pair
@@ -497,7 +497,7 @@ private fun TrianglesWidget(state: AppState) {
                 // the triple of a hovered list entry
                 if (state.graphHighlight == t) drawPath(path, HIGHLIGHT_SIDE, style = Stroke(3.dp.toPx()))
             }
-            drawVertices(circle, measurer, state.colorScheme)
+            drawVertices(circle, measurer, state.colorScheme, state.circleSlots)
         }
         menu?.let { (hits, at) ->
             val entries = remember(arr, hits) { state.triangleEntries(hits.associateWith { triples[it].orEmpty() }) }

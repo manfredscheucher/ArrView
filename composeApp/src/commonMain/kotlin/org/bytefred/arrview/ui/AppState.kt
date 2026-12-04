@@ -39,7 +39,10 @@ import org.bytefred.arrview.core.digonCreate
 import org.bytefred.arrview.core.faceKey
 import org.bytefred.arrview.core.faceWithKey
 import org.bytefred.arrview.core.hasModel1
+import org.bytefred.arrview.core.initialSlots
 import org.bytefred.arrview.core.readArrangementFile
+import org.bytefred.arrview.core.slotsAfterAdd
+import org.bytefred.arrview.core.slotsAfterRemove
 import org.bytefred.arrview.core.triangleFlip
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.TimeMark
@@ -105,16 +108,19 @@ class ArrangementSet(
 }
 
 /**
- * One step of the undo history: the arrangement, its name, the chosen outer face, and the set it
- * belongs to with the shown member and the edits of the other members.
+ * One step of the undo history: the arrangement, its name, the chosen outer face, its circles'
+ * color slots, and the set it belongs to with the shown member and the edits (and slots) of the
+ * other members.
  */
 private class HistoryEntry(
     val arrangement: Arrangement,
     val name: String,
     val outerKey: String?,
+    val slots: List<Int>,
     val set: ArrangementSet,
     val setIndex: Int,
     val edits: Map<Int, Arrangement>,
+    val editSlots: Map<Int, List<Int>>,
 )
 
 /** What a drawing is computed from; equal keys give equal drawings (the layout cache). */
@@ -145,6 +151,17 @@ class AppState(
 
     /** Edited members of the set other than the shown one (kept while another one is shown, as in PoCoView). */
     private var edits by mutableStateOf<Map<Int, Arrangement>>(emptyMap())
+
+    /**
+     * The color slot of each circle of [arrangement] (scheme Incremental, see `CircleSlots.kt`):
+     * 0..n-1 after a load, kept by edits that keep the circles, changed only by [changeRemovingCircle]
+     * and [changeAddingCircle].
+     */
+    var circleSlots by mutableStateOf(initialSlots(arrangement.n))
+        private set
+
+    /** The slots of other members of the set that are not 0..n-1 (kept while another one is shown, as [edits]). */
+    private var editSlots by mutableStateOf<Map<Int, List<Int>>>(emptyMap())
 
     /** Members as last saved where they differ from the loaded ones; anything else is an unsaved change. */
     private var savedEdits by mutableStateOf<Map<Int, Arrangement>>(emptyMap())
@@ -558,15 +575,17 @@ class AppState(
 
     // ---- editing -----------------------------------------------------------------------
 
-    private fun snapshot() = HistoryEntry(arrangement, name, outerKey, arrangementSet, setIndex, edits)
+    private fun snapshot() = HistoryEntry(arrangement, name, outerKey, circleSlots, arrangementSet, setIndex, edits, editSlots)
 
     private fun restore(e: HistoryEntry) {
         arrangement = e.arrangement
         name = e.name
         outerKey = e.outerKey
+        circleSlots = e.slots
         arrangementSet = e.set
         setIndex = e.setIndex
         edits = e.edits
+        editSlots = e.editSlots
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -575,9 +594,15 @@ class AppState(
 
     /**
      * Replaces the arrangement (undoable) and shows [info]; the outer face is kept if it still
-     * exists. Deferred while [ModelDialog.Fallback] asks (see [showing]).
+     * exists. The circles get the color [slots]: by default they keep theirs, or get 0..n-1 if
+     * [next] has another number of circles (an applied text). Deferred while [ModelDialog.Fallback]
+     * asks (see [showing]).
      */
-    private fun change(next: Arrangement, info: String) = showing(next) {
+    private fun change(
+        next: Arrangement,
+        info: String,
+        slots: List<Int> = if (next.n == arrangement.n) circleSlots else initialSlots(next.n),
+    ) = showing(next) {
         // the face drawn outside now stays outside if the change keeps it
         val keep = outerFace?.let { arrangement.faceKey(it) } ?: outerKey
         undoStack.addLast(snapshot())
@@ -585,6 +610,7 @@ class AppState(
         redoStack.clear()
         updateUndoFlags()
         arrangement = next
+        circleSlots = slots
         outerKey = keep
         hoverFace = null
         menuHighlight = null
@@ -633,7 +659,7 @@ class AppState(
             undoStack.addLast(snapshot())
             redoStack.clear()
             updateUndoFlags()
-            restore(HistoryEntry(arrangements[start], name, null, arrangements, start, emptyMap()))
+            restore(HistoryEntry(arrangements[start], name, null, initialSlots(arrangements[start].n), arrangements, start, emptyMap(), emptyMap()))
             savedEdits = emptyMap()
             drafts.clear()
             status = null
@@ -655,6 +681,8 @@ class AppState(
     private fun switchToSet(index: Int) = showing(member(index)) {
         val next = member(index)
         edits = storedEdits()
+        editSlots = (editSlots + (setIndex to circleSlots)).filter { (i, slots) -> slots != initialSlots(member(i).n) }
+        circleSlots = editSlots[index]?.takeIf { it.size == next.n } ?: initialSlots(next.n)
         setIndex = index
         arrangement = next
         outerKey = null
@@ -825,6 +853,24 @@ class AppState(
             2 -> collapseDigon(f)
             else -> actions.createsIn(f).singleOrNull()?.let(::createDigon)
         }
+    }
+
+    /**
+     * Replaces the arrangement by [next], which is it without circle [i] (undoable; for the coming
+     * remove-a-circle action): the removed circle's color slot is freed, the others keep theirs.
+     */
+    fun changeRemovingCircle(next: Arrangement, i: Int, info: String) {
+        require(next.n == arrangement.n - 1) { "removing a circle leaves ${arrangement.n - 1} circles, not ${next.n}" }
+        change(next, info, slotsAfterRemove(circleSlots, i))
+    }
+
+    /**
+     * Replaces the arrangement by [next], which is it with one more circle as the last one
+     * (undoable; for the coming add-a-circle action): the new circle gets the smallest free slot.
+     */
+    fun changeAddingCircle(next: Arrangement, info: String) {
+        require(next.n == arrangement.n + 1) { "adding a circle gives ${arrangement.n + 1} circles, not ${next.n}" }
+        change(next, info, slotsAfterAdd(circleSlots))
     }
 
     /** Digon create (undoable): circles i and j get two crossings and a digon in the face. */

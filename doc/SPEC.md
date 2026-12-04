@@ -2,6 +2,28 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-04: Color scheme Incremental, the new default
+
+Manfred's decisions (via the coordinator):
+- New scheme "Incremental" (`ColorScheme.INCREMENTAL`), the default when no pref is stored; Standard,
+  rainbow and rainbow2 stay. Stored pref values (`STANDARD`, `RAINBOW`, `RAINBOW2`) are unchanged.
+- Every circle has a color slot s; its hue is `25 + 360 * vdc(s)` degrees, vdc the van der Corput
+  (bit-reversed) sequence 0, 1/2, 1/4, 3/4, 1/8, ...; OKLCH lightness 0.60 and chroma 0.16 as rainbow.
+  Independent of n (`vanDerCorput`, `incrementalColor` in `ColorPalettes.kt`).
+- Slots are stable per circle (`AppState.circleSlots`, part of the undo history). A load gives 0..n-1.
+  Removing circle i frees its slot, the others keep theirs; an added circle (new last index) takes the
+  smallest free slot (`slotsAfterRemove`, `slotsAfterAdd` in `CircleSlots.kt`; AppState hooks
+  `changeRemovingCircle`, `changeAddingCircle` for the coming add/remove action).
+- Canvas curves and numbers, the graph views' vertices and Export SVG use the slot; the other schemes
+  are unchanged.
+
+Decisions (Claude's, to be confirmed by Manfred):
+- Flip, digon collapse and digon create keep the slots. An applied text (Encoding widget) keeps them
+  if n stays, else 0..n-1.
+- Members of a set keep their slots while another member is shown, as their edits; a fresh load or
+  set load resets to 0..n-1. No UI action relabels, reorders or mirrors circles, so no slot permutation.
+- Incremental is the first entry of the Color scheme dropdown.
+
 ## 2026-11-30: American spelling
 
 Manfred: "amerikanisch passt". American spelling everywhere (color, center, gray, neighbor, labeled,

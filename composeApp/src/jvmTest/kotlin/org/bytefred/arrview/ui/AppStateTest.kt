@@ -10,13 +10,16 @@ import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.Model1
 import org.bytefred.arrview.core.PrimalGraph
+import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.digonCollapse
 import org.bytefred.arrview.core.faceKey
 import org.bytefred.arrview.core.faceWithKey
+import org.bytefred.arrview.core.subArrangement
 import org.bytefred.arrview.core.triangleFlip
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -226,5 +229,70 @@ class AppStateTest {
         s.changeModel(DrawModel.MODEL1)
         s.saveDisplayPrefs()
         assertEquals(DrawModel.MODEL1, state().model)
+    }
+
+    /** The great arrangement of 9 circles: every sub-arrangement is connected. */
+    private val nine = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+
+    @Test
+    fun circleSlotsFollowTheCirclesThroughRemoveAddAndUndo() {
+        val s = state()
+        assertEquals(listOf(0, 1, 2, 3, 4, 5), s.circleSlots)
+        s.load("nine", nine)
+        assertEquals((0 until 9).toList(), s.circleSlots)
+        val colors = (0 until 9).map { ColorScheme.INCREMENTAL.color(it, 9, s.circleSlots) }
+        // circle 0 goes: the others keep their slots and colors
+        s.changeRemovingCircle(nine.subArrangement((1 until 9).toList()), 0, "Removed circle 1")
+        assertEquals((1 until 9).toList(), s.circleSlots)
+        assertEquals(colors.drop(1), (0 until 8).map { ColorScheme.INCREMENTAL.color(it, 8, s.circleSlots) })
+        s.changeRemovingCircle(nine.subArrangement(listOf(1, 2, 4, 5, 6, 7, 8)), 2, "Removed circle 3")
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8), s.circleSlots)
+        // an added circle (the last one) takes the smallest free slot, 0, then 3
+        s.changeAddingCircle(nine.subArrangement(listOf(1, 2, 4, 5, 6, 7, 8, 0)), "Added a circle")
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 0), s.circleSlots)
+        s.changeAddingCircle(nine.subArrangement(listOf(1, 2, 4, 5, 6, 7, 8, 0, 3)), "Added a circle")
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 0, 3), s.circleSlots)
+        // a flip keeps the slots
+        s.settle()
+        s.flipTriangle(s.innerTriangle())
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 0, 3), s.circleSlots)
+        // undo and redo restore them
+        s.undo()
+        s.undo()
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 0), s.circleSlots)
+        s.undo()
+        s.undo()
+        assertEquals((1 until 9).toList(), s.circleSlots)
+        s.redo()
+        assertEquals(listOf(1, 2, 4, 5, 6, 7, 8), s.circleSlots)
+        s.undo()
+        s.undo()
+        assertEquals((0 until 9).toList(), s.circleSlots)
+        s.undo()
+        assertEquals(start, s.arrangement)
+        assertEquals((0 until 6).toList(), s.circleSlots)
+        // a wrong circle count is refused
+        assertFailsWith<IllegalArgumentException> { s.changeAddingCircle(nine, "Added a circle") }
+    }
+
+    @Test
+    fun aLoadResetsTheSlotsAndSetMembersKeepTheirs() {
+        val s = state()
+        s.load("nine", nine)
+        s.changeRemovingCircle(nine.subArrangement((1 until 9).toList()), 0, "Removed circle 1")
+        s.load("nine again", nine)
+        assertEquals((0 until 9).toList(), s.circleSlots)
+        // a set: member 0 edited, member 1 shown, member 0 again with its slots
+        s.loadSet("two", ArrangementSet.of(listOf(nine, start)))
+        s.changeRemovingCircle(nine.subArrangement((1 until 9).toList()), 0, "Removed circle 1")
+        s.showSet(1)
+        assertEquals((0 until 6).toList(), s.circleSlots)
+        s.showSet(0)
+        assertEquals((1 until 9).toList(), s.circleSlots)
+        // an applied text with another n: 0..n-1
+        s.editDraft(TextFormat.SEQUENCES, TextFormat.SEQUENCES.write(start))
+        s.applyDraft(TextFormat.SEQUENCES)
+        assertEquals(start, s.arrangement)
+        assertEquals((0 until 6).toList(), s.circleSlots)
     }
 }

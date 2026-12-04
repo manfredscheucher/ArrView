@@ -175,7 +175,7 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 MenuItem(state, "Save file...", shortcut = "Ctrl+S") { openDialog(DialogKind.SAVE) }
                 HorizontalDivider()
                 MenuItem(state, "Export SVG...", enabled = state.currentDrawing != null) {
-                    state.currentDrawing?.let { saver("${state.fileName}.svg", drawingSvg(it, state.colorScheme, state.lineWidth, state.crossingColors).encodeToByteArray()) }
+                    state.currentDrawing?.let { saver("${state.fileName}.svg", drawingSvg(it, state.colorScheme, state.lineWidth, state.crossingColors, state.circleSlots).encodeToByteArray()) }
                 }
             }
             MenuButton(state, "Edit") {

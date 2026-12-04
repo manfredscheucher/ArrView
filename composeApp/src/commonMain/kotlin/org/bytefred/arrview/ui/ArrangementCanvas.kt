@@ -279,7 +279,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
             if (drawing != null) {
                 val current = drawing.arrangement == state.arrangement
                 val hover = state.hoverFace.takeIf { current }
-                drawArrangement(drawing, view, hover, state.menuHighlight.takeIf { current }, state.colorScheme, state.lineWidth)
+                drawArrangement(drawing, view, hover, state.menuHighlight.takeIf { current }, state.colorScheme, state.circleSlots, state.lineWidth)
                 // crossings colored in the data (JSON "crossingColors", e.g. the triangle-saturated
                 // examples) while the arrangement is unedited
                 if (current) state.crossingColors?.let { drawCrossingColors(drawing, view, it) }
@@ -295,7 +295,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
             }
             drawing?.labels?.forEachIndexed { c, (at, outward) ->
                 val s = view.toScreen(at) + Offset((outward.x * LABEL_OFFSET).toFloat(), (-outward.y * LABEL_OFFSET).toFloat())
-                val layout = textMeasurer.measure("${c + 1}", TextStyle(color = state.colorScheme.color(c, drawing.arrangement.n), fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                val layout = textMeasurer.measure("${c + 1}", TextStyle(color = state.colorScheme.color(c, drawing.arrangement.n, state.circleSlots), fontSize = 14.sp, fontWeight = FontWeight.Bold))
                 val topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f)
                 // only labels inside the canvas: drawText needs room right of / below its position
                 if (topLeft.x >= 0f && topLeft.y >= 0f && topLeft.x + layout.size.width < size.width && topLeft.y + layout.size.height < size.height)
@@ -430,7 +430,7 @@ private fun DrawScope.drawCrossingColors(d: Drawing, view: ViewTransform, colors
     }
 }
 
-private fun DrawScope.drawArrangement(d: Drawing, view: ViewTransform, hover: Int?, highlight: Highlight?, scheme: ColorScheme, lineWidth: Float) {
+private fun DrawScope.drawArrangement(d: Drawing, view: ViewTransform, hover: Int?, highlight: Highlight?, scheme: ColorScheme, slots: List<Int>, lineWidth: Float) {
     val faces = d.arrangement.faces
     for ((f, pieces) in d.faces.withIndex()) {
         if (pieces.isEmpty()) continue
@@ -459,7 +459,7 @@ private fun DrawScope.drawArrangement(d: Drawing, view: ViewTransform, hover: In
         }
     }
     for ((c, pieces) in d.circles.withIndex()) {
-        drawPath(path(pieces, view, close = true), scheme.color(c, d.arrangement.n), style = Stroke(lineWidth, cap = StrokeCap.Round))
+        drawPath(path(pieces, view, close = true), scheme.color(c, d.arrangement.n, slots), style = Stroke(lineWidth, cap = StrokeCap.Round))
     }
     // model 1: a digon is the point where its two circles touch
     for ((f, at) in d.touchings) {

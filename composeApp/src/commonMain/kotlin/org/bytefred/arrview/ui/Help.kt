@@ -190,8 +190,10 @@ private val WIDGETS_TEXT = listOf(
     "Settings: three groups, Display, Widgets and Layout. Display: the color scheme of the circles and the line " +
         "width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px; Export SVG... uses both. The schemes are " +
         ColorScheme.entries.dropLast(1).joinToString(", ") { it.label } + " and ${ColorScheme.entries.last().label}; " +
-        "${ColorScheme.DEFAULT.label}, the default, is a " +
-        "fixed list of 12 colors, the others are computed from n. The scheme colors the curves, their numbers " +
+        "${ColorScheme.DEFAULT.label}, the default, takes the hues by halving the gaps on the color wheel, " +
+        "independent of n; " +
+        "${ColorScheme.STANDARD.label} is a fixed list of 12 colors; ${ColorScheme.RAINBOW.label} and " +
+        "${ColorScheme.RAINBOW2.label} are computed from n. The scheme colors the curves, their numbers " +
         "and the vertices of the graph views. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. The " +
         "Layout group is about the drawing only, not the Layout of the View menu: Visualization, default " +
         "\"${DrawModel.MODEL2.option}\", see Help > Visualization, and Max. iterations, default " +

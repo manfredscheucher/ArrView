@@ -51,6 +51,31 @@ enum class ColorPalette {
     }
 }
 
+/**
+ * The van der Corput sequence in base 2: [s] with its bits mirrored behind the binary point, so
+ * 0, 1/2, 1/4, 3/4, 1/8, 5/8, 3/8, 7/8, ... for s = 0, 1, 2, ...
+ */
+fun vanDerCorput(s: Int): Double {
+    require(s >= 0) { "negative slot $s" }
+    var rest = s
+    var weight = 0.5
+    var x = 0.0
+    while (rest > 0) {
+        if (rest and 1 == 1) x += weight
+        rest = rest shr 1
+        weight /= 2
+    }
+    return x
+}
+
+/**
+ * The color of slot [slot] in the scheme Incremental (Manfred, 2026-12-04), as 0xAARRGGBB: the
+ * OKLCH parameters of rainbow (lightness [ColorPalette.L_RAINBOW], chroma [ColorPalette.CHROMA]) with
+ * hue `25 + 360 * vanDerCorput(slot)` degrees. It does not depend on n.
+ */
+fun incrementalColor(slot: Int): Long =
+    oklchToArgb(ColorPalette.L_RAINBOW, ColorPalette.CHROMA, ColorPalette.HUE_SHIFT + 360.0 * vanDerCorput(slot))
+
 /** Full-wheel hue by index: 0 for index 0, sweeping 360 degrees as index -> count. */
 private fun hueFor(count: Int, index: Int): Double = if (count <= 1) 0.0 else index.toDouble() / count * 360.0
 

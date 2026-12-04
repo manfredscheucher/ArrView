@@ -154,8 +154,11 @@ class HelpClaimsTest {
         assertTrue("Line width (0.5 to 8 px, default 5)" in flatGuide)
         assertEquals(0.5f..8f, AppState.LINE_WIDTH_RANGE)
         assertEquals(5f, AppState.DEFAULT_LINE_WIDTH)
-        assertEquals(listOf("Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
-        assertTrue("Color scheme (Standard, the default, a fixed list of 12 colors; rainbow and rainbow2, computed from n)" in flatGuide)
+        assertEquals(listOf("Incremental", "Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
+        assertTrue(
+            "Color scheme (Incremental, the default, hues by halving the gaps on the color wheel, independent of n; " +
+                "Standard, a fixed list of 12 colors; rainbow and rainbow2, computed from n)" in flatGuide,
+        )
     }
 
     @Test
@@ -195,8 +198,13 @@ class HelpClaimsTest {
 
     @Test
     fun settingsWidget() {
-        assertSays(HelpPage.WIDGETS, "The schemes are Standard, rainbow and rainbow2; Standard, the default, is a fixed list of 12 colors")
-        assertEquals("Standard", ColorScheme.DEFAULT.label)
+        assertSays(
+            HelpPage.WIDGETS,
+            "The schemes are Incremental, Standard, rainbow and rainbow2; Incremental, the default, takes the hues by " +
+                "halving the gaps on the color wheel, independent of n; Standard is a fixed list of 12 colors; " +
+                "rainbow and rainbow2 are computed from n.",
+        )
+        assertEquals("Incremental", ColorScheme.DEFAULT.label)
         assertSays(HelpPage.WIDGETS, "line width, default 5 px; Export SVG... uses both.")
         assertSays(HelpPage.WIDGETS, "Reset to defaults resets everything in the widget.")
     }

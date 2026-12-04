@@ -31,6 +31,7 @@ import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.defaultOuterFace
+import org.bytefred.arrview.core.incrementalColor
 import kotlin.math.abs
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -93,14 +94,21 @@ class SettingsUiTest {
         onNodeWithText("Color scheme").assertExists()
         onNodeWithText("Layout").assertExists()
         assertTrue(s.settingsAreDefault)
-        // the default Standard colors the graph's vertices
-        assertEquals(ColorScheme.STANDARD, s.colorScheme)
-        for ((c, color) in vertexColors(n).withIndex()) assertTrue(close(color, ColorScheme.STANDARD.color(c, n)), "vertex $c: $color")
-        // the dropdown: Standard, rainbow, rainbow2 (Manfred, 2026-11-19); rainbow2
-        assertEquals(listOf("Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
+        // the default Incremental colors the graph's vertices by their slots 0..n-1
+        assertEquals(ColorScheme.INCREMENTAL, s.colorScheme)
+        onNodeWithText("Incremental").assertExists()
+        for ((c, color) in vertexColors(n).withIndex()) assertTrue(close(color, ColorScheme.INCREMENTAL.color(c, n)), "vertex $c: $color")
+        // the dropdown: Incremental (Manfred, 2026-12-04), Standard, rainbow, rainbow2 (2026-11-19)
+        assertEquals(listOf("Incremental", "Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
         onNodeWithTag("color-scheme").performClick()
         waitForIdle()
         for (scheme in ColorScheme.entries) menuItem(scheme.label).assertExists()
+        menuItem("Standard").performClick()
+        waitForIdle()
+        assertEquals(ColorScheme.STANDARD, s.colorScheme)
+        for ((c, color) in vertexColors(n).withIndex()) assertTrue(close(color, ColorScheme.STANDARD.color(c, n)), "vertex $c: $color")
+        onNodeWithTag("color-scheme").performClick()
+        waitForIdle()
         menuItem("rainbow2").performClick()
         waitForIdle()
         assertEquals(ColorScheme.RAINBOW2, s.colorScheme)
@@ -202,6 +210,45 @@ class SettingsUiTest {
             savePref(COLOR_SCHEME_PREF, removed)
             assertEquals(ColorScheme.DEFAULT, state().colorScheme, removed)
         }
+    }
+
+    @Test
+    fun incrementalIsTheDefaultWithoutPrefs() {
+        assertEquals(ColorScheme.INCREMENTAL, ColorScheme.DEFAULT)
+        assertEquals(ColorScheme.INCREMENTAL, state().colorScheme)
+    }
+
+    @Test
+    fun storedSchemesStillLoad() {
+        // the values stored before Incremental existed
+        for ((stored, scheme) in listOf("STANDARD" to ColorScheme.STANDARD, "RAINBOW" to ColorScheme.RAINBOW, "RAINBOW2" to ColorScheme.RAINBOW2)) {
+            savePref(COLOR_SCHEME_PREF, stored)
+            assertEquals(scheme, state().colorScheme, stored)
+        }
+        savePref(COLOR_SCHEME_PREF, "INCREMENTAL")
+        assertEquals(ColorScheme.INCREMENTAL, state().colorScheme)
+    }
+
+    @Test
+    fun incrementalColorsBySlot() {
+        // the slot alone gives the color, not n or the circle index
+        assertEquals(ColorScheme.INCREMENTAL.color(0, 3, 5), ColorScheme.INCREMENTAL.color(7, 12, 5))
+        assertEquals(Color(incrementalColor(3).toInt()), ColorScheme.INCREMENTAL.color(1, 4, 3))
+        assertEquals(ColorScheme.INCREMENTAL.color(2, 9, 2), ColorScheme.INCREMENTAL.color(2, 4))
+        // slots of another arrangement (other size): slot = circle
+        assertEquals(ColorScheme.INCREMENTAL.color(1, 4, 1), ColorScheme.INCREMENTAL.color(1, 4, listOf(9, 8)))
+        assertEquals(ColorScheme.INCREMENTAL.color(1, 2, 8), ColorScheme.INCREMENTAL.color(1, 2, listOf(9, 8)))
+        // the other schemes ignore the slot
+        for (scheme in ColorScheme.entries - ColorScheme.INCREMENTAL) assertEquals(scheme.color(1, 5), scheme.color(1, 5, 4), scheme.name)
+    }
+
+    @Test
+    fun svgUsesTheSlots() {
+        val arr = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+        val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
+        val slots = listOf(8, 0, 1, 2, 3, 4, 5, 6, 10)
+        val svg = drawingSvg(d, ColorScheme.INCREMENTAL, 4.5f, slots = slots)
+        for (c in 0 until arr.n) assertTrue("stroke=\"${Color(incrementalColor(slots[c]).toInt()).toHex()}\" stroke-width=\"4.5\"" in svg, "circle $c")
     }
 
     @Test

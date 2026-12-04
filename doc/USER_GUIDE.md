@@ -35,7 +35,7 @@ except where this manual says otherwise.
 - The curves cut the plane into faces. A face with 3 sides is a triangle (filled light orange), one
   with 2 sides a digon (filled light blue).
 - Circles are numbered from 1, with the number next to the curve. The color scheme gives each circle
-  a color (Standard repeats after 12).
+  a color (Standard repeats after 12; Incremental gives every circle its own hue).
 - ArrView draws the arrangement as an iterated Tutte embedding of one of its graphs (see
   [Visualization](#visualization)). The drawing is computed in the background; until it is done,
   the previous one stays.
@@ -238,8 +238,9 @@ more triangle faces is twice as strong. Above it: "k triangles on m triples".
 
 The Settings widget has three groups and one "Reset to defaults" for all of them.
 
-- Display: Color scheme (Standard, the default, a fixed list of 12 colors; rainbow and rainbow2,
-  computed from n) and Line width (0.5 to 8 px, default 5). The scheme colors the curves, their
+- Display: Color scheme (Incremental, the default, hues by halving the gaps on the color wheel,
+  independent of n; Standard, a fixed list of 12 colors; rainbow and rainbow2, computed from n) and
+  Line width (0.5 to 8 px, default 5). The scheme colors the curves, their
   numbers and the vertices of the graph views; both are used in Export SVG.
 - Widgets: Max. widgets (default 2).
 - Layout, for the drawing only: Visualization (model 2, the default, or model 1) and Max. iterations
