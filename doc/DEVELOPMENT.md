@@ -35,6 +35,7 @@ signed crossings, as in rusty-arrangements and Linhart–Ortner. Everything else
 | `PlanarEmbedding.kt` | faces of a planar 2-connected graph (Demoucron–Malgrange–Pertuiset), for model 1 | (new; sage used its planarity test) |
 | `PlaneGraph.kt`, `Graphs.kt` | embedded graphs: primal graph, vertex-edge-face graph | |
 | `Operations.kt` | intersection graph, class tests (Krupp, great, cylindrical, …), triangle flip, digon collapse, digon create, relabel/reverse/mirror | `flip_potential.rs::flip`, `test_*.sage` |
+| `CircleEdit.kt`, `CircleInsertion.kt` | remove a circle; thread in a new circle (planar map of the partial curve, exact lookahead), see SPEC 2026-12-04 "Remove and insert a circle" | |
 | `CellActions.kt` | what can be flipped / collapsed / created per face, pair and triple; cell descriptions for menus | |
 | `Examples.kt` | the bundled examples: reads `composeApp/examples/index.json` and the JSON files | PoCoView `core/Examples.kt` |
 | `Families.kt` | generated families (`ArrangementFamily`): Füredi–Palásti (lines L((2i+1)π/n) as great circles), digon-free with ⌈4n/3⌉ triangles (dart model, insertion walks) | PoCoView `core/Families.kt` (pattern); Füredi–Palásti 1984 Example 1; lean-proofs `Pca/TriMin/` (`two`, `Dbl.t`, `InsWalk.ins`, `t2N`/`t3N`/`t4N`, `realizable_ceil`) |
@@ -185,6 +186,7 @@ user guide against the code.
 | Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
 | Families | `FamiliesTest` (every n of every family: n curves, intersecting, digon-free, the claimed number of triangles; Füredi–Palásti against the bundled files; range checks), `RenderTest.familiesAtTheirSmallestAndLargestN` |
 | Drawing | `LayoutTest` (every example with n <= 5, both models; control points, weights, B-spline as in sage), `TutteSolveTest`, `SymmetryTest`, `ExampleDrawingTest` (n >= 6, long lists sampled, both models, SVG), `DrawingSweepTest` (flips of n <= 5, geometry checked by `CurveCheck`) |
+| Remove / insert a circle | `CircleInsertionTest` (insertions into all arrangements of 2, 3, 4 circles give exactly all of 3, 4, 5; lookahead equals brute force; random walks up to n = 12, timed walks up to n = 42) |
 | Flips, collapses, undo | `DigonCreateTest`, `ActionsUiTest` (digon create, graph view clicks, "!"), `RoundTripTest`, `AppStateTest`, `EditingSessionTest` (random walks with undo / redo on 7 examples, model after edits, drawing cache) |
 | Editors and drafts | `EditingStateTest`, `EditingSessionTest` (invalid input with its reason), `WidgetsUiTest`, `WidgetButtonsUiTest` (Apply, Revert, Copy, stale drafts) |
 | Menus | `MenusAndDialogsUiTest` (every item clicked), `MenuBarTest` |

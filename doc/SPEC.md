@@ -2,6 +2,62 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-04: Remove and insert a circle (core)
+
+### Request (Manfred, via the coordinator)
+
+Core only, no UI yet.
+- Remove circle c: the rest, other circles in their order (index > c moves down by one), null if not
+  connected or fewer than 2 circles (the model needs at least 2).
+- Insert a new circle by threading it: start on an edge (arc between two consecutive crossings), go
+  into either face of it, then pick in the current face the next edge to cross, until the curve comes
+  back to the start point from the other side. The curve is simple, never passes through a crossing
+  and crosses every circle 0 or 2 times. The new circle gets index n. Undo, and a lookahead: only
+  moves after which the curve can still be closed are offered.
+
+### Done
+
+- `Arrangement.removeCircle(c)` (`CircleEdit.kt`).
+- `CircleInsertion` (`CircleInsertion.kt`), immutable states: `CircleInsertion.start(arr, dart)`,
+  `candidates`, `step(move)`, `undo()` / `previous`, `isClosed`, `result()`, `points`, `pointsOn(dart)`,
+  `crossings(c)`, `currentFaces`, `CircleInsertion.isPossibleFrom(arr, dart)`.
+- Moves: `InsertionMove.Cross(dart, part, circle)` crosses part `part` of the edge of `dart` (a dart of
+  the original arrangement) from the face right of `dart` to its left; parts are the pieces of the edge
+  between points of the new curve, counted along `dart` (`pointsOn(dart)`). `InsertionMove.Close`
+  closes at the start point P.
+- The curve so far lives in a planar map: the arrangement's darts plus, per crossing, a split of the
+  crossed edge part and a chord through the face. So a re-entered face is already split, and the moves
+  are exactly the circle parts on the boundary of the current part of the face (chords are never
+  offered, nor circles crossed twice). P's free corner (the side the curve did not start into) is
+  tracked; Close is offered when it is on the current part.
+- Result: the new circle's list is the curve's points in travel order; each crossed circle gets the
+  new entry on the crossed edge, in order along the edge. Orientation is the direction of travel.
+
+### Lookahead (exact)
+
+A completion is a walk through the faces of the map from the current face T to the face Z of P's free
+corner. A walk visiting a face twice can be shortcut: the loop is closed, so it crosses every circle an
+even number of times, and dropping it keeps parities and lowers counts. So the curve can be closed iff
+some walk T -> Z crosses every circle c at most `2 - crossings(c)` times; a walk through distinct faces
+is a simple curve. The search runs over states (face, S), S the circles crossed twice by the walk;
+every other circle's count is its side parity against T. A state with a subset S at the same face
+dominates; states go by increasing |S|, dominated ones are dropped. Bound: above 200000 stored states
+(`SEARCH_LIMIT`) the search answers "possible", the move is offered and might strand the curve. In all
+tests and measurements the bound was never hit; the largest search stored about one state per face
+(1764 states, 1724 faces for n = 42).
+
+### Decisions and findings (Claude's)
+
+- An insertion is possible from every edge: crossing the start edge again next to P and closing gives
+  a lens (the new circle crosses only that circle). So `isPossibleFrom` is always true; it exists for
+  the menu anyway.
+- At the start both faces of the edge are offered; the first move fixes the side.
+- Tests: inserting into all arrangements of 2, 3, 4 circles gives exactly the 3, 21, 984 connected
+  arrangements of 3, 4, 5 circles (bundled lists), up to isomorphism (56, 2828 threadings for 2, 3).
+  The lookahead equals a brute-force search on all states for 3 circles and samples of 4.
+- Timing (JVM, random walks on the bundled n = 16..42 arrangements, also greedy long walks): a
+  candidates query takes 0 to 1 ms typically, at most 12 ms.
+
 ## 2026-12-04: Color scheme Incremental, the new default
 
 Manfred's decisions (via the coordinator):
