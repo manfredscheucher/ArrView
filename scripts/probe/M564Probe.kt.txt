@@ -1,0 +1,24 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.test.Test
+
+class M564Probe {
+    @Test
+    fun iterations() {
+        val arr = Examples.byName("n5-connected-all")!!.arrangement(563)
+        println("P564 faces=${arr.faces.map { it.size }} outer=${arr.defaultOuterFace(DrawModel.MODEL1)}")
+        for (it in listOf(1, 2, 5, 50)) {
+            val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings(maxIterations = it))
+            println("P564 iter=$it defects=${CurveCheck.defects(d)}")
+        }
+        for (f in arr.faces.indices) if (arr.canBeOuter(f, DrawModel.MODEL1)) {
+            val d = ArrangementLayout(arr, DrawModel.MODEL1, f).layout(LayoutSettings())
+            println("P564 outer=$f size=${arr.faces[f].size} defects=${CurveCheck.defects(d).size}")
+        }
+        val l = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1))
+        val pos = IteratedTutte(l.problem, LayoutSettings(maxIterations = 1)).run()
+        val primal = PrimalGraph(arr)
+        for (v in 0 until primal.graph.vertexCount) println("P564 v$v circles=${primal.circlesAt(v).let { "${it.first + 1}-${it.second + 1}" }} at=(%.3f, %.3f) nb=${primal.graph.neighbors(v)}".format(pos[2 * v], pos[2 * v + 1]))
+    }
+}

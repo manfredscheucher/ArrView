@@ -119,3 +119,51 @@ class VertexEdgeFaceGraph(val primal: PrimalGraph) {
 
     fun isFace(v: Int): Boolean = v >= crossingCount + arcCount
 }
+
+/**
+ * Whether the simple graph with the given adjacency is 3-connected: at least 4 vertices, connected,
+ * and no one or two vertices whose removal disconnects it. For every vertex x the graph without x
+ * must be connected and have no cut vertex (Hopcroft-Tarjan low points), O(V (V + E)).
+ */
+fun isThreeConnected(neighbors: List<Set<Int>>): Boolean {
+    val n = neighbors.size
+    if (n < 4) return false
+    val order = IntArray(n)
+    val low = IntArray(n)
+    val lists = neighbors.map { it.toIntArray() }
+    /** Whether the graph without [removed] (-1: none) is connected and has no cut vertex. */
+    fun biconnectedWithout(removed: Int): Boolean {
+        order.fill(-1)
+        val root = if (removed == 0) 1 else 0
+        var counter = 0
+        var rootChildren = 0
+        // iterative depth-first search: (vertex, its parent, the next neighbor index)
+        val stack = ArrayDeque<IntArray>()
+        order[root] = counter
+        low[root] = counter++
+        stack.addLast(intArrayOf(root, -1, 0))
+        while (stack.isNotEmpty()) {
+            val top = stack.last()
+            val (v, parent) = top
+            if (top[2] < lists[v].size) {
+                val w = lists[v][top[2]++]
+                if (w == removed || w == parent) continue
+                if (order[w] < 0) {
+                    order[w] = counter
+                    low[w] = counter++
+                    if (v == root) rootChildren++
+                    stack.addLast(intArrayOf(w, v, 0))
+                } else low[v] = minOf(low[v], order[w])
+            } else {
+                stack.removeLast()
+                if (parent >= 0) {
+                    low[parent] = minOf(low[parent], low[v])
+                    // parent separates v's subtree from the rest
+                    if (parent != root && low[v] >= order[parent]) return false
+                }
+            }
+        }
+        return rootChildren <= 1 && counter == n - (if (removed >= 0) 1 else 0)
+    }
+    return biconnectedWithout(-1) && (0 until n).all { biconnectedWithout(it) }
+}

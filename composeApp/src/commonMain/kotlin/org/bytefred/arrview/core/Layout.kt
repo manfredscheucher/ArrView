@@ -67,15 +67,21 @@ fun closedUniformBSpline(ctrl: List<Point>): List<Cubic> {
 
 /** The two drawings of an arrangement; [option] is the entry of the Visualization dropdown (Settings). */
 enum class DrawModel(val label: String, val option: String) {
-    /** The primal graph: crossings are the vertices, a digon's two arcs are one edge, so its curves touch (intersecting only). */
+    /** The primal graph: crossings are the vertices, a digon's two arcs are one edge, so its curves touch (needs it 3-connected, [hasModel1]). */
     MODEL1("Model 1", "Model 1: primal graph (legacy)"),
 
     /** The vertex-edge-face graph: digons are real 2-gons (always available, the default). */
     MODEL2("Model 2", "Model 2: primal-dual graph"),
 }
 
-/** Model 1 needs an intersecting arrangement with a face that is not a digon (not n = 2). */
-val Arrangement.hasModel1: Boolean get() = isIntersecting && faces.any { it.size >= 3 }
+/**
+ * Model 1 needs its graph, the primal graph with the two arcs of a digon as one edge, to be simple
+ * and 3-connected ([Arrangement.primalIsThreeConnected]; the Tutte embedding needs it). An
+ * intersecting arrangement of at least 3 circles always has that (Felsner and Scheucher: its dual
+ * graph with every digon vertex replaced by an edge, the dual of that graph, is 3-connected); a
+ * connected one only sometimes, so that is checked.
+ */
+val Arrangement.hasModel1: Boolean get() = faces.any { it.size >= 3 } && (isIntersecting || primalIsThreeConnected)
 
 /** Whether face [f] can be the outer face in [model] (model 1 draws digons as points). */
 fun Arrangement.canBeOuter(f: Int, model: DrawModel): Boolean =
@@ -286,7 +292,7 @@ class ArrangementLayout(val arrangement: Arrangement, val model: DrawModel, val 
     private val crossings = primal.graph.vertexCount
 
     init {
-        require(model == DrawModel.MODEL2 || arr.hasModel1) { "model 1 needs an intersecting arrangement with n >= 3" }
+        require(model == DrawModel.MODEL2 || arr.hasModel1) { "model 1 needs a 3-connected primal graph" }
         require(arr.canBeOuter(outerFace, model)) { "face $outerFace cannot be the outer face in ${model.label}" }
     }
 

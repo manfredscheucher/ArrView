@@ -1,0 +1,29 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.test.Test
+
+class NetProbe {
+    @Test
+    fun net() {
+        var caught = 0; var total = 0
+        val names = ArrayList<String>()
+        for (set in Examples.sets.filter { it.n <= 6 }) for (i in 0 until set.size step maxOf(1, set.size / 200)) {
+            val arr = set.arrangement(i)
+            if (!arr.isIntersecting || !arr.hasModel1) continue
+            total++
+            val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings())
+            val bad = CurveCheck.model1Defects(d)
+            if (bad.isNotEmpty()) { caught++; if (names.size < 5) names += "${set.memberName(i)}: ${bad.first()}" }
+        }
+        println("NET intersecting total=$total caught=$caught $names")
+        for (name in listOf("n24-great-fueredi-palasti", "n42-great-fueredi-palasti", "n8-intersecting-38-triangles", "n9-great-nonr-pappus")) {
+            val set = Examples.byName(name) ?: Examples.sets.firstOrNull { it.name.startsWith(name.substringBefore("-")) && "fueredi" in it.name } ?: continue
+            val arr = set.arrangement(0)
+            val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings())
+            val t0 = System.nanoTime()
+            val bad = CurveCheck.model1Defects(d)
+            println("NET ${set.name} n=${arr.n} check=${(System.nanoTime() - t0) / 1e6} ms defects=${bad.size}")
+        }
+    }
+}

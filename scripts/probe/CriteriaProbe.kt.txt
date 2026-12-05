@@ -1,0 +1,49 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.test.Test
+
+class CriteriaProbe {
+    private fun primalSimple3(arr: Arrangement): Boolean {
+        val g = PrimalGraph(arr).graph
+        return isThreeConnected(List(g.vertexCount) { v -> g.neighbors(v).filter { it != v }.toSet() })
+    }
+
+    private fun dualReduced3(arr: Arrangement): Boolean {
+        val digon = arr.faces.map { it.size == 2 }
+        val nb = List(arr.faces.size) { HashSet<Int>() }
+        for (k in 0 until arr.size) {
+            val f = arr.faceOfDart[2 * k]; val g = arr.faceOfDart[arr.alpha(2 * k)]
+            if (f != g) { nb[f] += g; nb[g] += f }
+        }
+        // digon vertices replaced by an edge between their two neighbors
+        for (d in nb.indices) if (digon[d]) {
+            val others = nb[d].toList()
+            if (others.size == 2) { nb[others[0]] += others[1]; nb[others[1]] += others[0] }
+        }
+        val keep = nb.indices.filter { !digon[it] }
+        val index = HashMap<Int, Int>().apply { keep.forEachIndexed { i, f -> put(f, i) } }
+        if (keep.size < nb.size && nb.indices.any { digon[it] && nb[it].any { o -> digon[o] } }) return false
+        return isThreeConnected(keep.map { f -> nb[f].filter { !digon[it] && it != f }.map { index.getValue(it) }.toSet() })
+    }
+
+    @Test
+    fun criteria() {
+        var total = 0; var bad = 0
+        val pass = IntArray(4); val passBad = IntArray(4)
+        val badNames = ArrayList<String>()
+        for (set in Examples.sets.filter { it.n <= 6 && it.name.contains("connected") }) for (i in 0 until set.size) {
+            val arr = set.arrangement(i)
+            if (arr.isIntersecting || !arr.hasModel1) continue
+            total++
+            val wrong = DrawingSweep.check(set.memberName(i), arr).first.any { "Model 1" in it && !DrawingSweep.isModel1DigonCrossing(it) }
+            if (wrong) { bad++; badNames += set.memberName(i) }
+            val crit = listOf(primalSimple3(arr), arr.primalIsThreeConnected, dualReduced3(arr), arr.primalIsThreeConnected && dualReduced3(arr))
+            for (c in 0 until 4) if (crit[c]) { pass[c]++; if (wrong) passBad[c]++ }
+            if (wrong) println("CRIT bad ${set.memberName(i)} primalSimple=${crit[0]} primalDigonMerged=${crit[1]} dualReduced=${crit[2]}")
+            if (crit[1] != crit[2]) println("CRIT differ ${set.memberName(i)} primalDigonMerged=${crit[1]} dualReduced=${crit[2]} wrong=$wrong")
+        }
+        println("CRIT total=$total wrong=$bad")
+        for ((c, name) in listOf("primalSimple", "primalDigonMerged", "dualReduced", "both").withIndex()) println("CRIT $name: pass=${pass[c]} passWrong=${passBad[c]}")
+    }
+}

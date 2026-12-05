@@ -4,8 +4,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Geometric checks of drawn closed curves (test helper): every curve is flattened into a closed
- * polyline with [samples] points per Bezier piece.
+ * Geometric checks of drawn closed curves (the tests, and the model 1 safety net in AppState): every
+ * curve is flattened into a closed polyline with [samples] points per Bezier piece.
  *
  * - [selfCrossings]: proper crossings of two non-adjacent segments of one curve.
  * - [contacts]: how two curves meet. Vertices of one curve closer than [near] (relative to the size
@@ -180,6 +180,15 @@ class CurveCheck(curves: List<List<Cubic>>, samples: Int = 64, near: Double = 1e
 
         /** The defects of [d] (see [check]). */
         fun defects(d: Drawing): List<String> = check(d).defects
+
+        /**
+         * The defects of a model 1 drawing [d] that make it wrong: [defects] without a digon's two
+         * curves crossing near their shared piece instead of touching (draw7.sage draws them so too).
+         */
+        fun model1Defects(d: Drawing): List<String> = defects(d).filterNot(::isDigonCrossing)
+
+        /** A model 1 digon whose curves cross visibly near their shared piece (see [model1Defects]). */
+        fun isDigonCrossing(defect: String) = defect.startsWith("curves ") && defect.endsWith("expected a touching")
     }
 
     class Result(val defects: List<String>, val subPixelDigons: List<String>)

@@ -153,6 +153,26 @@ class Arrangement private constructor(
     /** True if every two circles cross (every list has `2(n-1)` entries). */
     val isIntersecting: Boolean get() = entries.size == 2 * n * (n - 1)
 
+    /**
+     * True if the primal graph with the two arcs of every digon as one edge (model 1 embeds it) is
+     * simple and 3-connected ([isThreeConnected]); the dual of that graph is the dual graph with every
+     * digon vertex replaced by an edge (Felsner and Scheucher). Two arcs between the same crossings
+     * that do not bound a digon make it fail.
+     */
+    val primalIsThreeConnected: Boolean by lazy {
+        val primal = PrimalGraph(this)
+        val graph = primal.graph
+        // arcs per pair of crossings, less one per digon between them: one edge each if simple
+        val arcs = HashMap<Pair<Int, Int>, Int>()
+        fun count(u: Int, v: Int, by: Int) {
+            val pair = minOf(u, v) to maxOf(u, v)
+            arcs[pair] = (arcs[pair] ?: 0) + by
+        }
+        for (e in 0 until graph.edgeCount) graph.edge(e).let { (u, v) -> count(u, v, 1) }
+        for (face in faces) if (face.size == 2) face.map { primal.vertexOfCrossing[it / 2] }.let { (u, v) -> count(u, v, -1) }
+        arcs.values.all { it == 1 } && isThreeConnected(List(graph.vertexCount) { v -> graph.neighbors(v).filter { it != v }.toSet() })
+    }
+
     /** The canonical form: equal for two arrangements iff they are isomorphic (incl. mirror). */
     val canonical: Arrangement by lazy { Canonical.of(this) }
 

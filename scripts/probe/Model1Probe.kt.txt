@@ -1,0 +1,54 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.test.Test
+
+class Model1Probe {
+    @Test
+    fun connected() {
+        for (set in Examples.sets.filter { it.n <= 6 }) {
+            var nonInt = 0; var three = 0; var defects = 0; var digonCross = 0
+            val samples = ArrayList<String>()
+            for (i in 0 until set.size) {
+                val arr = set.arrangement(i)
+                if (arr.isIntersecting) continue
+                nonInt++
+                if (!arr.hasModel1) { if (samples.size < 2) samples += "no:$i"; continue }
+                three++
+                if (samples.count { it.startsWith("yes") } < 2) samples += "yes:$i"
+                val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings())
+                val r = DrawingSweep.check(set.memberName(i), arr).first
+                defects += r.count { !DrawingSweep.isModel1DigonCrossing(it) }
+                digonCross += r.count { DrawingSweep.isModel1DigonCrossing(it) }
+                for (x in r) if (!DrawingSweep.isModel1DigonCrossing(x)) println("DEFECT $x :: ${arr.lists}")
+            }
+            if (nonInt > 0) println("M1 ${set.name}: nonIntersecting=$nonInt threeConnected=$three defects=$defects digonCross=$digonCross $samples")
+        }
+    }
+}
+
+class Model1RenderProbe {
+    @Test
+    fun render() {
+        val arr = Examples.byName("n5-connected-all")!!.arrangement(563)
+        for (model in DrawModel.entries) {
+            val d = ArrangementLayout(arr, model, arr.defaultOuterFace(model)).layout(LayoutSettings())
+            val img = java.awt.image.BufferedImage(800, 800, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            val g = img.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+            g.color = java.awt.Color.WHITE; g.fillRect(0, 0, 800, 800)
+            val b = d.bounds; val sc = 600 / maxOf(b[2] - b[0], b[3] - b[1])
+            val cols = listOf(java.awt.Color.RED, java.awt.Color.BLUE, java.awt.Color.GREEN.darker(), java.awt.Color.MAGENTA, java.awt.Color.ORANGE)
+            for ((c, curve) in d.circles.withIndex()) {
+                val pts = Drawing.flatten(curve)
+                val path = java.awt.geom.Path2D.Double()
+                path.moveTo(100 + (pts[0].x - b[0]) * sc, 700 - (pts[0].y - b[1]) * sc)
+                for (p in pts.drop(1)) path.lineTo(100 + (p.x - b[0]) * sc, 700 - (p.y - b[1]) * sc)
+                path.closePath()
+                g.color = cols[c % 5]; g.stroke = java.awt.BasicStroke(3f); g.draw(path)
+                g.drawString("${c + 1}", (100 + (pts[0].x - b[0]) * sc).toFloat(), (700 - (pts[0].y - b[1]) * sc).toFloat())
+            }
+            javax.imageio.ImageIO.write(img, "png", java.io.File("/private/tmp/claude-501/-Users-manfred-github-PoCoView/20fa1628-431a-44dc-89ed-6599ede76a4a/scratchpad/m564-${model.name}.png"))
+        }
+    }
+}
