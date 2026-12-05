@@ -11,12 +11,15 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -209,24 +212,18 @@ class WidgetButtonsUiTest {
         // the model is chosen only here: no model chips in the toolbar
         onNodeWithText("Model 1").assertDoesNotExist()
         onNodeWithText(DrawModel.MODEL2.option).assertExists()
-        // Model 1: the dialog, Cancel keeps model 2
+        // Model 1 switches at once, the notice bar says it is the legacy view; its x closes it
         onNodeWithTag("visualization").performClick()
         waitForIdle()
         assertEquals(DrawModel.entries.map { it.option }, listOf("Model 1: primal graph (legacy)", "Model 2: primal-dual graph"))
         menuItem(DrawModel.MODEL1.option).performClick()
         waitForIdle()
-        onNodeWithText(modelDialogText(ModelDialog.Confirm)).assertExists()
-        onNodeWithText("Cancel").performClick()
-        waitForIdle()
-        assertEquals(DrawModel.MODEL2, s.model)
-        // OK switches
-        onNodeWithTag("visualization").performClick()
-        waitForIdle()
-        menuItem(DrawModel.MODEL1.option).performClick()
-        waitForIdle()
-        onNodeWithTag("model-dialog-ok").performClick()
-        waitForIdle()
         assertEquals(DrawModel.MODEL1, s.model)
+        onNodeWithTag("notice-text").assertTextEquals(MODEL1_LEGACY_NOTICE)
+        onNodeWithTag("notice-close").performClick()
+        waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+        assertFalse(s.model1ConfirmOff)
         onNodeWithText(DrawModel.MODEL1.option).assertExists()
         for (bad in listOf("0", "-1", "abc", "")) {
             onNodeWithTag("max-iterations").performTextReplacement(bad)
@@ -245,14 +242,28 @@ class WidgetButtonsUiTest {
     }
 
     @Test
-    fun theVisualizationInfoOpensItsHelpPage() = runComposeUiTest {
+    fun model1IsDisabledWithItsReasonWhenUnavailable() = runComposeUiTest {
+        val s = state(Widget.SETTINGS)
+        runOnIdle { s.load("chain", ThreeCircles.chain) }
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        onNodeWithTag("visualization").performClick()
+        waitForIdle()
+        menuItem("${DrawModel.MODEL1.option} ($MODEL1_UNAVAILABLE)").assertIsNotEnabled()
+        menuItem(DrawModel.MODEL2.option).assertIsEnabled()
+    }
+
+    @Test
+    fun theVisualizationInfoExpandsInline() = runComposeUiTest {
         val s = state(Widget.SETTINGS)
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithTag("info-visualization").performClick()
         waitForIdle()
-        assertEquals(HelpPage.VISUALIZATION, s.helpPage)
-        onNodeWithTag("big-dialog").assertExists()
-        for (kind in GraphKind.entries) onNodeWithTag("figure-${kind.name}").assertExists()
+        // inline, no dialog; a tap works the same
+        assertEquals(VISUALIZATION_INFO, onNodeWithTag("info-visualization-text").text())
+        onNodeWithTag("big-dialog").assertDoesNotExist()
+        onNodeWithTag("info-visualization").performTouchInput { click() }
+        waitForIdle()
+        onNodeWithTag("info-visualization-text").assertDoesNotExist()
     }
 
     @Test

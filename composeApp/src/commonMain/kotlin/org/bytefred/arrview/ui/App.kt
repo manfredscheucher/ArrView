@@ -16,14 +16,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -84,17 +82,17 @@ fun App(
         var dialog by remember {
             mutableStateOf(initialDialog ?: if (loadPref(WELCOME_PREF) == "off") DialogKind.NONE else DialogKind.WELCOME)
         }
-        // a dialog opening or closing (also the model, "Save changes?", sets and error dialogs) drops
+        // a dialog opening or closing (also "Save changes?" and the error dialog) or the notice bar drops
         // the canvas hover (and the outer face's "!"): the pointer may have left the canvas meanwhile
         // without an Exit; the next move sets it again
-        LaunchedEffect(dialog, state.modelDialog, state.pendingLeave != null, state.loadedSetsNotice, state.error != null) {
+        LaunchedEffect(dialog, state.pendingLeave != null, state.error != null, state.notice) {
             state.hoverFace = null
         }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }
         val files = FileKeys(open = { state.leave { opener() } }, save = { dialog = DialogKind.SAVE })
         Surface(Modifier.fillMaxSize().onKeyEvent { closeMenuOnEscape(it, state) || handleFileKey(it, files) || state.shortcutsActive && handleKey(it, state, view) }) {
             Dialogs(state, dialog, open = { dialog = it }) { dialog = DialogKind.NONE }
-            CompositionLocalProvider(LocalOpenDialog provides { dialog = it }) { Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
                 MenuBar(state, view, files.open) { dialog = it }
                 ToolBar(state)
                 HorizontalDivider()
@@ -162,7 +160,7 @@ fun App(
                         SplitPane(panels(1f), state.stackedWeights, { state.stackedWeights = it }, horizontal = false, Modifier.fillMaxSize())
                     }
                 }
-            } }
+            }
         }
     } }
 }
@@ -179,8 +177,6 @@ private enum class PanelArrangement {
     STACKED,
 }
 
-/** Opens a dialog from inside the app (the Settings widget's (i) opens the Help page Visualization). */
-val LocalOpenDialog = staticCompositionLocalOf<(DialogKind) -> Unit> { {} }
 
 /** Any press inside a widget column makes it the most recently clicked one (not consumed; PoCoView's). */
 private fun Modifier.touches(state: AppState, w: Widget) = pointerInput(w) {

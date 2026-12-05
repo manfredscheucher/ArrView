@@ -22,6 +22,7 @@ import org.bytefred.arrview.core.ArrangementFile
 import org.bytefred.arrview.core.ArrangementLayout
 import org.bytefred.arrview.core.CellActions
 import org.bytefred.arrview.core.CircleInsertion
+import org.bytefred.arrview.core.CurveCheck
 import org.bytefred.arrview.core.DigonCreate
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Drawing
@@ -70,16 +71,11 @@ internal fun widgetById(id: String): Widget? = when (id) {
     else -> Widget.entries.firstOrNull { it.name == id }
 }
 
-/**
- * The dialogs around model 1 (Settings, Visualization). [Confirm]: model 1 was chosen, OK switches.
- * [NotIntersecting]: model 1 was chosen but cannot show the arrangement, OK only. [Fallback]: the
- * next arrangement has no model 1, OK switches to model 2 and runs [Fallback.action].
- */
-sealed class ModelDialog {
-    data object Confirm : ModelDialog()
-    data object NotIntersecting : ModelDialog()
-    class Fallback(val action: () -> Unit) : ModelDialog()
-}
+/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again". */
+class Notice(val kind: NoticeKind, val text: String, val turnOff: () -> Unit)
+
+/** What a [Notice] is about: a newer state drops the notices it makes stale. */
+enum class NoticeKind { MODEL1_LEGACY, MODEL1_UNAVAILABLE, SETS }
 
 enum class LayoutMode { AUTO, PORTRAIT, LANDSCAPE }
 
@@ -197,24 +193,55 @@ class AppState(
     var preferredModel by mutableStateOf(DrawModel.MODEL2)
         private set
 
-    /**
-     * The number of arrangements when a load holds more than one (null otherwise), so the UI can tell
-     * the user (PoCoView's); the UI clears it after showing it.
-     */
-    var loadedSetsNotice by mutableStateOf<Int?>(null)
+    /** The notices waiting to be shown above the canvas (model 1, a load of several arrangements), one at a time. */
+    private var notices by mutableStateOf(emptyList<Notice>())
 
-    /** The open model dialog (see [ModelDialog]), or null. */
-    var modelDialog by mutableStateOf<ModelDialog?>(null)
-        private set
+    /** The notice shown above the canvas, or null. */
+    val notice: Notice? get() = notices.firstOrNull()
 
-    /** "Don't show again" of the model 1 dialog ([ModelDialog.Confirm]). */
+    /** Shows [text] in the notice bar (after the ones already there) unless [off]; "Don't show again" calls [turnOff]. */
+    private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: () -> Unit) {
+        dropNotices(kind)
+        if (!off) notices = notices + Notice(kind, text, turnOff)
+    }
+
+    /** Drops the notices of the given kinds (stale now). */
+    private fun dropNotices(vararg kinds: NoticeKind) {
+        notices = notices.filter { it.kind !in kinds }
+    }
+
+    /** Closes the notice shown, the next one follows; [dontShowAgain] turns that kind of notice off. */
+    fun closeNotice(dontShowAgain: Boolean = false) {
+        if (dontShowAgain) notice?.turnOff?.invoke()
+        notices = notices.drop(1)
+    }
+
+    /** Turned off by "Don't show again" of the notice that several arrangements were loaded. */
+    var setsNoticeOff by mutableStateOf(false)
+
+    /** "Don't show again" of the notice that model 1 is the legacy view. */
     var model1ConfirmOff by mutableStateOf(false)
 
-    /** "Don't show again" of the switch to model 2 ([ModelDialog.Fallback]). */
+    /** "Don't show again" of the notice that model 1 cannot show an arrangement ([model1Notice]). */
     var model1FallbackOff by mutableStateOf(false)
 
     /** The model drawn. */
-    val model: DrawModel get() = if (preferredModel == DrawModel.MODEL1 && arrangement.hasModel1) DrawModel.MODEL1 else DrawModel.MODEL2
+    val model: DrawModel get() = if (preferredModel == DrawModel.MODEL1 && canUseModel1(arrangement)) DrawModel.MODEL1 else DrawModel.MODEL2
+
+    /**
+     * Arrangements whose model 1 drawing failed the curve check ([CurveCheck]): a connected one can
+     * pass the 3-connectivity test and still be drawn wrong (n5-connected-all #564), so it falls back.
+     */
+    private var model1Failed by mutableStateOf(emptySet<Arrangement>())
+
+    /** Whether model 1 can show [arr]: [hasModel1] and its model 1 drawing did not fail (with any outer face, this session). */
+    fun canUseModel1(arr: Arrangement) = arr.hasModel1 && arr !in model1Failed
+
+    /** The notice that model 1 cannot show this arrangement and model 2 does. */
+    private fun model1Notice() {
+        dropNotices(NoticeKind.MODEL1_LEGACY)
+        notify(NoticeKind.MODEL1_UNAVAILABLE, MODEL1_NOTICE, model1FallbackOff) { model1FallbackOff = true }
+    }
 
     /** The chosen outer face ([faceKey]), null for the default. */
     private var outerKey by mutableStateOf<String?>(null)
@@ -241,6 +268,10 @@ class AppState(
         changeMaxColumns(DEFAULT_MAX_WIDGETS)
         preferredModel = DrawModel.MODEL2
         layoutSettings = LayoutSettings()
+        // the notices turned off by "Don't show again" show again
+        model1ConfirmOff = false
+        model1FallbackOff = false
+        setsNoticeOff = false
         relayout()
     }
 
@@ -393,6 +424,7 @@ class AppState(
         MODEL_PREF to preferredModel.name,
         MODEL1_CONFIRM_PREF to onOff(model1ConfirmOff),
         MODEL1_FALLBACK_PREF to onOff(model1FallbackOff),
+        SETS_NOTICE_PREF to onOff(setsNoticeOff),
         MAX_ITERATIONS_PREF to layoutSettings.maxIterations.toString(),
         COLOR_SCHEME_PREF to colorScheme.name,
         LINE_WIDTH_PREF to lineWidth.toString(),
@@ -437,6 +469,7 @@ class AppState(
         enumPref<DrawModel>(MODEL_PREF)?.let { preferredModel = it }
         model1ConfirmOff = loadPref(MODEL1_CONFIRM_PREF) == "off"
         model1FallbackOff = loadPref(MODEL1_FALLBACK_PREF) == "off"
+        setsNoticeOff = loadPref(SETS_NOTICE_PREF) == "off"
         loadPref(MAX_ITERATIONS_PREF)?.toIntOrNull()?.takeIf { it >= 1 }?.let { layoutSettings = layoutSettings.copy(maxIterations = it) }
         enumPref<ColorScheme>(COLOR_SCHEME_PREF)?.let { colorScheme = it }
         loadPref(LINE_WIDTH_PREF)?.toFloatOrNull()?.takeIf { it.isFinite() }?.let { lineWidth = it.coerceIn(LINE_WIDTH_RANGE) }
@@ -469,58 +502,35 @@ class AppState(
     /** Switches to [m] (tests, the model dialogs); the Settings dropdown goes through [chooseModel]. */
     fun changeModel(m: DrawModel) {
         preferredModel = m
+        if (m == DrawModel.MODEL2) dropNotices(NoticeKind.MODEL1_LEGACY)
         relayout()
     }
 
     /**
-     * The Visualization dropdown: model 2 switches at once; model 1 asks first ([ModelDialog.Confirm],
-     * unless turned off), or says that it cannot show this arrangement ([ModelDialog.NotIntersecting]).
+     * The Visualization dropdown: model 2 switches at once; model 1 too, with the notice that it is
+     * the legacy view, or the notice that it cannot show this arrangement (model 2 stays).
      */
     fun chooseModel(m: DrawModel) {
         when {
             m == DrawModel.MODEL2 -> changeModel(m)
-            !arrangement.hasModel1 -> modelDialog = ModelDialog.NotIntersecting
-            model1ConfirmOff -> changeModel(m)
-            else -> modelDialog = ModelDialog.Confirm
-        }
-    }
-
-    /** OK in the open model dialog; [dontShowAgain] is its checkbox. */
-    fun confirmModelDialog(dontShowAgain: Boolean = false) {
-        val dialog = modelDialog ?: return
-        modelDialog = null
-        when (dialog) {
-            ModelDialog.Confirm -> {
-                if (dontShowAgain) model1ConfirmOff = true
-                changeModel(DrawModel.MODEL1)
-            }
-            ModelDialog.NotIntersecting -> {}
-            is ModelDialog.Fallback -> {
-                if (dontShowAgain) model1FallbackOff = true
-                preferredModel = DrawModel.MODEL2
-                dialog.action()
+            !canUseModel1(arrangement) -> model1Notice()
+            else -> {
+                changeModel(m)
+                notify(NoticeKind.MODEL1_LEGACY, MODEL1_LEGACY_NOTICE, model1ConfirmOff) { model1ConfirmOff = true }
             }
         }
-    }
-
-    /** Cancel in the model 1 dialog: the model stays. */
-    fun cancelModelDialog() {
-        modelDialog = null
     }
 
     /**
      * Runs [action], which shows [next]. If model 1 is chosen but cannot show it, model 2 is chosen
-     * first: at once if the notice is turned off, else after OK in [ModelDialog.Fallback].
+     * and the notice says so.
      */
     private fun showing(next: Arrangement, action: () -> Unit) {
-        when {
-            preferredModel != DrawModel.MODEL1 || next.hasModel1 -> action()
-            model1FallbackOff -> {
-                preferredModel = DrawModel.MODEL2
-                action()
-            }
-            else -> modelDialog = ModelDialog.Fallback(action)
+        if (preferredModel == DrawModel.MODEL1 && !canUseModel1(next)) {
+            preferredModel = DrawModel.MODEL2
+            model1Notice()
         }
+        action()
     }
 
     fun changeLayoutSettings(settings: LayoutSettings) {
@@ -552,6 +562,19 @@ class AppState(
                 withContext(layoutContext) { computeDrawing(key) }
             } catch (e: IllegalArgumentException) {
                 showNote("Cannot draw: ${e.message}")
+                return@launch
+            }
+            // the safety net: a model 1 drawing that fails the curve check is not shown (an intersecting
+            // arrangement only up to CHECK_MAX_N: the check takes 1.6 s for n = 24, 23 s for n = 42, and
+            // none of the 802 bundled intersecting ones up to n = 6 failed)
+            val check = key.model == DrawModel.MODEL1 && (!key.arrangement.isIntersecting || key.arrangement.n <= CHECK_MAX_N)
+            if (check && withContext(layoutContext) { CurveCheck.model1Defects(result).isNotEmpty() }) {
+                model1Failed = model1Failed + key.arrangement
+                if (preferredModel == DrawModel.MODEL1 && arrangement == key.arrangement) {
+                    preferredModel = DrawModel.MODEL2
+                    model1Notice()
+                }
+                relayout()
                 return@launch
             }
             cache[key] = result
@@ -600,8 +623,7 @@ class AppState(
     /**
      * Replaces the arrangement (undoable) and shows [info]; the outer face is kept if it still
      * exists. The circles get the color [slots]: by default they keep theirs, or get 0..n-1 if
-     * [next] has another number of circles (an applied text). Deferred while [ModelDialog.Fallback]
-     * asks (see [showing]).
+     * [next] has another number of circles (an applied text). Model 1 falls back if needed ([showing]).
      */
     private fun change(
         next: Arrangement,
@@ -672,7 +694,8 @@ class AppState(
             drafts.clear()
             status = null
             requestFit()
-            loadedSetsNotice = arrangements.size.takeIf { it > 1 }
+            if (arrangements.size > 1) notify(NoticeKind.SETS, setsNotice(arrangements.size), setsNoticeOff) { setsNoticeOff = true }
+            else dropNotices(NoticeKind.SETS)
         }
     }
 
@@ -1044,5 +1067,8 @@ class AppState(
 
         /** Drawings kept for undo / redo and switching back and forth. */
         private const val CACHE_SIZE = 32
+
+        /** The model 1 safety net checks an intersecting arrangement up to this many circles (n = 12: well under 0.1 s). */
+        private const val CHECK_MAX_N = 12
     }
 }

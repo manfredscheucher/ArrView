@@ -182,10 +182,7 @@ private fun EncodingWidget(state: AppState) {
 
 /** The heading of one encoding with its (i). */
 @Composable
-private fun EncodingHeading(format: TextFormat, info: String) = Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-    Text(format.label, style = MaterialTheme.typography.titleSmall)
-    InfoButton(info, format.name)
-}
+private fun EncodingHeading(format: TextFormat, info: String) = InfoLabel(format.label, info, format.name, modifier = Modifier.padding(top = 8.dp))
 
 /** What the sequences encode (the (i) in the Encoding widget); the sign as in Arrangement and the Formats page. */
 internal const val SEQUENCES_INFO = "List i gives the crossings along circle i in its orientation. " +
@@ -559,7 +556,6 @@ private val GRAPH_SIZE = 240.dp
 @Composable
 private fun SettingsWidget(state: AppState) {
     val settings = state.layoutSettings
-    val openDialog = LocalOpenDialog.current
     Text("Display", style = MaterialTheme.typography.titleSmall)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Color scheme", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
@@ -580,19 +576,12 @@ private fun SettingsWidget(state: AppState) {
     }
 
     Spacer(Modifier.height(12.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Layout", style = MaterialTheme.typography.titleSmall)
-        InfoButton(LAYOUT_INFO, "layout")
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Visualization", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        // the Help page on the three graphs and the two models
-        InfoIcon("visualization") {
-            state.helpPage = HelpPage.VISUALIZATION
-            openDialog(DialogKind.HELP)
-        }
-    }
-    SelectField(null, state.preferredModel.option, DrawModel.entries, { it.option }, Modifier.fillMaxWidth().testTag("visualization")) {
+    InfoLabel("Layout", LAYOUT_INFO, "layout")
+    InfoLabel("Visualization", VISUALIZATION_INFO, "visualization", MaterialTheme.typography.bodyMedium)
+    SelectField(
+        null, state.preferredModel.option, DrawModel.entries, { it.option }, Modifier.fillMaxWidth().testTag("visualization"),
+        disabledReason = { if (it == DrawModel.MODEL1 && !state.canUseModel1(state.arrangement)) MODEL1_UNAVAILABLE else null },
+    ) {
         state.chooseModel(it)
     }
     fun iterations(n: Int) = state.changeLayoutSettings(state.layoutSettings.copy(maxIterations = n))
@@ -619,6 +608,14 @@ private fun SettingRow(label: String, control: @Composable () -> Unit) {
 /** Max. iterations has no upper bound; the field is wide enough for 6 digits (longer text scrolls). */
 private const val ITERATION_CHARS = 6
 
+/** Why the Model 1 entry is disabled. */
+internal const val MODEL1_UNAVAILABLE = "needs a 3-connected graph"
+
+/** The (i) of Visualization: the two models in short; the figures are in Help > Visualization. */
+internal const val VISUALIZATION_INFO = "Model 2 (default) draws every connected arrangement, digons as regions. Model 1 " +
+    "needs a 3-connected graph: always the case for intersecting arrangements, only for some connected ones. " +
+    "More in Help > Visualization."
+
 /** The (i) of the Layout group of the Settings widget. */
 internal const val LAYOUT_INFO = "Parameters of the drawing only; they do not change the arrangement. The drawing is the " +
     "iterated weighted Tutte embedding of Felsner and Scheucher (Arrangements of Pseudocircles: Triangles and Drawings, " +
@@ -630,11 +627,15 @@ internal fun oneDecimal(v: Float): String {
     return "${tenths / 10}.${tenths % 10}"
 }
 
-/** A real dropdown: read-only text field with an arrow; click opens the list (PoCoView's). */
+/**
+ * A real dropdown: read-only text field with an arrow; click opens the list (PoCoView's). An item
+ * with a [disabledReason] is shown disabled, the reason in parentheses.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> SelectField(
     label: String?, current: String, items: List<T>, itemLabel: (T) -> String, modifier: Modifier = Modifier,
+    disabledReason: (T) -> String? = { null },
     onSelect: (T) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -647,7 +648,14 @@ fun <T> SelectField(
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
         )
         ExposedDropdownMenu(open, onDismissRequest = { open = false }) {
-            for (it in items) DropdownMenuItem(text = { Text(itemLabel(it)) }, onClick = { onSelect(it); open = false })
+            for (it in items) {
+                val reason = disabledReason(it)
+                DropdownMenuItem(
+                    text = { Text(if (reason == null) itemLabel(it) else "${itemLabel(it)} ($reason)") },
+                    onClick = { onSelect(it); open = false },
+                    enabled = reason == null,
+                )
+            }
         }
     }
 }

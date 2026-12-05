@@ -14,6 +14,7 @@ import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.digonCollapse
 import org.bytefred.arrview.core.faceKey
 import org.bytefred.arrview.core.faceWithKey
+import org.bytefred.arrview.core.hasModel1
 import org.bytefred.arrview.core.subArrangement
 import org.bytefred.arrview.core.triangleFlip
 import kotlin.test.BeforeTest
@@ -103,58 +104,58 @@ class AppStateTest {
         val s = state()
         val arr = Examples.byName("n3-intersecting-all")!!.let { e -> (0 until e.size).map(e::arrangement).first { it.digonCount > 0 } }
         s.load("n3", arr)
-        // digons are allowed in model 1 (the arrangement is intersecting); the dialog asks first
+        // digons are allowed in model 1 (the arrangement is intersecting): it switches, with a notice
         s.chooseModel(DrawModel.MODEL1)
-        assertEquals(ModelDialog.Confirm, s.modelDialog)
-        assertEquals(DrawModel.MODEL2, s.model, "nothing changes before OK")
-        s.confirmModelDialog()
-        s.settle()
         assertEquals(DrawModel.MODEL1, s.model)
+        assertEquals(MODEL1_LEGACY_NOTICE, s.notice?.text)
+        s.closeNotice()
+        s.settle()
         val digon = arr.faces.indices.first { arr.faces[it].size == 2 }
         s.clickFace(digon)
-        // the notice first, the collapse after OK
-        assertTrue(s.modelDialog is ModelDialog.Fallback)
-        assertEquals(arr, s.arrangement)
-        s.confirmModelDialog()
         s.settle()
+        // the collapse at once, model 2 and the notice why
         assertEquals(arr.digonCollapse(digon), s.arrangement)
         assertEquals("Collapsed a digon", s.status?.text)
-        assertEquals(DrawModel.MODEL2, s.model, "no longer intersecting")
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        assertEquals(DrawModel.MODEL2, s.model, "no longer intersecting, not 3-connected")
         assertEquals(DrawModel.MODEL2, s.drawing?.model)
     }
 
     @Test
-    fun model1DialogCancelAndDoNotShowAgain() {
+    fun theLegacyNoticeCanBeTurnedOff() {
         val s = state()
         s.chooseModel(DrawModel.MODEL1)
-        assertEquals(ModelDialog.Confirm, s.modelDialog)
-        s.cancelModelDialog()
-        assertNull(s.modelDialog)
-        assertEquals(DrawModel.MODEL2, s.preferredModel)
-        // ticked: no dialog the next time, and remembered
-        s.chooseModel(DrawModel.MODEL1)
-        s.confirmModelDialog(dontShowAgain = true)
         assertEquals(DrawModel.MODEL1, s.preferredModel)
+        assertEquals(MODEL1_LEGACY_NOTICE, s.notice?.text)
+        s.closeNotice()
+        assertNull(s.notice)
+        // again, now "Don't show again": no notice the next time, and remembered
         s.chooseModel(DrawModel.MODEL2)
         s.chooseModel(DrawModel.MODEL1)
-        assertNull(s.modelDialog)
+        s.closeNotice(dontShowAgain = true)
+        s.chooseModel(DrawModel.MODEL2)
+        s.chooseModel(DrawModel.MODEL1)
+        assertNull(s.notice)
         assertEquals(DrawModel.MODEL1, s.preferredModel)
         s.saveDisplayPrefs()
         assertTrue(state().model1ConfirmOff)
     }
 
     @Test
-    fun model1IsRefusedForANonIntersectingArrangementEvenWhenTheDialogIsOff() {
+    fun model1IsRefusedWithoutA3ConnectedGraphAndTheNoticeCanBeTurnedOff() {
         val s = state()
-        s.model1ConfirmOff = true
         s.load("chain", ThreeCircles.chain)
         s.chooseModel(DrawModel.MODEL1)
-        assertEquals(ModelDialog.NotIntersecting, s.modelDialog)
-        s.confirmModelDialog(dontShowAgain = true)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
         assertEquals(DrawModel.MODEL2, s.preferredModel)
-        // that dialog cannot be turned off
+        s.closeNotice(dontShowAgain = true)
+        assertTrue(s.model1FallbackOff)
+        // turned off: model 2 stays without a notice, also after a restart
         s.chooseModel(DrawModel.MODEL1)
-        assertEquals(ModelDialog.NotIntersecting, s.modelDialog)
+        assertNull(s.notice)
+        assertEquals(DrawModel.MODEL2, s.model)
+        s.saveDisplayPrefs()
+        assertTrue(state().model1FallbackOff)
     }
 
     @Test
@@ -162,32 +163,106 @@ class AppStateTest {
         val s = state()
         val chain = ThreeCircles.chain
         s.changeModel(DrawModel.MODEL1)
-        // a load: the notice, then the load
+        // a load: at once, in model 2, with the notice
         s.load("chain", chain)
-        assertTrue(s.modelDialog is ModelDialog.Fallback)
-        assertEquals(start, s.arrangement)
-        s.confirmModelDialog(dontShowAgain = true)
         assertEquals(chain, s.arrangement)
         assertEquals(DrawModel.MODEL2, s.preferredModel)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        s.closeNotice(dontShowAgain = true)
         // undo back to the start example and model 1 again; redo to the chain: silent now
         s.undo()
         s.changeModel(DrawModel.MODEL1)
         s.redo()
-        assertNull(s.modelDialog)
+        assertNull(s.notice)
         assertEquals(chain, s.arrangement)
         assertEquals(DrawModel.MODEL2, s.preferredModel)
-        s.saveDisplayPrefs()
-        assertTrue(state().model1FallbackOff)
     }
 
     @Test
-    fun loadingSeveralArrangementsSetsTheNotice() {
+    fun aConnected3ConnectedArrangementIsDrawnInModel1() {
+        val s = state()
+        val arr = Examples.byName("n4-connected-digonfree-all")!!.let { e -> (0 until e.size).map(e::arrangement).first { !it.isIntersecting } }
+        assertTrue(arr.hasModel1)
+        s.load("connected", arr)
+        s.chooseModel(DrawModel.MODEL1)
+        s.settle()
+        assertEquals(DrawModel.MODEL1, s.model)
+        assertEquals(DrawModel.MODEL1, s.currentDrawing?.model)
+    }
+
+    @Test
+    fun aModel1DrawingThatFailsTheCurveCheckFallsBack() {
+        // passes the 3-connectivity test, but model 1 draws two curves apart that cross
+        val s = state()
+        val arr = Examples.byName("n5-connected-all")!!.arrangement(563)
+        assertTrue(arr.hasModel1)
+        s.load("564", arr)
+        s.changeModel(DrawModel.MODEL1)
+        s.settle()
+        s.settle()
+        assertEquals(DrawModel.MODEL2, s.model)
+        assertEquals(DrawModel.MODEL2, s.currentDrawing?.model)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        // and choosing model 1 again is refused at once
+        s.closeNotice()
+        s.chooseModel(DrawModel.MODEL1)
+        assertEquals(DrawModel.MODEL2, s.preferredModel)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        assertFalse(s.canUseModel1(arr))
+    }
+
+    @Test
+    fun choosingModel1ForADrawingThatFailsShowsOnlyWhy() {
+        val s = state()
+        s.load("564", Examples.byName("n5-connected-all")!!.arrangement(563))
+        s.chooseModel(DrawModel.MODEL1)
+        assertEquals(MODEL1_LEGACY_NOTICE, s.notice?.text)
+        s.settle()
+        s.settle()
+        // the legacy notice is stale: only why model 2
+        assertEquals(DrawModel.MODEL2, s.model)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        s.closeNotice()
+        assertNull(s.notice)
+    }
+
+    @Test
+    fun resetToDefaultsShowsTheNoticesAgain() {
+        val s = state()
+        s.model1ConfirmOff = true
+        s.model1FallbackOff = true
+        s.setsNoticeOff = true
+        s.resetSettings()
+        assertFalse(s.model1ConfirmOff || s.model1FallbackOff || s.setsNoticeOff)
+    }
+
+    @Test
+    fun noticesWaitForEachOther() {
+        // model 1 chosen, then a set without model 1: first why model 2, then how to step through the set
+        val s = state()
+        s.model1ConfirmOff = true
+        s.chooseModel(DrawModel.MODEL1)
+        assertNull(s.notice)
+        val set = Examples.byName("n3-connected-all")!!
+        s.loadSet(set.name, ArrangementSet(set.size) { set.arrangement(it) }, 2)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        s.closeNotice()
+        assertEquals(setsNotice(set.size), s.notice?.text)
+        s.closeNotice()
+        assertNull(s.notice)
+    }
+
+    @Test
+    fun loadingSeveralArrangementsShowsTheNotice() {
         val s = state()
         s.load("one", start)
-        assertNull(s.loadedSetsNotice)
+        assertNull(s.notice)
         val set = Examples.byName("n4-intersecting-all")!!
         s.loadSet(set.name, ArrangementSet(set.size) { set.arrangement(it) }, 2)
-        assertEquals(set.size, s.loadedSetsNotice)
+        assertEquals(setsNotice(set.size), s.notice?.text)
+        s.closeNotice(dontShowAgain = true)
+        s.loadSet(set.name, ArrangementSet(set.size) { set.arrangement(it) }, 0)
+        assertNull(s.notice)
     }
 
     @Test

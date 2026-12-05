@@ -2,7 +2,7 @@
 output and exceptions, dispatch mouse/key events and take screenshots.
 
 Usage: python3 web_cdp.py <port> <out-dir> <steps.json>
-Steps: [{"wait": s}, {"shot": "name"}, {"click": [x, y], "button": "left|right", "mods": 0}, {"move": [x, y]}, {"text": "typed"},
+Steps: [{"wait": s}, {"shot": "name"}, {"click": [x, y], "button": "left|right", "mods": 0}, {"tap": [x, y]}, {"move": [x, y]}, {"text": "typed"},
         {"wheel": [x, y, dy]}, {"key": "Escape"} or {"key": "s", "mods": 2}, {"eval": "js"}, {"reload": true}]
 Chrome must run with --remote-debugging-port=<port>.
 """
@@ -113,6 +113,12 @@ def main():
             c.call("Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button=btn, clickCount=1, modifiers=mods)
             c.call("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button=btn, clickCount=1, modifiers=mods)
             c.pump(0.4)
+        elif "tap" in st:
+            x, y = st["tap"]
+            c.call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=1)
+            c.call("Input.dispatchTouchEvent", type="touchStart", touchPoints=[{"x": x, "y": y}])
+            c.call("Input.dispatchTouchEvent", type="touchEnd", touchPoints=[])
+            c.pump(0.6)
         elif "move" in st:
             x, y = st["move"]
             c.call("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)

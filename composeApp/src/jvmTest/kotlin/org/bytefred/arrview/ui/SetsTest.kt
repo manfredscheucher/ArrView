@@ -3,6 +3,7 @@ package org.bytefred.arrview.ui
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -169,7 +170,6 @@ class SetsTest {
         // the Examples dialog loads the whole set at the chosen member
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
-        onNodeWithText("Database").performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("Intersecting, n = 4 (8)").performScrollTo().performClick()
         // below the group's other sets: scrolled into view first
@@ -177,9 +177,9 @@ class SetsTest {
         onNodeWithText("+").performClick()
         onNodeWithText("Load").performClick()
         waitForIdle()
-        // the notice after loading several arrangements (PoCoView's)
-        onNodeWithText("Showing arrangement 3 of 8.", substring = true).assertExists()
-        onNodeWithText("OK").performClick()
+        // the notice bar after loading several arrangements
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(8))
+        onNodeWithTag("notice-close").performClick()
         waitForIdle()
         assertEquals(n4.name, s.name)
         assertEquals(2, s.setIndex)
@@ -209,9 +209,8 @@ class SetsTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         runOnIdle { s.loadSet(n4.name, ArrangementSet(n4.size, member = n4::arrangement)) }
         waitForIdle()
-        onNodeWithText("8 arrangements loaded").assertExists()
-        onNodeWithText("Showing the first of 8.", substring = true).assertExists()
-        onNodeWithText("OK").performClick()
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(8))
+        onNodeWithTag("notice-close").performClick()
         waitForIdle()
         // keys: PageDown / . next, PageUp / , previous
         onNodeWithTag("canvas").performKeyInput { pressKey(Key.PageDown) }

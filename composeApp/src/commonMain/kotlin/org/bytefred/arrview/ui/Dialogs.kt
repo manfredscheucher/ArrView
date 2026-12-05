@@ -79,42 +79,8 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
         TextButton(onClick = state::discardAndLeave) { Text("Discard") }
         TextButton(onClick = state::cancelLeave) { Text("Cancel") }
     }
-    // the model dialogs (Settings, or a change that model 1 cannot show) on top of what opened them
-    state.modelDialog?.let { ModelDialogView(state, it) }
-    state.loadedSetsNotice?.let { count -> if (loadPref(SETS_NOTICE_PREF) != "off") SetsLoadedDialog(state, count) else state.loadedSetsNotice = null }
     // last, so it shows on top of the dialog the error came from
     state.error?.let { ErrorDialog(it) { state.error = null } }
-}
-
-/**
- * The model dialogs (see [ModelDialog]): a short text, "Don't show again" where the dialog can be
- * turned off, OK, and Cancel for the model 1 choice. Closing the dialog otherwise counts as OK
- * (Cancel for the model 1 choice).
- */
-@Composable
-private fun ModelDialogView(state: AppState, dialog: ModelDialog) {
-    var dontShow by remember(dialog) { mutableStateOf(false) }
-    val ok = { state.confirmModelDialog(dontShow) }
-    val confirm = dialog == ModelDialog.Confirm
-    AlertDialog(
-        onDismissRequest = if (confirm) state::cancelModelDialog else ok,
-        confirmButton = { TextButton(onClick = ok, Modifier.testTag("model-dialog-ok")) { Text("OK") } },
-        dismissButton = if (confirm) ({ TextButton(onClick = state::cancelModelDialog) { Text("Cancel") } }) else null,
-        title = { Text(if (dialog is ModelDialog.Fallback) "Model 2" else "Model 1") },
-        text = {
-            Column {
-                Text(modelDialogText(dialog), style = MaterialTheme.typography.bodyMedium)
-                if (dialog != ModelDialog.NotIntersecting) DontShowAgain(dontShow) { dontShow = it }
-            }
-        },
-    )
-}
-
-/** The text of a model dialog (also checked by the tests). */
-internal fun modelDialogText(dialog: ModelDialog): String = when (dialog) {
-    ModelDialog.Confirm -> "Model 1 is the legacy view. It can only show intersecting arrangements of at least 3 circles."
-    ModelDialog.NotIntersecting -> "Model 1 can only show intersecting arrangements of at least 3 circles. This arrangement is not one."
-    is ModelDialog.Fallback -> "Model 1 cannot show this arrangement any more. Switching to model 2."
 }
 
 /** The "Don't show again" checkbox of a dialog; the label toggles too. */
@@ -278,27 +244,6 @@ private fun WelcomeDialog(close: () -> Unit, showExamples: () -> Unit) {
                 )
                 Spacer(Modifier.height(10.dp))
                 FeedbackBox("Interesting arrangements, ideas or general feedback?")
-                DontShowAgain(dontShow) { dontShow = it }
-            }
-        },
-    )
-}
-
-/** After loading a file or an example set with several arrangements (PoCoView's sets notice). */
-@Composable
-private fun SetsLoadedDialog(state: AppState, count: Int) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() { if (dontShow) savePref(SETS_NOTICE_PREF, "off"); state.loadedSetsNotice = null }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("OK") } },
-        title = { Text("$count arrangements loaded") },
-        text = {
-            Column {
-                Text(
-                    "Showing ${if (state.setIndex == 0) "the first" else "arrangement ${state.setIndex + 1}"} of $count. Switch between them with the arrows < > at the top (or PageUp / PageDown).",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
                 DontShowAgain(dontShow) { dontShow = it }
             }
         },

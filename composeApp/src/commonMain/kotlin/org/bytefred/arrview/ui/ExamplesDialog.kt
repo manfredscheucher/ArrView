@@ -39,7 +39,6 @@ import org.bytefred.arrview.core.ExampleSet
 import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
-import org.bytefred.arrview.core.PSEUDOCIRCLES_WEBSITE
 
 /** What is selected in the Examples dialog: a bundled set or a family (generated with n), as PoCoView's. */
 sealed interface ExampleChoice {
@@ -61,6 +60,13 @@ class ExamplesState {
 
     /** The chosen n per family id. */
     val familyN = mutableStateMapOf<String, Int>()
+
+    /** The tree nodes and selected entries whose details (behind their "i") are shown. */
+    val info = mutableStateListOf<String>()
+
+    fun toggleInfo(key: String) {
+        if (key in info) info.remove(key) else info.add(key)
+    }
     val scroll = ScrollState(0)
 
     fun indexOf(set: ExampleSet): Int = index[set.name] ?: 0
@@ -85,6 +91,9 @@ internal fun treeKey(g: ExampleGroup) = "G/" + g.supergroup.id + "/" + g.id
 /** The tree key of the families node (as PoCoView's). */
 internal const val FAMILIES_KEY = "Families"
 
+/** The supergroup whose groups are shown without it (Manfred: a pointless extra level). */
+private const val FLAT_SUPERGROUP = "database"
+
 /** The n a family starts with. */
 private const val DEFAULT_FAMILY_N = 12
 
@@ -95,9 +104,9 @@ private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
 }
 
 /**
- * The bundled examples ([Examples]) as a tree: supergroups, their groups, each set a leaf; an open
- * supergroup or group starts with its description. The selected set shows its description, size, for
- * a list a chooser for the member, then its links and where its data is from. Then the families
+ * The bundled examples ([Examples]) as a tree: supergroups, their groups (by name, what they are
+ * behind an "i"; a group of one set is that set), each set a leaf. The selected set shows its
+ * size and for a list a chooser for the member; its description and sources behind an "i". Then the families
  * ([FAMILIES], generated for the chosen n), as in PoCoView. Load replaces the arrangement with it
  * (after "Save changes?", [AppState.leave]). The data is compiled in, so nothing has to load.
  */
@@ -132,35 +141,36 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         },
     ) {
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
-            FeedbackBox("Know an arrangement that belongs here, or have general feedback?")
-            Spacer(Modifier.height(4.dp))
-            LinkText(
-                "Most of the data is from the pseudocircles website", PSEUDOCIRCLES_WEBSITE,
-                MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(Modifier.height(4.dp))
-            // two levels: the supergroups, then their groups; an open node starts with what it is
+            // the supergroups, then their groups by name; the database's groups are on top (no level of
+            // their own), a group of one set is that set
             for (sg in Examples.supergroups) {
+                val flat = sg.id == FLAT_SUPERGROUP
                 val sgKey = treeKey(sg)
-                TreeHeader(sg.title, 0, sgKey in open, top = true) { ex.toggle(sgKey) }
-                HorizontalDivider()
-                if (sgKey !in open) continue
-                NodeIntro(sg.description, 0, "supergroup-info")
+                if (!flat) {
+                    TreeHeader(sg.title, 0, sgKey in open, top = true, info = sg.description, ex = ex, key = sgKey) { ex.toggle(sgKey) }
+                    HorizontalDivider()
+                    if (sgKey !in open) continue
+                }
+                val level = if (flat) 0 else 1
                 for (group in Examples.groupsIn(sg)) {
+                    val sets = Examples.inGroup(group)
+                    val single = sets.size == 1
                     val gKey = treeKey(group)
-                    TreeHeader(group.title, 1, gKey in open) { ex.toggle(gKey) }
-                    HorizontalDivider(Modifier.padding(start = INDENT))
-                    if (gKey !in open) continue
-                    NodeIntro(group.description, 1, "group-info")
-                    for (set in Examples.inGroup(group)) {
+                    if (!single) {
+                        TreeHeader(group.title, level, gKey in open, top = flat, info = group.description, ex = ex, key = gKey) { ex.toggle(gKey) }
+                        HorizontalDivider(Modifier.padding(start = INDENT * level))
+                        if (gKey !in open) continue
+                    }
+                    val depth = if (single) level else level + 1
+                    for (set in sets) {
                         val choice = ExampleChoice.Single(set)
-                        TreeLeaf(leafLabel(set), 2, ex.selected == choice) {
+                        TreeLeaf(leafLabel(set), depth, ex.selected == choice) {
                             // the same leaf again keeps its (maybe invalid) number field
                             if (ex.selected != choice) indexError = false
                             ex.selected = choice
                         }
                         if (ex.selected == choice) key(set.name) {
-                            ExampleDetails(state, set, ex.indexOf(set), 2) { i ->
+                            ExampleDetails(state, ex, set, ex.indexOf(set), depth) { i ->
                                 if (i != null) ex.index[set.name] = i
                                 indexError = i == null
                             }
@@ -171,7 +181,6 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open, top = true) { ex.toggle(FAMILIES_KEY) }
             HorizontalDivider()
             if (FAMILIES_KEY in open) {
-                NodeIntro("Constructions, generated for the n you choose.", 0, "families-info")
                 for (f in FAMILIES) {
                     val choice = ExampleChoice.Family(f)
                     TreeLeaf(f.name, 1, ex.selected == choice) {
@@ -179,30 +188,22 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         ex.selected = choice
                     }
                     if (ex.selected == choice) key(f.id) {
-                        FamilyDetails(state, f, ex.nOf(f), 1) { n ->
+                        FamilyDetails(state, ex, f, ex.nOf(f), 1) { n ->
                             if (n != null) ex.familyN[f.id] = n
                             indexError = n == null
                         }
                     }
                 }
             }
+            // what there is first, feedback last
+            Spacer(Modifier.height(8.dp))
+            FeedbackBox("Know an arrangement that belongs here, or have general feedback?")
         }
     }
 }
 
 /** The text of a leaf: the label and, for a list, how many arrangements it has. */
 internal fun leafLabel(set: ExampleSet): String = if (set.size == 1) set.label else "${set.label} (${set.size})"
-
-/** The description of an open supergroup or group at [depth], above its children (nothing if it has none). */
-@Composable
-private fun NodeIntro(description: String?, depth: Int, tag: String) {
-    if (description == null) return
-    Text(
-        description,
-        Modifier.padding(start = INDENT * (depth + 1) + 8.dp, bottom = 4.dp).testTag(tag),
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
 
 /** Indentation per tree level. */
 private val INDENT = 16.dp
@@ -212,7 +213,10 @@ private val INDENT = 16.dp
  * A supergroup ([top]) has the larger title font.
  */
 @Composable
-private fun TreeHeader(label: String, depth: Int, open: Boolean, top: Boolean = false, onToggle: () -> Unit) {
+private fun TreeHeader(
+    label: String, depth: Int, open: Boolean, top: Boolean = false,
+    info: String? = null, ex: ExamplesState? = null, key: String = label, onToggle: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().clickable { onToggle() }.padding(start = INDENT * depth).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -224,6 +228,10 @@ private fun TreeHeader(label: String, depth: Int, open: Boolean, top: Boolean = 
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 8.dp),
         )
+        if (info != null && ex != null) InfoIcon("node-$key") { ex.toggleInfo(key) }
+    }
+    if (info != null && ex != null && key in ex.info) {
+        Text(info, Modifier.padding(start = INDENT * (depth + 1) + 8.dp, bottom = 4.dp).testTag("node-info"), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -266,22 +274,20 @@ private fun TreeLeaf(name: String, depth: Int, selected: Boolean, onSelect: () -
 }
 
 /**
- * The info of the selected set: description, n and the number of arrangements (for a list the member
- * number, typed or with − and +), then its links (website pages, papers) and where its data is from:
- * what it is comes before who made it. [onIndex] gets the 0-based member, or null while the typed number is
- * invalid.
+ * The info of the selected set: n and the number of arrangements (for a list the member number, typed
+ * or with − and +); its description, links and where its data is from behind the "i". [onIndex]
+ * gets the 0-based member, or null while the typed number is invalid.
  */
 @Composable
-private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: Int, onIndex: (Int?) -> Unit) {
+private fun ExampleDetails(state: AppState, ex: ExamplesState, set: ExampleSet, index: Int, depth: Int, onIndex: (Int?) -> Unit) {
     Column(
         Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("example-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(set.description, style = MaterialTheme.typography.bodySmall)
-        Text(
-            "n = ${set.n}, " + if (set.size == 1) "1 arrangement" else "${set.size} arrangements",
-            style = MaterialTheme.typography.bodySmall,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("n = ${set.n}, " + if (set.size == 1) "1 arrangement" else "${set.size} arrangements", style = MaterialTheme.typography.bodySmall)
+            InfoIcon("set") { ex.toggleInfo(set.name) }
+        }
         if (set.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CompactNumberField(
                 state, (index + 1).toString(), { it.toIntOrNull()?.takeIf { i -> i in 1..set.size } },
@@ -290,27 +296,29 @@ private fun ExampleDetails(state: AppState, set: ExampleSet, index: Int, depth: 
             ) { i -> onIndex(i?.minus(1)) }
             Text("of ${set.size}", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
         }
-        Column(Modifier.testTag("example-links"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // behind the "i": what it is and where it is from (links, the data file)
+        if (set.name in ex.info) Column(Modifier.testTag("example-more"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(set.description, style = MaterialTheme.typography.bodySmall)
             for (link in set.links) LinkText(link.title, link.url, MaterialTheme.typography.labelSmall)
+            Text(set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences", style = MaterialTheme.typography.labelSmall)
         }
-        Text(
-            set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences",
-            style = MaterialTheme.typography.labelSmall,
-        )
     }
 }
 
 /**
- * The info of the selected family (as PoCoView's): description, n (typed or with − and +), then its
- * references. [onN] gets n, or null while the typed number is not in the family's range.
+ * The info of the selected family (as PoCoView's): description and n (typed or with − and +), its
+ * references behind the "i". [onN] gets n, or null while the typed number is not in the family's range.
  */
 @Composable
-private fun FamilyDetails(state: AppState, f: ArrangementFamily, n: Int, depth: Int, onN: (Int?) -> Unit) {
+private fun FamilyDetails(state: AppState, ex: ExamplesState, f: ArrangementFamily, n: Int, depth: Int, onN: (Int?) -> Unit) {
     Column(
         Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("family-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(f.description, style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(f.description, style = MaterialTheme.typography.bodySmall)
+            if (f.references.isNotEmpty()) InfoIcon("family") { ex.toggleInfo(f.id) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("n =", Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
             CompactNumberField(
@@ -319,7 +327,8 @@ private fun FamilyDetails(state: AppState, f: ArrangementFamily, n: Int, depth: 
                 Steppers({ onN(n - 1) }, n > f.minN, { onN(n + 1) }, n < f.maxN),
             ) { onN(it) }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // behind the "i": the references
+        if (f.id in ex.info) Column(Modifier.testTag("family-more"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (link in f.references) LinkText(link.title, link.url, MaterialTheme.typography.labelSmall)
         }
     }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.moveTo
 import androidx.compose.ui.test.onNodeWithTag
@@ -89,13 +90,13 @@ class CanvasInteractionUiTest {
         // within 10 px of the dot
         onNodeWithTag("canvas").performMouseInput { click(view.toScreen(at) + Offset(6f, 0f)) }
         waitForIdle()
-        // no longer intersecting: the notice, then the collapse in model 2
-        onNodeWithText(modelDialogText(ModelDialog.Fallback {})).assertExists()
-        onNodeWithText("Don't show again").assertExists()
-        assertEquals(nonKrupp, s.arrangement)
-        onNodeWithTag("model-dialog-ok").performClick()
-        waitForIdle()
+        // no longer intersecting: the collapse in model 2, and the notice bar says why (no dialog)
+        onNodeWithTag("notice-text").assertTextEquals(MODEL1_NOTICE)
         assertEquals(nonKrupp.digonCollapse(f), s.arrangement)
+        onNodeWithTag("notice-dont-show").performClick()
+        waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+        assertTrue(s.model1FallbackOff)
         assertEquals("Collapsed a digon", s.status?.text)
         assertEquals(DrawModel.MODEL2, s.model)
         assertEquals(DrawModel.MODEL2, s.preferredModel)
@@ -203,8 +204,10 @@ class CanvasInteractionUiTest {
         onNodeWithTag("canvas").performMouseInput { moveTo(Offset(4f, 4f)); moveTo(Offset(5f, 5f)) }
         waitForIdle()
         assertEquals(s.outerFace, s.hoverFace)
-        // a tap (no mouse move) opens Help (here the opening dialog also sends the canvas an Exit)
-        onNodeWithTag("info-visualization").performTouchInput { click() }
+        // a tap (no mouse move) opens a dialog (here the opening dialog also sends the canvas an Exit)
+        onNodeWithTag("menu-Help").performTouchInput { click() }
+        waitForIdle()
+        onNodeWithText("${HelpPage.VISUALIZATION.title}...").performTouchInput { click() }
         waitForIdle()
         assertNull(s.hoverFace)
         // a hover left over while the dialog is open is dropped when it closes

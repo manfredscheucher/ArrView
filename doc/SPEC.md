@@ -2,6 +2,74 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-05: Model 1 for 3-connected arrangements, notices instead of dialogs, Examples trimmed
+
+### Request (Manfred, via the coordinator)
+
+Model 1 whenever its graph is 3-connected (not only intersecting); when it is not (or no longer)
+given, switch to model 2 and say so ("Model 1 needs a 3-connected graph (always the case for
+intersecting arrangements, only for some connected ones); switched to model 2") with "Don't show
+again"; as a safety net, a model 1 drawing that fails the curve check is never shown. Fewer dialogs:
+a slim non-modal notice bar above the canvas (close, "Don't show again") for everything that is only
+information; dialogs only for data loss or real decisions. Examples: no pointless levels, groups by
+name without description lines, external links out (Help "Further reading"), expert info behind a
+small "i" that expands inline. Short Help texts. Selecting an example computes nothing.
+
+### Done
+
+- Papers (Triangles and drawings, arXiv 1708.06449, Sec. 4; On circularizability, arXiv 1712.02149,
+  Sec. 8): the dual graph of an intersecting arrangement with every digon vertex replaced by an edge
+  is 3-connected. Model 1 embeds the dual of that graph: the primal graph with the two arcs of a
+  digon as one edge. `Arrangement.primalIsThreeConnected` checks that this graph is simple and
+  3-connected (`isThreeConnected` in Graphs.kt, O(V(V+E))); `hasModel1` = a face with 3 or more sides
+  and (intersecting or that). Intersecting arrangements skip the check (the paper's guarantee).
+- Measured on all connected, not intersecting bundled arrangements up to n = 6 (745 with a face of
+  3+ sides): 26 draw wrong in model 1 (CurveCheck); the primal check, the digon-merged primal check
+  and the paper's reduced dual check all accept the same 573 and exclude 25 of the 26. The one left,
+  n5-connected-all #564, is 3-connected, but the B-splines miss each other where a crossing sits at a
+  corner of a circle with 4 crossings (curves 1-5, 2-5 have no contact). It draws cleanly with 4 of
+  its other outer faces. Not a routing bug in the port (the curve construction is draw7.sage's), so
+  the safety net handles it: AppState runs `CurveCheck` (moved from the tests to commonMain) on every
+  model 1 drawing (`CurveCheck.model1Defects`: without a digon's curves crossing near their shared
+  piece, which draw7.sage draws so too); a failing one is not shown, the arrangement is remembered as
+  without model 1 for this session (with any outer face, though #564 draws cleanly with 4 others:
+  kept simple) and the view switches to model 2 with the notice (Manfred's wording, also here, where
+  the graph is 3-connected). An intersecting arrangement is checked only up to n = 12: the check
+  takes 1.6 s for n = 24 and 23 s for n = 42, and none of 802 bundled intersecting ones up to n = 6
+  fails.
+- `NoticeBar` (short text, wrapped, never cut; "Don't show again"; a drawn x, no glyph; the buttons
+  take no focus, so the keys keep working) above the canvas, above the insert bar. It replaces
+  the model 1 dialogs (Confirm with Cancel, NotIntersecting, Fallback) and the "N arrangements loaded"
+  dialog. Choosing model 1 switches at once ("Model 1 is the legacy view." notice); a change to an
+  arrangement without model 1 happens at once (no waiting for OK). Prefs unchanged
+  (`model1Confirm`, `model1Fallback`, `setsNotice`); Reset to defaults turns all three back on.
+  Notices queue (one shown at a time); a newer state drops stale ones (the legacy notice when model 2
+  is drawn, the sets notice after a load of one arrangement).
+- Settings > Visualization: Model 1 is a disabled entry "(needs a 3-connected graph)" when it cannot
+  show the arrangement; its (i) and the Layout (i) expand inline (`InfoLabel`), no Help dialog.
+- Dialog audit: kept Save changes? (data loss), Import / Export / Save file / Examples / Help /
+  About (opened by the user), the error dialog (a failed action) and the Welcome dialog (first start,
+  can be turned off). Removed: the three model dialogs and the sets dialog.
+- Examples: the Database groups are on top (no "Database" level); groups by name, their description
+  behind an "i" (inline); a group of one set is that set; a set's links and data source, a family's
+  references behind an "i" next to its count / description; the feedback box last; the website line
+  moved to Help > Further reading (website and the two papers, one line each). Selecting computes
+  nothing (no decoding or generating before Load; checked by reading the code).
+- Number inputs: ArrView already uses the ktoy compact field (`CompactNumberField`), no change.
+- Tests: `Model1ConnectivityTest` (3-connectivity of small graphs and 400 random ones against
+  removing every one or two vertices; all intersecting n = 3..5 pass; the
+  chain fails; 6 of the 13 non-intersecting n4-connected-all; #564 passes), `Model1ConnectedSweepTest`
+  (573 drawn, only #564 fails the curve check), AppStateTest (notices, Don't show again remembered,
+  connected 3-connected arrangement in model 1, #564 falls back), the UI tests for the notice bar and
+  the Examples tree.
+
+### Open
+
+- #564's root cause (B-spline corners) is not fixed; the safety net hides it.
+- The Welcome dialog stays modal (first start, can be turned off): to confirm with Manfred.
+- Examples order unchanged (Great pseudocircles first): which group is "most basic" is Manfred's call.
+- Model 1 for intersecting n > 12 is not checked (cost).
+
 ## 2026-12-05: Insert mode chords avoid the circle numbers, fewer kinks
 
 ### Request (via the coordinator; Manfred delegated these usability decisions)

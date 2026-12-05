@@ -113,10 +113,12 @@ class EditingSessionTest {
     @Test
     fun theModelAfterEditsAndBackWithUndo() {
         val s = state()
-        // an arrangement with a triangle whose flip keeps a digon
+        // an arrangement with a triangle whose flip keeps a digon, whose collapse has no model 1
         val set = Examples.byName("n4-intersecting-all")!!
         val (arr, t) = (0 until set.size).map(set::arrangement).firstNotNullOf { a ->
-            a.faces.indices.firstOrNull { a.faces[it].size == 3 && a.triangleFlip(it).digonCount > 0 }?.let { a to it }
+            a.faces.indices.firstOrNull {
+                a.faces[it].size == 3 && a.triangleFlip(it).let { b -> b.digonCount > 0 && !b.digonCollapse(b.faces.indices.first { f -> b.faces[f].size == 2 })!!.hasModel1 }
+            }?.let { a to it }
         }
         s.load("n4", arr)
         s.changeModel(DrawModel.MODEL2)
@@ -126,13 +128,11 @@ class EditingSessionTest {
         s.changeModel(DrawModel.MODEL1)
         s.settle()
         assertEquals(DrawModel.MODEL1, s.currentDrawing?.model)
-        // a collapse leaves model 1 (not intersecting): after OK in the notice model 2 is chosen,
-        // and stays after undo
+        // a collapse leaves model 1 (not intersecting, not 3-connected): model 2 is chosen at once,
+        // with the notice, and stays after undo
         val before = s.arrangement
         s.collapseDigon(s.arrangement.faces.indices.first { s.arrangement.faces[it].size == 2 })
-        assertTrue(s.modelDialog is ModelDialog.Fallback)
-        assertEquals(before, s.arrangement, "the collapse waits for OK")
-        s.confirmModelDialog()
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
         s.settle()
         assertEquals(DrawModel.MODEL2, s.currentDrawing?.model)
         assertEquals(DrawModel.MODEL2, s.preferredModel)

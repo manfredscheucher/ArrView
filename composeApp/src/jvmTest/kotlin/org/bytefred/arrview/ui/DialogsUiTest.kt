@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -43,7 +44,8 @@ class DialogsUiTest {
         onNodeWithText("Interesting arrangements, ideas or general feedback?").assertIsDisplayed()
         onNodeWithText("Don't show again").performClick()
         onNodeWithText("Examples").performClick()
-        onNodeWithText("Database").assertIsDisplayed()
+        // the database's groups on top
+        onNodeWithText("Great pseudocircles").assertIsDisplayed()
         assertEquals("off", loadPref(WELCOME_PREF))
     }
 
@@ -54,7 +56,6 @@ class DialogsUiTest {
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
         onNodeWithText("Load").assertIsNotEnabled()
-        onNodeWithText("Database").performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("Intersecting, n = 4 (8)").performScrollTo().performClick()
         onNodeWithText("n = 4, 8 arrangements").performScrollTo().assertIsDisplayed()
@@ -77,10 +78,12 @@ class DialogsUiTest {
         assertEquals("n4-intersecting-all · set 5/8", s.title)
         assertEquals(set.arrangement(4), s.arrangement)
         // the notice after loading several arrangements; "Don't show again" turns it off
-        onNodeWithText("8 arrangements loaded").assertExists()
-        onNodeWithText("Don't show again").performClick()
-        onNodeWithText("OK").performClick()
+        // the notice bar (no dialog); Don't show again is remembered
+        onNodeWithTag("notice-text").assertTextEquals(setsNotice(8))
+        onNodeWithTag("notice-dont-show").performClick()
         waitForIdle()
+        onNodeWithTag("notice-bar").assertDoesNotExist()
+        runOnIdle { s.saveDisplayPrefs() }
         assertEquals("off", loadPref(SETS_NOTICE_PREF))
         // the dialog is as it was left
         onNodeWithTag("menu-Arrangement").performClick()
@@ -95,7 +98,6 @@ class DialogsUiTest {
         runOnIdle { s.flipSomeTriangle() }
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
-        onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Great pseudocircles").performScrollTo().performClick()
         onNodeWithText("Great, n = 3").performScrollTo().performClick()
         onNodeWithText("Load").performClick()

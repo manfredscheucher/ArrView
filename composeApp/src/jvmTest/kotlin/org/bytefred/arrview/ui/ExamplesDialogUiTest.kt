@@ -21,10 +21,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.bytefred.arrview.core.ExampleGroup
+import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.MinTrianglesFamily
-import kotlin.test.assertNotNull
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,10 +53,16 @@ class ExamplesDialogUiTest {
 
     private fun ComposeUiTest.click(text: String) = onNodeWithText(text).performScrollTo().performClick()
 
-    /** Opens the supergroup of [group] and then [group] (both collapsed before). */
+    /** Whether the tree shows [sg] (the database's groups are on top, without it). */
+    private fun shown(sg: ExampleSupergroup) = sg.id != "database"
+
+    /** Whether the tree shows [group] as a node (a group of one set is that set). */
+    private fun shown(group: ExampleGroup) = Examples.inGroup(group).size > 1
+
+    /** Opens the supergroup of [group] and then [group] where the tree has them (collapsed before). */
     private fun ComposeUiTest.openGroup(group: ExampleGroup) {
-        click(group.supergroup.title)
-        click(group.title)
+        if (shown(group.supergroup)) click(group.supergroup.title)
+        if (shown(group)) click(group.title)
     }
 
     @Test
@@ -69,10 +75,13 @@ class ExamplesDialogUiTest {
             for ((k, set) in sets.withIndex()) {
                 openExamples()
                 // supergroups and groups stay expanded between openings
-                if (group == Examples.groupsIn(group.supergroup).first() && k == 0) click(group.supergroup.title)
-                if (k == 0) click(group.title)
+                if (shown(group.supergroup) && group == Examples.groupsIn(group.supergroup).first() && k == 0) click(group.supergroup.title)
+                if (k == 0 && shown(group)) click(group.title)
                 click(leafLabel(set))
                 onNodeWithText(leafLabel(set)).assertIsSelected()
+                // what it is: behind the "i"
+                onNodeWithText(set.description).assertDoesNotExist()
+                onNodeWithTag("info-set").performScrollTo().performClick()
                 onNodeWithText(set.description).assertExists()
                 val index = if (set.size == 1) {
                     // a single arrangement: only the note, no number selection
@@ -143,64 +152,55 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun supergroupsAndGroupsWithDescriptionsLinksAndTheInfoArea() = runComposeUiTest {
+    fun theTreeShowsGroupsByNameWithoutDescriptionsOrLinks() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
-        onNodeWithText("Most of the data is from the pseudocircles website").assertExists()
-        // the supergroups, all collapsed: no groups, no descriptions, no leaves
-        for (sg in Examples.supergroups) onNodeWithText(sg.title).assertExists()
-        for (g in Examples.groups) onNodeWithText(g.title).assertDoesNotExist()
-        onNodeWithTag("supergroup-info").assertDoesNotExist()
-        onNodeWithTag("group-info").assertDoesNotExist()
-        // an open supergroup shows what it is, then its groups (collapsed); no links above a set
-        val linkTitles = Examples.sets.flatMap { it.links }.map { it.title }.toSet()
-        for (sg in Examples.supergroups) {
-            click(sg.title)
-            sg.description?.let { onNodeWithText(it).assertExists() }
-            for (g in Examples.groupsIn(sg)) {
-                onNodeWithText(g.title).assertExists()
-                // an open group: its description, its sets
-                click(g.title)
-                g.description?.let { onNodeWithText(it).assertExists() }
-                for (title in linkTitles) onAllNodesWithText(title).assertCountEquals(0)
-                for (set in Examples.inGroup(g)) onNodeWithText(leafLabel(set)).assertExists()
-                click(g.title)
-                for (set in Examples.inGroup(g)) onNodeWithText(leafLabel(set)).assertDoesNotExist()
-            }
-            click(sg.title)
+        // on top: the database's groups (no "Database" level), the other supergroups, Families
+        assertFalse(shown(Examples.supergroup("database")))
+        onNodeWithText(Examples.supergroup("database").title).assertDoesNotExist()
+        for (g in Examples.groupsIn(Examples.supergroup("database"))) onNodeWithText(g.title).assertExists()
+        for (sg in Examples.supergroups.filter(::shown)) {
+            onNodeWithText(sg.title).assertExists()
             for (g in Examples.groupsIn(sg)) onNodeWithText(g.title).assertDoesNotExist()
         }
-        // a single arrangement: the note "1 arrangement", no number selection, where its data is from
-        openGroup(Examples.group("nonr-5"))
+        // no descriptions and no external links anywhere in the tree
+        val descriptions = (Examples.supergroups.mapNotNull { it.description } + Examples.groups.mapNotNull { it.description }).toSet()
+        val links = Examples.sets.flatMap { it.links }.map { it.title }.toSet()
+        for (sg in Examples.supergroups.filter(::shown)) click(sg.title)
+        for (g in Examples.groups.filter(::shown)) {
+            click(g.title)
+            for (set in Examples.inGroup(g)) onNodeWithText(leafLabel(set)).assertExists()
+        }
+        for (text in descriptions + links) onAllNodesWithText(text).assertCountEquals(0)
+        // what a group is: behind its "i", inline
+        val g = Examples.group("intersecting")
+        onNodeWithTag("info-node-${treeKey(g)}").performScrollTo().performClick()
+        onNodeWithText(g.description!!).assertExists()
+        onNodeWithText("Most of the data is from the pseudocircles website").assertDoesNotExist()
+        // a group of one set is that set: the Pappus one directly under Non-circularizable
+        assertFalse(shown(Examples.group("nonr-9-great")))
+        onNodeWithText(Examples.group("nonr-9-great").title).assertDoesNotExist()
+        click("n = 9, great, non-Pappus")
+        // where it is from: behind the "i"
+        onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertDoesNotExist()
+        onNodeWithTag("info-set").performScrollTo().performClick()
+        onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertExists()
+        // a single arrangement: "1 arrangement", no number selection, where its data is from
         val nonr = Examples.byName("n5-intersecting-nonr-1")!!
         click(nonr.label)
-        onNodeWithText(nonr.description).assertExists()
         onNodeWithText("n = 5, 1 arrangement").assertExists()
         onNodeWithTag("example-index").assertDoesNotExist()
+        onNodeWithTag("info-set").performScrollTo().performClick()
+        onNodeWithText(nonr.description).assertExists()
         onNodeWithText("Data: website/arrangements/nomorecircles/connected/n5_nonr_number1_intersecting.mod2s6").assertExists()
-        // all its links, once each
         for (link in nonr.links) onAllNodesWithText(link.title).assertCountEquals(1)
-        // from the computations: the Pappus one has no website page
-        click(Examples.group("nonr-9-great").title)
-        click("n = 9, great, non-Pappus")
-        onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertExists()
-        // a list of the database: the count in the label, the chooser
-        openGroup(Examples.group("intersecting"))
+        // a list: the count in the label, the chooser
         click("Intersecting, n = 4 (8)")
         onNodeWithText("n = 4, 8 arrangements").assertExists()
         onNodeWithTag("example-index").assertExists()
-        // the new connected digon-free sets (Table 1 of On Circularizability: 1, 3, 30)
-        click(Examples.group("connected-digonfree").title)
         click("Connected digon-free, n = 5 (30)")
         onNodeWithText("n = 5, 30 arrangements").assertExists()
-        // a colored one; Koester's arrangement is with them
-        openGroup(Examples.group("colorings"))
-        click("n = 6, no. 2")
-        for (link in Examples.byName("n6-digonfree-triangle-saturated-2")!!.links) onAllNodesWithText(link.title).assertCountEquals(1)
-        click("n = 7, Koester")
-        onNodeWithText("n = 7, 1 arrangement").assertExists()
-        onNodeWithText("Data: computations/biconnected_results/n8_koester.enc").assertExists()
     }
 
     @Test
@@ -210,11 +210,11 @@ class ExamplesDialogUiTest {
         val load = onNodeWithText("Load")
         openExamples()
         load.assertIsNotEnabled()
-        val database = Examples.supergroup("database")
-        val group = Examples.group("connected-digonfree")
-        val set = assertNotNull(Examples.byName("n4-connected-digonfree-all"))
+        val supergroup = Examples.supergroup("combinatorial")
+        val group = Examples.group("max-digons")
+        val set = Examples.inGroup(group).first()
         // expand the supergroup, then the group, select a set
-        click(database.title)
+        click(supergroup.title)
         click(group.title)
         click(leafLabel(set))
         onNodeWithText(leafLabel(set)).assertIsSelected()
@@ -226,11 +226,11 @@ class ExamplesDialogUiTest {
         click(Examples.supergroup("constructions").title)
         load.assertIsEnabled()
         // collapsing the supergroup that holds it clears it; the group stays open inside
-        click(database.title)
+        click(supergroup.title)
         onNodeWithText(group.title).assertDoesNotExist()
         load.assertIsNotEnabled()
         assertNull(s.examples.selected)
-        click(database.title)
+        click(supergroup.title)
         onNodeWithText(leafLabel(set)).assertIsNotSelected()
         // select again, collapse the group: cleared too
         click(leafLabel(set))
@@ -243,7 +243,7 @@ class ExamplesDialogUiTest {
         load.performClick()
         waitForIdle()
         assertEquals(set.name, s.name)
-        assertEquals(3, s.arrangementSet.size)
+        assertEquals(set.size, s.arrangementSet.size)
         assertEquals(set.arrangement(0), s.arrangement)
         onNodeWithTag("big-dialog").assertDoesNotExist()
         // reopened: the tree and the selection as left
@@ -305,7 +305,11 @@ class ExamplesDialogUiTest {
             click(f.name)
             onNodeWithText(f.name).assertIsSelected()
             onNodeWithText(f.description).assertExists()
-            for (link in f.references) onNodeWithText(link.title).assertExists()
+            if (k == 0 && n == f.minN) {
+                for (link in f.references) onNodeWithText(link.title).assertDoesNotExist()
+                onNodeWithTag("info-family").performClick()
+                for (link in f.references) onNodeWithText(link.title).assertExists()
+            }
             val field = onNodeWithTag("family-n").performScrollTo()
             // out of range: a hint and no Load
             for (bad in listOf("${f.minN - 1}", "${f.maxN + 1}", "-3", "abc", "")) {
@@ -331,9 +335,9 @@ class ExamplesDialogUiTest {
         click(FAMILIES_KEY)
         click(f.name)
         // − and + step n within the range
-        onNodeWithText("−").performClick()
-        onNodeWithText("+").performClick()
-        onNodeWithText("+").performClick()
+        onNodeWithText("−").performScrollTo().performClick()
+        onNodeWithText("+").performScrollTo().performClick()
+        onNodeWithText("+").performScrollTo().performClick()
         assertEquals(13, s.examples.nOf(f))
         load.assertIsEnabled()
         // selecting a set deselects the family
@@ -376,20 +380,21 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun setDetailsShowWhatItIsBeforeItsLinks() = runComposeUiTest {
+    fun setDetailsShowWhatItIsBeforeWhereItIsFrom() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
         openGroup(Examples.group("intersecting"))
         val set = Examples.byName("n4-intersecting-all")!!
         click(leafLabel(set))
-        // description, n and count, the member chooser, then the links, then where the data is from
+        // n and count, the member chooser, then (behind the "i") the description, links and where the data is from
+        for (link in set.links) onNodeWithText(link.title).assertDoesNotExist()
+        onNodeWithTag("info-set").performClick()
         fun top(node: SemanticsNodeInteraction) = node.getBoundsInRoot().top
         val order = listOf(
-            onNodeWithText(set.description),
             onNodeWithText("n = 4, 8 arrangements"),
             onNodeWithTag("example-index"),
-            onNodeWithTag("example-links"),
+            onNodeWithText(set.description),
             onNodeWithText("Data: ${set.source}"),
         ).map(::top)
         assertEquals(order.sorted(), order)
