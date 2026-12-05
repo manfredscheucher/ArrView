@@ -10,6 +10,13 @@ import kotlin.test.assertTrue
 
 /** The picture of a pseudocircle being threaded in ([InsertionPicture]): where the canvas draws it and what a click picks. */
 class InsertionPictureTest {
+    private companion object {
+        /** Canvas width (pixels) the label tests assume the drawing fills, and the label's offset and radius on it. */
+        const val CANVAS = 700.0
+        const val LABEL_OFFSET = 14.0
+        const val LABEL_RADIUS = 10.0
+    }
+
     private fun drawing(arr: Arrangement, model: DrawModel = DrawModel.MODEL2): Drawing =
         ArrangementLayout(arr, model, arr.defaultOuterFace(model)).layout(LayoutSettings())
 
@@ -123,19 +130,25 @@ class InsertionPictureTest {
         return dirs.zipWithNext { u, v -> abs(atan2(u.x * v.y - u.y * v.x, u.dot(v))) }.maxOrNull() ?: 0.0
     }
 
+    /** A random closed walk from a random start on [arr], with random click points (fractions along the arcs). */
+    private fun randomWalk(arr: Arrangement, random: Random): Pair<CircleInsertion, List<Double>> {
+        var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+        val at = mutableListOf(random.nextDouble())
+        while (!ins.isClosed) {
+            val move = ins.candidates.random(random)
+            if (move is InsertionMove.Cross) at += InsertionPicture.place(ins, at, move, random.nextDouble())
+            ins = ins.step(move)
+        }
+        return ins to at
+    }
+
     /** Random closed sessions on the examples in model 2, every chord with its face. */
     private fun sessions(seed: Int, perArrangement: Int): List<Triple<Drawing, InsertionPicture, List<Int>>> {
         val random = Random(seed)
         return (examples + ThreeCircles.nonKrupp.removeCircle(0)!!).flatMap { arr ->
             val d = drawing(arr)
             List(perArrangement) {
-                var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
-                val at = mutableListOf(random.nextDouble())
-                while (!ins.isClosed) {
-                    val move = ins.candidates.random(random)
-                    if (move is InsertionMove.Cross) at += InsertionPicture.place(ins, at, move, random.nextDouble())
-                    ins = ins.step(move)
-                }
+                val (ins, at) = randomWalk(arr, random)
                 val pts = ins.points
                 val faces = (1 until pts.size).map { arr.faceOfDart[pts[it].dart] } + arr.faceOfDart[pts[0].dart]
                 Triple(d, InsertionPicture(d, ins, at), faces)
@@ -171,6 +184,110 @@ class InsertionPictureTest {
         // (the old radial chords had Z turns of 120 degrees and more)
         assertTrue(worstTurn < PI / 3, "sharpest turn ${worstTurn * 180 / PI} degrees")
         assertTrue(worstClearance > 0.1, "closest to the boundary: $worstClearance inradii")
+    }
+
+    /**
+     * The sharpest corner (radians) of [line] as seen at [step]: the turn between consecutive pieces
+     * of [step] length along it, not counting the first and last [skip] (where it leaves its ends).
+     */
+    private fun corner(line: List<Point>, step: Double, skip: Double): Double {
+        val total = line.zipWithNext { a, b -> (b - a).length }.sum()
+        val at = generateSequence(skip) { it + step }.takeWhile { it <= total - skip }.map { InsertionPicture.along(line, it / total) }.toList()
+        val dirs = at.zipWithNext { a, b -> b - a }
+        return dirs.zipWithNext { u, v -> abs(atan2(u.x * v.y - u.y * v.x, u.dot(v))) }.maxOrNull() ?: 0.0
+    }
+
+    @Test
+    fun sharpCornersAreRare() {
+        // random walks over small arrangements and a sample of n = 5, also in the outer face; corners
+        // as seen at 2 pixels on a 700 pixel canvas, not within 7 pixels of a chord's ends
+        val random = Random(23)
+        val five = Examples.byName("n5-connected-all")!!.let { s -> (0 until s.size step 82).map(s::arrangement) }
+        var chords = 0
+        var sharp = 0
+        var worst = 0.0
+        for (arr in examples + five) {
+            val d = drawing(arr)
+            val size = maxOf(d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1])
+            repeat(4) {
+                val (ins, at) = randomWalk(arr, random)
+                for (chord in InsertionPicture(d, ins, at, labels = labelDiscs(d)).chords) {
+                    val turn = corner(chord, 2 * size / CANVAS, 7 * size / CANVAS)
+                    worst = maxOf(worst, turn)
+                    if (turn > PI / 4) sharp++
+                    chords++
+                }
+            }
+        }
+        println("$chords chords, $sharp with a corner over 45 degrees, the sharpest ${worst * 180 / PI} degrees")
+        assertTrue(chords > 500)
+        // (14 of 506 before the points of the chords were spread evenly now and then, 2 after: tight
+        // U-turns of a few pixels between close ends)
+        assertTrue(sharp * 150 <= chords, "$sharp of $chords chords with a corner over 45 degrees")
+    }
+
+    /**
+     * The label discs of [d] as on a canvas showing it [CANVAS] pixels wide: one digit numbers
+     * [LABEL_OFFSET] pixels off their curve, [LABEL_RADIUS] pixels around.
+     */
+    private fun labelDiscs(d: Drawing): List<InsertionPicture.Disc> {
+        val size = maxOf(d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1])
+        return InsertionPicture.labelDiscs(d, CANVAS / size, LABEL_OFFSET, List(d.arrangement.n) { LABEL_RADIUS })
+    }
+
+    /** The chord segments of [pic] that run through one of [discs], not counting those within two radii of the chord's ends. */
+    private fun throughLabels(pic: InsertionPicture, discs: List<InsertionPicture.Disc>): Int = pic.chords.sumOf { chord ->
+        discs.sumOf { (center, radius) ->
+            chord.zipWithNext().count { (p, q) ->
+                Drawing.distanceToSegment(center, p, q) < radius &&
+                    minOf((p - chord.first()).length, (p - chord.last()).length) > 2 * radius
+            }
+        }
+    }
+
+    @Test
+    fun chordsKeepOutOfTheCircleNumbers() {
+        val random = Random(17)
+        var without = 0
+        var with = 0
+        var crossing = 0
+        for (arr in examples) {
+            val d = drawing(arr)
+            val discs = labelDiscs(d)
+            repeat(3) {
+                val (ins, at) = randomWalk(arr, random)
+                val plain = InsertionPicture(d, ins, at)
+                val pic = InsertionPicture(d, ins, at, labels = discs)
+                if (it == 0) {
+                    // a picture with other labels lends no chords, one with the same labels all
+                    assertEquals(pic.chords, InsertionPicture(d, ins, at, reuse = plain, labels = discs).chords)
+                    val again = InsertionPicture(d, ins, at, reuse = pic, labels = discs)
+                    assertTrue(again.chords.indices.all { k -> again.chords[k] === pic.chords[k] })
+                }
+                // still inside their faces and apart
+                val eps = 1e-6 * (d.bounds[2] - d.bounds[0])
+                for (k in pic.chords.indices) for (l in k + 1 until pic.chords.size) crossing += crossings(pic.chords[k], pic.chords[l], pic.points, eps)
+                for (chord in pic.chords) for (arc in d.arcLines) crossing += crossings(chord, arc, pic.points, eps)
+                without += throughLabels(plain, discs)
+                with += throughLabels(pic, discs)
+            }
+        }
+        println("chord segments through labels: $without without, $with with the labels as obstacles")
+        assertEquals(0, crossing, "crossings of the chords with each other and the arcs")
+        assertTrue(without > 0, "the sessions should run over labels without obstacles")
+        assertTrue(with * 10 <= without, "with the labels as obstacles: $with segments through them, without: $without")
+    }
+
+    @Test
+    fun labelDiscsSitWhereTheCanvasDrawsTheNumbers() {
+        val d = drawing(ThreeCircles.krupp)
+        val discs = InsertionPicture.labelDiscs(d, 50.0, 14.0, listOf(10.0, 10.0, 12.0))
+        assertEquals(3, discs.size)
+        for ((c, disc) in discs.withIndex()) {
+            val (at, outward) = d.labels[c]
+            assertTrue((disc.center - (at + outward * (14.0 / 50))).length < 1e-12)
+        }
+        assertEquals(12.0 / 50, discs[2].radius, 1e-12)
     }
 
     @Test

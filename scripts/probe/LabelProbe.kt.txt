@@ -1,0 +1,78 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.RenderingHints
+import java.awt.geom.Ellipse2D
+import java.awt.geom.Path2D
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.random.Random
+import kotlin.test.Test
+
+/** Throwaway: chords running through label discs, with and without the labels as obstacles; renders some. */
+class LabelProbe {
+    private val out = "/private/tmp/claude-501/-Users-manfred-github-PoCoView/20fa1628-431a-44dc-89ed-6599ede76a4a/scratchpad"
+
+    @Test
+    fun labels() {
+        val examples: List<Arrangement> = listOf(
+            Arrangement.two(), ThreeCircles.krupp, ThreeCircles.nonKrupp, ThreeCircles.chain, Examples.start.arrangement(),
+        ) + Examples.byName("n4-connected-all")!!.let { s -> (0 until s.size step 7).map(s::arrangement) }
+        val random = Random(17)
+        var shots = 0
+        for (arr in examples) {
+            val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
+            val size = maxOf(d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1])
+            val discs = InsertionPicture.labelDiscs(d, 700 / size, 14.0, List(arr.n) { 10.0 })
+            repeat(8) {
+                var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+                val at = mutableListOf(random.nextDouble())
+                while (!ins.isClosed) {
+                    val move = ins.candidates.random(random)
+                    if (move is InsertionMove.Cross) at += InsertionPicture.place(ins, at, move, random.nextDouble())
+                    ins = ins.step(move)
+                }
+                val pic = InsertionPicture(d, ins, at, labels = discs)
+                val faces = (1 until ins.points.size).map { arr.faceOfDart[ins.points[it].dart] } + arr.faceOfDart[ins.points[0].dart]
+                var bad = 0
+                for ((ci, chord) in pic.chords.withIndex()) for ((center, radius) in discs) {
+                    val n = chord.zipWithNext().count { (p, q) -> Drawing.distanceToSegment(center, p, q) < radius && minOf((p - chord.first()).length, (p - chord.last()).length) > 2 * radius }
+                    if (n > 0) { bad += n; println("arr n=${arr.n} chord $ci outer=${faces[ci] == d.outerFace} segs=$n") }
+                }
+                if (bad > 0 && shots < 6) {
+                    render(d, pic, discs, "$out/label$shots.png")
+                    render(d, InsertionPicture(d, ins, at), discs, "$out/label${shots}_before.png")
+                    shots++
+                }
+            }
+        }
+    }
+
+    private fun render(d: Drawing, pic: InsertionPicture, discs: List<InsertionPicture.Disc>, file: String) {
+        val img = BufferedImage(900, 900, BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+        g.color = Color.WHITE; g.fillRect(0, 0, 900, 900)
+        val b = d.bounds
+        val sc = 700 / maxOf(b[2] - b[0], b[3] - b[1])
+        fun x(p: Point) = 100 + (p.x - b[0]) * sc
+        fun y(p: Point) = 800 - (p.y - b[1]) * sc
+        fun line(ps: List<Point>, c: Color, w: Float) {
+            val path = Path2D.Double(); path.moveTo(x(ps[0]), y(ps[0])); for (p in ps.drop(1)) path.lineTo(x(p), y(p))
+            g.color = c; g.stroke = BasicStroke(w); g.draw(path)
+        }
+        for (l in d.arcLines) line(l, Color.GRAY, 2f)
+        for ((i, disc) in discs.withIndex()) {
+            g.color = Color(255, 200, 200)
+            val r = disc.radius * sc
+            g.fill(Ellipse2D.Double(x(disc.center) - r, y(disc.center) - r, 2 * r, 2 * r))
+            g.color = Color.BLACK
+            g.drawString("${i + 1}", x(disc.center).toFloat() - 4, y(disc.center).toFloat() + 5)
+        }
+        for (c in pic.chords) line(c, Color.BLUE, 2f)
+        ImageIO.write(img, "png", File(file))
+    }
+}

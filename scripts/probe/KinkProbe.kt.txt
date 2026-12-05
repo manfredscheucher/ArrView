@@ -1,0 +1,93 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.geom.Ellipse2D
+import java.awt.geom.Path2D
+import java.awt.image.BufferedImage
+import java.io.File
+import javax.imageio.ImageIO
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.random.Random
+import kotlin.test.Test
+
+/** Throwaway: corner angles of insertion chords over random sessions; renders the worst ones. */
+class KinkProbe {
+    private val out = System.getProperty("probeDir") ?: "/private/tmp/claude-501/-Users-manfred-github-PoCoView/20fa1628-431a-44dc-89ed-6599ede76a4a/scratchpad"
+
+    class Case(val ins: CircleInsertion, val at: List<Double>, val name: String, val d: Drawing, val pic: InsertionPicture, val chord: Int, val vertex: Int, val deg: Double, val outer: Boolean)
+
+    private fun corner(line: List<Point>, step: Double, skip: Double): Pair<Double, Int> {
+        val total = line.zipWithNext { a, b -> (b - a).length }.sum()
+        val at = generateSequence(skip) { it + step }.takeWhile { it <= total - skip }.map { InsertionPicture.along(line, it / total) }.toList()
+        val dirs = at.zipWithNext { a, b -> b - a }
+        var best = 0.0; var bi = 0
+        for (k in 1 until dirs.size) { val u = dirs[k - 1]; val v = dirs[k]; val a = abs(atan2(u.x * v.y - u.y * v.x, u.dot(v))); if (a > best) { best = a; bi = k } }
+        val p = if (at.isEmpty()) line[0] else at[bi]
+        return best to line.indices.minBy { (line[it] - p).length }
+    }
+
+    @Test
+    fun corners() {
+        val examples: List<Arrangement> = listOf(
+            Arrangement.two(), ThreeCircles.krupp, ThreeCircles.nonKrupp, ThreeCircles.chain, Examples.start.arrangement(),
+        ) + Examples.byName("n4-connected-all")!!.let { s -> (0 until s.size step 7).map(s::arrangement) }
+        val five = Examples.byName("n5-connected-all")!!.let { s -> (0 until s.size step 41).map(s::arrangement) }
+        val random = Random(23)
+        val cases = ArrayList<Case>()
+        for (arr in examples + five) {
+            val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
+            val size = maxOf(d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1])
+            val discs = InsertionPicture.labelDiscs(d, 700 / size, 14.0, List(arr.n) { 10.0 })
+            repeat(4) {
+                var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+                val at = mutableListOf(random.nextDouble())
+                while (!ins.isClosed) {
+                    val move = ins.candidates.random(random)
+                    if (move is InsertionMove.Cross) at += InsertionPicture.place(ins, at, move, random.nextDouble())
+                    ins = ins.step(move)
+                }
+                val pic = InsertionPicture(d, ins, at, labels = discs)
+                val faces = (1 until ins.points.size).map { arr.faceOfDart[ins.points[it].dart] } + arr.faceOfDart[ins.points[0].dart]
+                for ((ci, chord) in pic.chords.withIndex()) {
+                    val (turn, vi) = corner(chord, 2 * size / 700, 7 * size / 700)
+                    if (turn > PI / 4) cases += Case(ins, at, "n${arr.n}-ex${(examples + five).indexOf(arr)}", d, pic, ci, vi, turn * 180 / PI, faces[ci] == d.outerFace)
+                }
+            }
+        }
+        for ((k, c) in cases.withIndex()) {
+            println("%.1f deg %s chord %d vertex %d/%d outer=%s".format(c.deg, c.name, c.chord, c.vertex, c.pic.chords[c.chord].size, c.outer))
+            render(c, "$out/kink$k.png")
+        }
+    }
+
+    private fun render(c: Case, file: String) {
+        val d = c.d
+        val ch = c.pic.chords[c.chord]
+        val img = BufferedImage(1000, 1000, BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+        g.color = Color.WHITE; g.fillRect(0, 0, 1000, 1000)
+        // zoom around the kink
+        val p = ch[c.vertex]
+        val b = d.bounds
+        val span = maxOf(b[2] - b[0], b[3] - b[1]) * 0.35
+        val sc = 1000 / span
+        fun x(q: Point) = 500 + (q.x - p.x) * sc
+        fun y(q: Point) = 500 - (q.y - p.y) * sc
+        fun line(ps: List<Point>, col: Color, w: Float) {
+            val path = Path2D.Double(); path.moveTo(x(ps[0]), y(ps[0])); for (q in ps.drop(1)) path.lineTo(x(q), y(q))
+            g.color = col; g.stroke = BasicStroke(w); g.draw(path)
+        }
+        for (l in d.arcLines) line(l, Color.GRAY, 2f)
+        for ((i, l) in c.pic.chords.withIndex()) line(l, if (i == c.chord) Color.RED else Color.BLUE, 2f)
+        g.color = Color.BLACK
+        for (q in ch) g.fill(Ellipse2D.Double(x(q) - 2, y(q) - 2, 4.0, 4.0))
+        g.color = Color.MAGENTA; g.stroke = BasicStroke(2f); g.draw(Ellipse2D.Double(x(p) - 12, y(p) - 12, 24.0, 24.0))
+        g.drawString("%s %.1f deg".format(c.name, c.deg), 10, 20)
+        ImageIO.write(img, "png", File(file))
+    }
+}

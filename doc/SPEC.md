@@ -2,6 +2,59 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-05: Insert mode chords avoid the circle numbers, fewer kinks
+
+### Request (via the coordinator; Manfred delegated these usability decisions)
+
+(1) The drawn insertion curve can run over the circle numbers: treat the labels as obstacles when
+routing the chords. (2) Rare kinks remain (about 1 in 800 chords with a 45 to 65 degree corner):
+investigate and reduce if feasible, with a test. (3) Set members keep their own color slots: no
+change, but state the decision here.
+
+### Done
+
+- (1) `InsertionPicture` takes `labels`, one disc per circle number in world coordinates
+  (`InsertionPicture.labelDiscs`: the canvas's label point, 14 px outward, radius half the diagonal
+  of the measured number). The canvas computes them at the view's scale rounded down to a power of
+  1.25 (so a bit larger than drawn), so only a zoom across such a step renews them and the chords;
+  a picture lends its chords only to a picture with the same labels. In the outer face the first route runs outside the labels and the box the
+  chords stay in grows to 0.8 radii beyond every label (one digit numbers at density 1: about 33 px
+  from the curve, inside the 36 px fit margin; two digits or a denser screen reach a few px beyond
+  it, so a chord there can touch the canvas edge). The relaxation pushes a chord out of a label and 0.3 radii beyond it, and
+  no step (also not the needle cut, the final averaging, corner cutting, respacing) lets more of a
+  chord run through a label. A chord with an end within 1.8 radii of a label's center ignores that label: the number
+  sits right on the curve there (the start point at the default fraction 0.5 is exactly a label's
+  point), and avoiding it made a loop around the number. Test
+  `InsertionPictureTest.chordsKeepOutOfTheCircleNumbers` (random sessions, labels as on a 700 px
+  canvas: chord segments through a label away from the chord's ends 19 without, 0 with obstacles,
+  the test allows a tenth; no chord crosses another or an arc; reuse only with equal labels),
+  `labelDiscsSitWhereTheCanvasDrawsTheNumbers`.
+- (2) Cause: the relaxation moves points along a chord too, so they bunched up; the needle cut then
+  removed one point after the other of a bunch, leaving long straight pieces and a corner, and the
+  final averaging was often refused. Now every 10 sweeps the points of a chord are spread evenly
+  along it again (kept only if that crosses nothing). Measured with
+  `InsertionPictureTest.sharpCornersAreRare` (corners seen at 2 px on a 700 px canvas, not within 7 px
+  of a chord's end, model 2, labels as obstacles, random walks on the small examples and every 82nd
+  n5-connected-all): 14 of 506 chords had a corner over 45 degrees before, 2 after; the test allows
+  1 in 150. With every 41st: 21 of 768 before, 3 after. A wider probe (all bundled sets up to n = 6,
+  2590 chords, other measure): corners over 40 degrees 24 before, 3 after.
+- (3) Unchanged and confirmed: members of a set keep their own color slots (Incremental scheme,
+  `CircleSlots.kt`) while another member is shown; a fresh load or set load resets them to 0..n-1.
+
+### Open (Claude's judgement: not cheap)
+
+- The 3 corners left are (a) tight U-turns of a few pixels where a chord's two ends are close on
+  neighboring arcs (a real 180 degree turn, not a kink) and (b) a needle when both ends lie next to a
+  crossing on very short arcs: the first route itself is then invalid, so the relaxation (which never
+  makes anything worse) cannot repair it. Fixing (b) needs a different first route for ends a
+  fraction of a pixel apart.
+- A label is a disc around its number at the scale rounded down to a power of 1.25, up to 25% larger
+  than drawn. A zoom across a step recomputes all chords on the UI thread (0.1 to 0.2 s for a closed
+  curve on n = 5), a short hitch. Zoomed far out a label can cover whole faces; it then only keeps
+  the chords from running through it more.
+- `sharpCornersAreRare` takes about 25 s on JVM (statistics need many chords; the older picture tests
+  take 12 to 23 s), `chordsKeepOutOfTheCircleNumbers` about 5 s.
+
 ## 2026-12-04: Insert mode fixes after a browser test
 
 ### Request (via the coordinator)

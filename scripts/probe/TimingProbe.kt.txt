@@ -1,0 +1,30 @@
+package org.bytefred.arrview.probe
+
+import org.bytefred.arrview.core.*
+import kotlin.random.Random
+import kotlin.test.Test
+
+class TimingProbe {
+    @Test
+    fun timing() {
+        val arrs = listOf(ThreeCircles.krupp, Examples.start.arrangement()) + Examples.byName("n5-connected-all")!!.let { s -> (0 until s.size step 97).map(s::arrangement) }
+        val random = Random(3)
+        val walks = arrs.flatMap { arr ->
+            val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
+            val size = maxOf(d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1])
+            List(4) {
+                var ins = CircleInsertion.start(arr, random.nextInt(arr.dartCount))
+                while (!ins.isClosed) ins = ins.step(ins.candidates.random(random))
+                Triple(d, ins, InsertionPicture.labelDiscs(d, 700 / size, 14.0, List(arr.n) { 10.0 }))
+            }
+        }
+        repeat(2) {
+            val t0 = System.nanoTime()
+            for ((d, ins, _) in walks) InsertionPicture(d, ins)
+            val t1 = System.nanoTime()
+            for ((d, ins, discs) in walks) InsertionPicture(d, ins, labels = discs)
+            val t2 = System.nanoTime()
+            println("TIMING ${walks.size} pictures: plain ${(t1 - t0) / 1e6 / walks.size} ms, labels ${(t2 - t1) / 1e6 / walks.size} ms each")
+        }
+    }
+}

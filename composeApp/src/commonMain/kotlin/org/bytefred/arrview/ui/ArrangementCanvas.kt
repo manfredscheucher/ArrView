@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +61,9 @@ import org.bytefred.arrview.core.canBeOuter
 import org.bytefred.arrview.core.initialSlots
 import org.bytefred.arrview.core.slotsAfterAdd
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.pow
 
 /** World (drawing coordinates, y up) <-> screen (pixels, y down): screen = origin + (x, -y) * scale. */
@@ -234,8 +239,16 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
     val insertion = state.insertion
     // the previous picture lends its chords of faces that did not change
     val last = remember { LastPicture() }
-    val picture = remember(drawing, insertion, state.insertionAt) {
-        insertionPicture(drawing, insertion, state.insertionAt, last.picture).also { last.picture = it }
+    // the circle numbers as the chords' obstacles, seen at the view's scale rounded down to a power of
+    // LABEL_SCALE_STEP (a bit larger than drawn): only a zoom across a step renews them (and the chords)
+    val scaleStep by remember(view) { derivedStateOf { floor(ln(view.scale) / ln(LABEL_SCALE_STEP)).toInt() } }
+    val sized = view.size != IntSize.Zero
+    val labelDiscs = remember(drawing, insertion != null, scaleStep, sized) {
+        if (drawing == null || insertion == null || !sized) emptyList()
+        else InsertionPicture.labelDiscs(drawing, LABEL_SCALE_STEP.pow(scaleStep), LABEL_OFFSET, List(drawing.labels.size) { c -> labelRadius(textMeasurer, c) })
+    }
+    val picture = remember(drawing, insertion, state.insertionAt, labelDiscs) {
+        insertionPicture(drawing, insertion, state.insertionAt, last.picture, labelDiscs).also { last.picture = it }
     }
     val currentPicture by rememberUpdatedState(picture)
     // the candidate under the mouse (drawn stronger)
@@ -410,7 +423,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                 }
                 drawing?.labels?.forEachIndexed { c, (at, outward) ->
                     val s = view.toScreen(at) + Offset((outward.x * LABEL_OFFSET).toFloat(), (-outward.y * LABEL_OFFSET).toFloat())
-                    val layout = textMeasurer.measure("${c + 1}", TextStyle(color = state.colorScheme.color(c, drawing.arrangement.n, state.circleSlots), fontSize = 14.sp, fontWeight = FontWeight.Bold))
+                    val layout = textMeasurer.measure("${c + 1}", LABEL_STYLE.copy(color = state.colorScheme.color(c, drawing.arrangement.n, state.circleSlots)))
                     val topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f)
                     // only labels inside the canvas: drawText needs room right of / below its position
                     if (topLeft.x >= 0f && topLeft.y >= 0f && topLeft.x + layout.size.width < size.width && topLeft.y + layout.size.height < size.height)
@@ -445,6 +458,16 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
 
 /** Pixels between a curve and its label. */
 private const val LABEL_OFFSET = 14.0
+
+/** The circle numbers on the canvas. */
+private val LABEL_STYLE = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold)
+
+/** The insert mode chords keep out of the labels as seen at a scale; a zoom by this factor renews that. */
+private const val LABEL_SCALE_STEP = 1.25
+
+/** Pixels around the middle of label [c] (its number) that its text covers. */
+private fun labelRadius(textMeasurer: TextMeasurer, c: Int): Double =
+    textMeasurer.measure("${c + 1}", LABEL_STYLE).size.let { hypot(it.width.toDouble(), it.height.toDouble()) / 2 }
 
 /**
  * The context menu of face [f] at [at]: what can be done with it (Flip triangle, Collapse digon,
@@ -535,13 +558,16 @@ private class LastPicture {
 }
 
 /**
- * The picture of [insertion] over [drawing] with its points at [at] (reusing [reuse]'s chords where
- * they did not change), or null if there is none or the drawing shows another arrangement.
+ * The picture of [insertion] over [drawing] with its points at [at], its chords out of the [labels]
+ * (reusing [reuse]'s chords where they did not change), or null if there is none or the drawing
+ * shows another arrangement.
  */
-private fun insertionPicture(drawing: Drawing?, insertion: CircleInsertion?, at: List<Double>, reuse: InsertionPicture?): InsertionPicture? {
+private fun insertionPicture(
+    drawing: Drawing?, insertion: CircleInsertion?, at: List<Double>, reuse: InsertionPicture?, labels: List<InsertionPicture.Disc>,
+): InsertionPicture? {
     if (drawing == null || insertion == null || drawing.arrangement != insertion.arrangement) return null
     return try {
-        InsertionPicture(drawing, insertion, at, reuse)
+        InsertionPicture(drawing, insertion, at, reuse, labels)
     } catch (_: IllegalArgumentException) {
         null
     }

@@ -6,6 +6,7 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Where the canvas draws a [CircleInsertion] over a [drawing] of its arrangement (world
@@ -31,15 +32,26 @@ import kotlin.math.sin
  * would make a chord cross the boundary, another chord or itself is not taken, so what the route
  * had right (inside, no crossings) stays right. A model 1 digon (no area) gets a straight chord.
  *
- * [reuse], a picture of an earlier state over the same drawing, lends its relaxed chords of faces
- * whose chords did not change.
+ * The circle number [labels] (discs, see [labelDiscs]) are obstacles: in the outer face the first
+ * route runs outside the labels next to the drawing (the box grows to leave room beyond them), the
+ * relaxation pushes a chord out of the labels and a bit away from them, and no step lets more of it
+ * run through a label. A chord with an end under or next to a label ignores that label. During the
+ * relaxation the points of a chord are spread evenly along it now and then (they bunch up, and
+ * the needles cut between them left kinks).
+ *
+ * [reuse], a picture of an earlier state over the same drawing and labels, lends its relaxed chords
+ * of faces whose chords did not change.
  */
 class InsertionPicture(
     val drawing: Drawing,
     val insertion: CircleInsertion,
     at: List<Double> = emptyList(),
     reuse: InsertionPicture? = null,
+    val labels: List<Disc> = emptyList(),
 ) {
+    /** A disc (world coordinates) the chords keep out of: where a circle number is drawn. */
+    data class Disc(val center: Point, val radius: Double)
+
     private val arr = insertion.arrangement
 
     init {
@@ -73,7 +85,7 @@ class InsertionPicture(
         val result = arrayOfNulls<List<Point>>(ends.size)
         for ((f, indices) in ends.indices.groupBy { ends[it].first }) {
             val key = f to indices.flatMap { listOf(ends[it].second, ends[it].third) }
-            val lines = reuse?.takeIf { it.drawing === drawing }?.faceChords?.get(key)
+            val lines = reuse?.takeIf { it.drawing === drawing && it.labels == labels }?.faceChords?.get(key)
                 ?: try {
                     chordsIn(f, indices.map { ends[it].second to ends[it].third })
                 } catch (_: RuntimeException) {
@@ -132,12 +144,25 @@ class InsertionPicture(
         val (minX, minY, maxX, maxY) = drawing.bounds.toList()
         val size = maxOf(maxX - minX, maxY - minY)
         val margin = BOX_MARGIN * size
+        // the labels in this face; the outer face's box leaves room beyond them
+        val discs = labels.filter { (center, radius) ->
+            Drawing.contains(poly, center) != outer || poly.indices.any { Drawing.distanceToSegment(center, poly[it], poly[(it + 1) % poly.size]) < radius }
+        }
         val box = doubleArrayOf(minX - margin, minY - margin, maxX + margin, maxY + margin)
-        val walls = Walls(poly, if (outer) box else null)
+        if (outer) for ((center, radius) in discs) {
+            val room = radius * (1 + LABEL_ROOM)
+            box[0] = minOf(box[0], center.x - room)
+            box[1] = minOf(box[1], center.y - room)
+            box[2] = maxOf(box[2], center.x + room)
+            box[3] = maxOf(box[3], center.y + room)
+        }
+        // a label over (or next to) an end of a chord cannot be avoided: that chord ignores it
+        val own = ends.map { (a, b) -> discs.filter { (center, radius) -> minOf((a - center).length, (b - center).length) > radius * (1 + LABEL_ROOM) } }
+        val walls = Walls(poly, if (outer) box else null, own)
         val eps = 1e-9 * size
         // a first route that stays inside: a bounded face through its triangles; else (or if that
         // fails) around c, finer where the coarse one leaves the face
-        var first = (if (outer) null else triangleRoutes(poly, ends)) ?: ends.map { (a, b) -> route(poly, c, outer, box, a, b, COARSE_SAMPLES) }
+        var first = (if (outer) null else triangleRoutes(poly, ends)) ?: ends.mapIndexed { i, (a, b) -> route(poly, c, outer, box, a, b, COARSE_SAMPLES, discs = own[i]) }
         // a straight route along the boundary (both ends on one segment of it) gets a bump into the face
         first = first.map { line ->
             val (a, b) = line.first() to line.last()
@@ -146,10 +171,10 @@ class InsertionPicture(
             val bumped = listOf(a, a + normal(poly, outer, a) * h, b + normal(poly, outer, b) * h, b)
             if (valid(first.map { if (it === line) bumped else it }, walls, eps)) bumped else line
         }
-        if (!valid(first, walls, eps)) first = ends.map { (a, b) -> route(poly, c, outer, box, a, b, CHORD_SAMPLES) }
+        if (!valid(first, walls, eps)) first = ends.mapIndexed { i, (a, b) -> route(poly, c, outer, box, a, b, CHORD_SAMPLES, discs = own[i]) }
         // outer chords that still cross: each above the chords within its angle
         if (outer && !valid(first, walls, eps)) {
-            val nested = ends.zip(levels(c, ends)) { (a, b), level -> route(poly, c, true, box, a, b, CHORD_SAMPLES, level) }
+            val nested = ends.indices.zip(levels(c, ends)) { i, level -> route(poly, c, true, box, ends[i].first, ends[i].second, CHORD_SAMPLES, level, own[i]) }
             if (valid(nested, walls, eps)) first = nested
         }
         val lines = first.map { spread(it, ROUTE_POINTS) }
@@ -179,6 +204,12 @@ class InsertionPicture(
         /** The box around the drawing that the outer face's chords stay in, relative to the drawing's size. */
         const val BOX_MARGIN = 0.04
 
+        /** A chord keeps this many radii of a label off the label at least. */
+        private const val LABEL_GAP = 0.3
+
+        /** The box reaches at least this many radii of a label beyond the label (room for a chord around it). */
+        private const val LABEL_ROOM = 0.8
+
         /** Distance a relaxed chord keeps from the boundary and the other chords, relative to the face's inradius. */
         private const val CLEARANCE = 0.4
 
@@ -191,6 +222,9 @@ class InsertionPicture(
         /** Relaxation sweeps of the first level, half as many each further one; after each level but the last the chords get twice the points. */
         private const val SWEEPS = 60
         private const val LEVELS = 2
+
+        /** Every this many sweeps the points of a chord are spread evenly along it again. */
+        private const val RESPACE = 10
 
         /**
          * Along the first and last [RAMP] clearances of a chord the clearance it keeps grows from 0,
@@ -209,6 +243,16 @@ class InsertionPicture(
 
         /** A point a click places on an arc keeps this fraction of the arc from its neighbors at least (at most a quarter of the gap). */
         const val PLACE_MARGIN = 0.08
+
+        /**
+         * The discs of the circle numbers of [drawing] seen at [scale] (pixels per unit): number c sits
+         * [offset] pixels outward of its point ([Drawing.labels]) and is [radii] (c) pixels around.
+         */
+        fun labelDiscs(drawing: Drawing, scale: Double, offset: Double, radii: List<Double>): List<Disc> =
+            drawing.labels.mapIndexedNotNull { c, (at, outward) ->
+                val r = radii.getOrNull(c) ?: return@mapIndexedNotNull null
+                Disc(at + outward * (offset / scale), r / scale).takeIf { scale > 0.0 && it.center.x.isFinite() && it.center.y.isFinite() && it.radius.isFinite() }
+            }
 
         /**
          * The fraction along its arc of every point of [insertion]: [at] where it holds one per point
@@ -277,10 +321,12 @@ class InsertionPicture(
 
         /**
          * The first route of a chord from [a] to [b] in the face with boundary [poly] around [c] (see
-         * the class comment), [samples] steps, a step halved where the boundary seen from c jumps.
+         * the class comment), [samples] steps, a step halved where the boundary seen from c jumps. In
+         * the outer face the route runs outside the [discs] (labels) as well.
          */
         private fun route(
             poly: List<Point>, c: Point, outer: Boolean, box: DoubleArray, a: Point, b: Point, samples: Int, level: Level? = null,
+            discs: List<Disc> = emptyList(),
         ): List<Point> {
             val angleA = atan2(a.y - c.y, a.x - c.x)
             val angleB = atan2(b.y - c.y, b.x - c.x)
@@ -294,7 +340,7 @@ class InsertionPicture(
                 val p = if (outer) {
                     val angle = angleA + span * t
                     val dir = Point(cos(angle), sin(angle))
-                    val near = ray(poly, c, dir, last = true) ?: return null
+                    val near = maxOf(ray(poly, c, dir, last = true) ?: return null, discs.maxOfOrNull { discRay(it, c, dir) } ?: 0.0)
                     val far = boxRay(box, c, dir)
                     if (far <= near) return null
                     val height = if (level == null) abs(span) / PI * sin(PI * t) else {
@@ -632,6 +678,15 @@ class InsertionPicture(
             return best
         }
 
+        /** Distance from [c] along the unit vector [dir] to where it leaves the disc [d] (0 if it misses it). */
+        private fun discRay(d: Disc, c: Point, dir: Point): Double {
+            val m = d.center - c
+            val along = m.dot(dir)
+            val off2 = m.dot(m) - along * along
+            val r2 = d.radius * d.radius
+            return if (off2 < r2) maxOf(0.0, along + sqrt(r2 - off2)) else 0.0
+        }
+
         /** Distance from [c] (inside) along the unit vector [dir] to the box (minX, minY, maxX, maxY). */
         private fun boxRay(box: DoubleArray, c: Point, dir: Point): Double {
             val tx = when {
@@ -647,8 +702,14 @@ class InsertionPicture(
             return minOf(tx, ty)
         }
 
-        /** The boundary of a face as segments: the closed polygon [poly], and for the outer face the [box] around it. */
-        private class Walls(private val poly: List<Point>, box: DoubleArray?) {
+        /**
+         * The boundary of a face as segments: the closed polygon [poly], and for the outer face the
+         * [box] around it; and per chord the [discs] (labels) in the face it keeps clear like the boundary.
+         */
+        private class Walls(private val poly: List<Point>, box: DoubleArray?, private val discs: List<List<Disc>> = emptyList()) {
+            /** The labels chord [own] keeps clear. */
+            fun discsOf(own: Int): List<Disc> = discs.getOrElse(own) { emptyList() }
+
             private val outer = box != null
 
             /** Whether [p] lies in the face (for the outer face: outside the polygon; the box is checked by crossings). */
@@ -666,6 +727,27 @@ class InsertionPicture(
                 list.toDoubleArray()
             }
             val size: Int get() = segments.size / 4
+
+            /** The length of the segment pq of chord [own] inside its discs. */
+            fun covered(own: Int, p: Point, q: Point): Double {
+                val d = q - p
+                val len2 = d.dot(d)
+                if (!(len2 > 0.0)) return 0.0
+                var sum = 0.0
+                for ((center, radius) in discsOf(own)) {
+                    // p + t d on the circle: t^2 |d|^2 - 2 t (d . m) + |m|^2 - r^2 = 0, m = center - p
+                    val m = center - p
+                    val half = d.dot(m) / len2
+                    val disc = half * half - (m.dot(m) - radius * radius) / len2
+                    if (disc <= 0.0) continue
+                    val root = sqrt(disc)
+                    sum += maxOf(0.0, minOf(1.0, half + root) - maxOf(0.0, half - root))
+                }
+                return sum * sqrt(len2)
+            }
+
+            /** The length of chord [own], as [line], inside its discs. */
+            fun covered(own: Int, line: List<Point>): Double = line.zipWithNext { p, q -> covered(own, p, q) }.sum()
         }
 
         /** Whether the segments pq and rs cross at a point inside both that is farther than [eps] from [a] and [b]. */
@@ -739,7 +821,8 @@ class InsertionPicture(
          * that is closer than [need].
          */
         private fun pushed(p: Point, need: Double, own: Int, lines: List<List<Point>>, walls: Walls): Point {
-            if (need <= 0.0) return p
+            val discs = walls.discsOf(own)
+            if (need <= 0.0 && discs.isEmpty()) return p
             var result = p
             fun away(d: Double, q: Point) {
                 if (d < need && d > 1e-12) result += (p - q) * (PUSH * (need - d) / d)
@@ -762,6 +845,13 @@ class InsertionPicture(
             val s = walls.segments
             for (i in 0 until walls.size) near(s[4 * i], s[4 * i + 1], s[4 * i + 2], s[4 * i + 3])
             if (best < need) away(best, Point(nearX, nearY))
+            // out of a label, as far from it as from the boundary and a bit more
+            for ((center, radius) in discs) {
+                val off = p - center
+                val d = off.length
+                val keep = radius * (1 + LABEL_GAP) + need
+                if (d < keep && d > 1e-12) result += off * (PUSH * (keep - d) / d)
+            }
             best = need
             for ((j, other) in lines.withIndex()) {
                 if (j == own) continue
@@ -784,8 +874,22 @@ class InsertionPicture(
         private fun relax(lines: List<List<Point>>, normals: List<Pair<Point, Point>>, walls: Walls, clearance: Double, eps: Double): List<List<Point>> {
             val work = lines.map { it.toMutableList() }.toMutableList()
             if (!(clearance > 0.0) || !clearance.isFinite()) return work
+            /** Whether chord [j] of [work] may become [line]. */
+            fun fits(j: Int, line: List<Point>): Boolean {
+                if (line.size < 3) return true
+                if (!walls.inside(line[1]) || !walls.inside(line[line.size - 2])) return false
+                if (walls.discsOf(j).isNotEmpty() && walls.covered(j, line) > walls.covered(j, work[j]) + eps) return false
+                val trial = work.toMutableList().also { it[j] = line.toMutableList() }
+                return (0 until line.size - 1).all { i -> free(line[i], line[i + 1], j, i - 1..i + 1, trial, walls, eps) }
+            }
             for (level in 0 until LEVELS) {
-                repeat(SWEEPS shr level) {
+                repeat(SWEEPS shr level) { sweep ->
+                    // the sweeps also move points along a chord, they bunch up (and cutting the needles
+                    // between them left kinks): now and then they are spread evenly again
+                    if (sweep % RESPACE == RESPACE - 1) for (j in work.indices) {
+                        val even = evenlySpaced(work[j])
+                        if (fits(j, even)) work[j] = even.toMutableList()
+                    }
                     for ((own, line) in work.withIndex()) {
                         if (line.size < 3) continue
                         val from = DoubleArray(line.size)
@@ -810,11 +914,15 @@ class InsertionPicture(
                             val target = pushed(p + (mid - p) * SMOOTH, need, own, work, walls)
                             if (!target.x.isFinite() || !target.y.isFinite()) continue
                             // the whole move, else half or a quarter of it
+                            // (the part of the chord in the labels must not grow)
+                            val labels = walls.discsOf(own).isNotEmpty()
+                            val covered = if (labels) walls.covered(own, line[i - 1], p) + walls.covered(own, p, line[i + 1]) else 0.0
                             for (scale in listOf(1.0, 0.5, 0.25)) {
                                 val next = p + (target - p) * scale
                                 // (next to an end into the face: a crossing at the end itself is not seen)
                                 if ((i != 1 && i != last - 1 || walls.inside(next)) &&
-                                    free(line[i - 1], next, own, i - 2..i, work, walls, eps) && free(next, line[i + 1], own, i - 1..i + 1, work, walls, eps)
+                                    free(line[i - 1], next, own, i - 2..i, work, walls, eps) && free(next, line[i + 1], own, i - 1..i + 1, work, walls, eps) &&
+                                    (!labels || walls.covered(own, line[i - 1], next) + walls.covered(own, next, line[i + 1]) <= covered + eps)
                                 ) {
                                     line[i] = next
                                     break
@@ -832,18 +940,14 @@ class InsertionPicture(
                     val u = line[i] - line[i - 1]
                     val v = line[i + 1] - line[i]
                     val sharp = u.dot(v) < SHARP_COS * u.length * v.length
-                    if (sharp && free(line[i - 1], line[i + 1], own, i - 2..i + 1, work, walls, eps)) {
+                    val labels = walls.discsOf(own).isNotEmpty()
+                    if (sharp && free(line[i - 1], line[i + 1], own, i - 2..i + 1, work, walls, eps) &&
+                        (!labels || walls.covered(own, line[i - 1], line[i + 1]) <= walls.covered(own, line[i - 1], line[i]) + walls.covered(own, line[i], line[i + 1]) + eps)
+                    ) {
                         line.removeAt(i)
                         i = maxOf(1, i - 1)
                     } else i++
                 }
-            }
-            /** Whether chord [j] of [work] may become [line]. */
-            fun fits(j: Int, line: List<Point>): Boolean {
-                if (line.size < 3) return true
-                if (!walls.inside(line[1]) || !walls.inside(line[line.size - 2])) return false
-                val trial = work.toMutableList().also { it[j] = line.toMutableList() }
-                return (0 until line.size - 1).all { i -> free(line[i], line[i + 1], j, i - 1..i + 1, trial, walls, eps) }
             }
             // then every chord averaged over as many neighbors as crosses nothing (the widest
             // window first: rounds what is left of corners), and its corners cut
@@ -887,6 +991,26 @@ class InsertionPicture(
                     sum * (1.0 / (2 * window + 1))
                 }
             }
+        }
+
+        /** As many points as [line] has, evenly spaced along it (the same ends). */
+        private fun evenlySpaced(line: List<Point>): List<Point> {
+            if (line.size < 3) return line
+            val lengths = line.zipWithNext { a, b -> (b - a).length }
+            val total = lengths.sum()
+            if (!(total > 0.0)) return line
+            val step = total / (line.size - 1)
+            val result = arrayListOf(line.first())
+            var seg = 0
+            var before = 0.0
+            for (k in 1 until line.size - 1) {
+                val at = k * step
+                while (seg < lengths.size - 1 && before + lengths[seg] < at) before += lengths[seg++]
+                val l = lengths[seg]
+                result += if (l > 0.0) line[seg] + (line[seg + 1] - line[seg]) * ((at - before) / l).coerceIn(0.0, 1.0) else line[seg]
+            }
+            result += line.last()
+            return result
         }
 
         /** [line] with its corners cut (Chaikin), the end points kept. */
