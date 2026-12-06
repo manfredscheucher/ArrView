@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -335,7 +336,10 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
                                                 down = pressed[0].position
                                                 last = pressed[0].position
                                                 moved = false
-                                                longPressAt = if (gestures.longPress) lastTime + viewConfiguration.longPressTimeoutMillis else null
+                                                // only a finger or a pen (PoCoView's): a mouse has the right-click,
+                                                // and a mouse button held still must stay a click
+                                                val touch = pressed[0].type == PointerType.Touch || pressed[0].type == PointerType.Stylus
+                                                longPressAt = if (gestures.longPress && touch) lastTime + viewConfiguration.longPressTimeoutMillis else null
                                             } else if (pressed.size == 2) {
                                                 // second finger: pinch zoom + two-finger pan
                                                 moved = true

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.CoroutineScope
@@ -124,6 +125,24 @@ class LongPressUiTest {
         show(s, view, platformMenuGestures)
         val t = s.bounded(3)
         onNodeWithTag("canvas").performTouchInput { longClick(view.at(s.currentDrawing!!, t)) }
+        waitForIdle()
+        onNodeWithText("Triangle").assertDoesNotExist()
+        assertEquals(start.triangleFlip(t), s.arrangement)
+    }
+
+    @Test
+    fun aMouseButtonHeldStillIsAClickNotALongPress() = runComposeUiTest {
+        // long-press is for fingers and pens only; the mouse has the right-click
+        val s = state()
+        val view = ViewTransform()
+        show(s, view)
+        val t = s.bounded(3)
+        onNodeWithTag("canvas").performMouseInput {
+            moveTo(view.at(s.currentDrawing!!, t))
+            press()
+            advanceEventTime(2 * viewConfiguration.longPressTimeoutMillis)
+            release()
+        }
         waitForIdle()
         onNodeWithText("Triangle").assertDoesNotExist()
         assertEquals(start.triangleFlip(t), s.arrangement)
