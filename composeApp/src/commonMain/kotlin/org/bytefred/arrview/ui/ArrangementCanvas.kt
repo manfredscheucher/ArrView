@@ -276,9 +276,8 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
         rememberInfiniteTransition(label = "breath").animateFloat(0f, 1f, infiniteRepeatable(tween(BREATH_MS), RepeatMode.Reverse), label = "breath")
     } else null
 
-    // a notice and in insert mode its bar above the canvas (not over it: they would hide candidates)
+    // in insert mode its bar above the canvas (not over it: it would hide candidates)
     Column(modifier.fillMaxSize()) {
-        state.notice?.let { NoticeBar(it.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) }) }
         if (insertion != null) InsertBar(state, insertion, picture?.canClose == true)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             Canvas(

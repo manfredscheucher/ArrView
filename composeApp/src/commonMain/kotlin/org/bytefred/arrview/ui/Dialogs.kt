@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -28,12 +26,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import org.bytefred.arrview.GeneratedBuildInfo
@@ -42,12 +38,12 @@ import org.bytefred.arrview.core.FileFormat
 import org.bytefred.arrview.core.PSEUDOCIRCLES_WEBSITE
 import org.bytefred.arrview.core.TextFormat
 
-/** Which dialog is open (the menu bar and the Welcome dialog open them); HELP shows [AppState.helpPage]. */
-enum class DialogKind { NONE, ABOUT, IMPORT, EXPORT, SAVE, EXAMPLES, WELCOME, HELP }
+/** Which dialog is open (the menu bar opens them); HELP shows [AppState.helpPage]. */
+enum class DialogKind { NONE, ABOUT, IMPORT, EXPORT, SAVE, EXAMPLES, HELP }
 
 /** The modal dialogs: the open [kind], "Save changes?" and the error dialog on top. */
 @Composable
-fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close: () -> Unit) {
+fun Dialogs(state: AppState, kind: DialogKind, close: () -> Unit) {
     val saver = rememberFileSaver(onError = { state.error = it }, onSaved = state::fileSaved)
     fun save(format: FileFormat) = saver(state.saveName(format), state.beginSave(format))
     when (kind) {
@@ -61,7 +57,6 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
             }
         }
         DialogKind.EXAMPLES -> ExamplesDialog(state, close)
-        DialogKind.WELCOME -> WelcomeDialog(close = close, showExamples = { open(DialogKind.EXAMPLES) })
         DialogKind.ABOUT -> AboutDialog(close)
         DialogKind.HELP -> HelpDialog(state.helpPage, state.colorScheme, close)
     }
@@ -81,18 +76,6 @@ fun Dialogs(state: AppState, kind: DialogKind, open: (DialogKind) -> Unit, close
     }
     // last, so it shows on top of the dialog the error came from
     state.error?.let { ErrorDialog(it) { state.error = null } }
-}
-
-/** The "Don't show again" checkbox of a dialog; the label toggles too. */
-@Composable
-private fun DontShowAgain(checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.padding(top = 8.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked, onCheckedChange = null)
-        Text("Don't show again", style = MaterialTheme.typography.bodyMedium)
-    }
 }
 
 /** A load or apply error the user must see (the toolbar status is for info): one OK button. */
@@ -210,7 +193,7 @@ fun FeedbackBox(question: String) {
     }
 }
 
-private fun feedbackMailto(): String {
+internal fun feedbackMailto(): String {
     fun enc(s: String) = buildString {
         for (b in s.encodeToByteArray()) {
             val c = (b.toInt() and 0xFF).toChar()
@@ -226,29 +209,7 @@ private fun feedbackMailto(): String {
 
 private const val EMAIL = "manfred.scheucher@proton.me"
 
-/** Shown at start until "Don't show again" is ticked. */
-@Composable
-private fun WelcomeDialog(close: () -> Unit, showExamples: () -> Unit) {
-    var dontShow by remember { mutableStateOf(false) }
-    fun done() { if (dontShow) savePref(WELCOME_PREF, "off"); close() }
-    AlertDialog(
-        onDismissRequest = ::done,
-        confirmButton = { TextButton(onClick = ::done) { Text("Start") } },
-        dismissButton = { TextButton(onClick = { if (dontShow) savePref(WELCOME_PREF, "off"); showExamples() }) { Text("Examples") } },
-        title = { Text("Welcome to ArrView") },
-        text = {
-            Column {
-                Text(
-                    WELCOME_TEXT,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(10.dp))
-                FeedbackBox("Interesting arrangements, ideas or general feedback?")
-                DontShowAgain(dontShow) { dontShow = it }
-            }
-        },
-    )
-}
+internal const val CODE_URL = "https://github.com/manfredscheucher/ArrView"
 
 /** About: description, source code link, related links and literature, terms (web), version, license texts, feedback box last. */
 @Composable
@@ -260,7 +221,7 @@ private fun AboutDialog(close: () -> Unit) = AlertDialog(
         ScrollColumn(Modifier.heightIn(max = 520.dp)) {
             Text(ABOUT, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            SourceCodeLine("https://github.com/manfredscheucher/ArrView")
+            SourceCodeLine(CODE_URL)
             Spacer(Modifier.height(8.dp))
             Text("Related links", style = MaterialTheme.typography.titleSmall)
             LinkText("Arrangements of pseudocircles: website, data and formats", PSEUDOCIRCLES_WEBSITE, MaterialTheme.typography.bodyMedium)

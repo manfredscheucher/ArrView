@@ -22,7 +22,7 @@ internal const val MAX_ITERATIONS_PREF = "maxIterations"
 internal const val COLOR_SCHEME_PREF = "colorScheme"
 internal const val LINE_WIDTH_PREF = "lineWidth"
 
-/** "off" once "Don't show again" was ticked in the Welcome dialog. */
+/** "off" once "Don't show again" was clicked in the welcome notice (until 2026-12-06 the Welcome dialog). */
 const val WELCOME_PREF = "welcome"
 
 /** "off" once "Don't show again" was ticked in the notice after loading several arrangements (PoCoView's). */

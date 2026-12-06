@@ -104,14 +104,17 @@ private fun KeyLine(key: String, action: String) {
     )
 }
 
-/** What arrangements of pseudocircles are (Welcome dialog and the first Help paragraph). */
+/** What arrangements of pseudocircles are (the first Help paragraph). */
 internal const val PSEUDOCIRCLES_INTRO = "ArrView is a viewer for arrangements of pseudocircles: simple closed curves where every " +
     "two curves meet at most twice and cross at each meeting point. The curves need not be circles, hence " +
     "\"pseudo\"; only the combinatorics counts."
 
-/** The Welcome dialog's text (Manfred's wording). */
-internal const val WELCOME_TEXT = "$PSEUDOCIRCLES_INTRO Change an arrangement by clicking faces: flip a triangle, " +
-    "collapse or create a digon, and explore and visualize its combinatorial properties."
+/**
+ * The welcome notice's text before its links: one short line (UI conventions 2026-12-06; until then
+ * the Welcome dialog with [PSEUDOCIRCLES_INTRO], which stays in Help > General).
+ */
+internal const val WELCOME_TEXT = "Arrangements of pseudocircles: load one under Arrangement > Examples, click faces to flip " +
+    "a triangle, collapse or create a digon. "
 
 private val GENERAL_TEXT = listOf(
     "$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected. " +

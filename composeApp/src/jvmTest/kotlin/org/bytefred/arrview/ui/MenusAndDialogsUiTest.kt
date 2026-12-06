@@ -13,14 +13,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -424,30 +423,48 @@ class MenusAndDialogsUiTest {
     }
 
     @Test
-    fun welcomeStartAndTheDontShowAgainBox() = runComposeUiTest {
+    fun welcomeCloseAndDontShowAgain() = runComposeUiTest {
         var shown by mutableIntStateOf(0)
         val states = List(3) { state() }
         setContent { key(shown) { App(states[shown]) } }
-        // Start without the box: shown again next time
-        onNodeWithText("Welcome to ArrView").assertExists()
-        onNodeWithText("Start").performClick()
+        // close without "Don't show again": shown again next time
+        onNodeWithTag("welcome-bar").assertExists()
+        onNodeWithTag("welcome-close").performClick()
         waitForIdle()
-        onNodeWithText("Welcome to ArrView").assertDoesNotExist()
+        onNodeWithTag("welcome-bar").assertDoesNotExist()
         assertNull(loadPref(WELCOME_PREF))
         shown = 1
         waitForIdle()
-        onNodeWithText("Welcome to ArrView").assertExists()
-        // the label toggles the box, twice is off again; then the box itself
-        val box = onNode(hasText("Don't show again") and hasClickAction())
-        box.performClick().assertIsOn()
-        box.performClick().assertIsOff()
-        box.performClick()
-        onNodeWithText("Start").performClick()
+        onNodeWithTag("welcome-bar").assertExists()
+        onNodeWithTag("welcome-dont-show").performClick()
         waitForIdle()
         assertEquals("off", loadPref(WELCOME_PREF))
         shown = 2
         waitForIdle()
-        onNodeWithText("Welcome to ArrView").assertDoesNotExist()
+        onNodeWithTag("welcome-bar").assertDoesNotExist()
         onNodeWithTag("canvas").assertExists()
+    }
+
+    @Test
+    fun theNoticeBarSpansTheWholeWidthAboveCanvasAndWidgets() = runDesktopComposeUiTest(1280, 800) {
+        val s = state()
+        assertEquals(listOf(Widget.PROPERTIES), s.openWidgets.toList())
+        setContent { App(s) }
+        waitForIdle()
+        val bar = onNodeWithTag("welcome-bar").fetchSemanticsNode().boundsInRoot
+        val root = onRoot().fetchSemanticsNode().boundsInRoot
+        assertEquals(root.width, bar.width, 1f)
+        // under the toolbar, above the canvas and the widget column
+        assertTrue(bar.bottom <= onNodeWithTag("canvas").fetchSemanticsNode().boundsInRoot.top + 1f)
+    }
+
+    @Test
+    fun onAPhoneTheNoticeTextIsWholeAndTheButtonsGoBelowIt() = runDesktopComposeUiTest(400, 850) {
+        setContent { App(state()) }
+        waitForIdle()
+        val text = onNodeWithTag("welcome-text").fetchSemanticsNode().boundsInRoot
+        val close = onNodeWithTag("welcome-close").fetchSemanticsNode().boundsInRoot
+        assertTrue(close.top >= text.bottom - 1f, "the buttons are below the text")
+        onNodeWithTag("welcome-dont-show").assertIsDisplayed()
     }
 }

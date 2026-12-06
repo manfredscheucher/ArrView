@@ -51,7 +51,8 @@ private const val WIDE_CANVAS_WEIGHT = 2f
 
 /**
  * The whole app: menu bar, toolbar, the canvas and the widget columns next to it or below it.
- * [initialDialog]: the dialog shown at start (default: Welcome, unless it was turned off).
+ * [initialDialog]: the dialog shown at start (default: none; then the welcome notice shows unless
+ * it was turned off).
  * [closeRequests] counts the desktop window's close requests (and Cmd+Q): each one asks "Save
  * changes?" if there are unsaved changes, then calls [onClose].
  */
@@ -79,23 +80,33 @@ fun App(
         // shortcuts on the root: key events of the focused canvas, chip or button bubble up here;
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
-        var dialog by remember {
-            mutableStateOf(initialDialog ?: if (loadPref(WELCOME_PREF) == "off") DialogKind.NONE else DialogKind.WELCOME)
-        }
+        var dialog by remember { mutableStateOf(initialDialog ?: DialogKind.NONE) }
+        // the start notice (until 2026-12-06 the Welcome dialog), as RotSysView's and ksat-chess's
+        var showWelcome by remember { mutableStateOf(initialDialog == null && loadPref(WELCOME_PREF) != "off") }
         // a dialog opening or closing (also "Save changes?" and the error dialog) or the notice bar drops
         // the canvas hover (and the outer face's "!"): the pointer may have left the canvas meanwhile
         // without an Exit; the next move sets it again
-        LaunchedEffect(dialog, state.pendingLeave != null, state.error != null, state.notice) {
+        LaunchedEffect(dialog, state.pendingLeave != null, state.error != null, state.notice, showWelcome) {
             state.hoverFace = null
         }
         val opener = rememberFileOpener(onError = { state.error = it }) { name, bytes -> state.open(name, bytes) }
         val files = FileKeys(open = { state.leave { opener() } }, save = { dialog = DialogKind.SAVE })
         Surface(Modifier.fillMaxSize().onKeyEvent { closeMenuOnEscape(it, state) || handleFileKey(it, files) || state.shortcutsActive && handleKey(it, state, view) }) {
-            Dialogs(state, dialog, open = { dialog = it }) { dialog = DialogKind.NONE }
+            Dialogs(state, dialog) { dialog = DialogKind.NONE }
             Column(Modifier.fillMaxSize()) {
                 MenuBar(state, view, files.open) { dialog = it }
                 ToolBar(state)
                 HorizontalDivider()
+                // information without a dialog: one slim full-width bar under the toolbar; one at a
+                // time, a notice (model 1, sets) replaces the welcome until it is closed
+                val notice = state.notice
+                if (notice != null) {
+                    NoticeBar(notice.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
+                } else if (showWelcome) NoticeBar(
+                    welcomeNotice(), onClose = { showWelcome = false },
+                    onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },
+                    tag = "welcome",
+                )
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val wide = when (state.layoutMode) {
                         LayoutMode.LANDSCAPE -> true

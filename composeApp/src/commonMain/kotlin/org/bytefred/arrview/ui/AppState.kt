@@ -430,7 +430,7 @@ class AppState(
         LINE_WIDTH_PREF to lineWidth.toString(),
     )
 
-    /** A "Don't show again" flag as stored: "off" once ticked (as the Welcome dialog's), else "on". */
+    /** A "Don't show again" flag as stored: "off" once ticked (as the welcome notice's), else "on". */
     private fun onOff(off: Boolean) = if (off) "off" else "on"
 
     /** What [displayPrefs] was at the last load or save: only changed settings are written. */

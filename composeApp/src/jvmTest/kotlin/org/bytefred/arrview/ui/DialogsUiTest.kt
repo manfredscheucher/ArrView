@@ -28,7 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Welcome, Examples (with the member chooser), Import and "Save changes?" driven by clicks. */
+/** The welcome notice, Examples (with the member chooser), Import and "Save changes?" driven by clicks. */
 @OptIn(ExperimentalTestApi::class)
 class DialogsUiTest {
     private fun state() = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -37,15 +37,15 @@ class DialogsUiTest {
     fun clearPrefs() = clearInMemoryPrefs()
 
     @Test
-    fun welcomeLeadsToTheExamplesAndCanBeTurnedOff() = runComposeUiTest {
+    fun welcomeIsANoticeBarWithFeedbackAndSourceAndCanBeTurnedOff() = runComposeUiTest {
         val s = state()
         setContent { App(s) }
-        onNodeWithText("Welcome to ArrView").assertIsDisplayed()
-        onNodeWithText("Interesting arrangements, ideas or general feedback?").assertIsDisplayed()
-        onNodeWithText("Don't show again").performClick()
-        onNodeWithText("Examples").performClick()
-        // the database's groups on top
-        onNodeWithText("Great pseudocircles").assertIsDisplayed()
+        // no modal dialog: the canvas is usable at once
+        onNodeWithText("Welcome to ArrView").assertDoesNotExist()
+        onNodeWithTag("welcome-bar").assertIsDisplayed()
+        onNodeWithTag("welcome-text").assertTextEquals(WELCOME_TEXT + "Feedback welcome · Source")
+        onNodeWithTag("welcome-dont-show").performClick()
+        onNodeWithTag("welcome-bar").assertDoesNotExist()
         assertEquals("off", loadPref(WELCOME_PREF))
     }
 

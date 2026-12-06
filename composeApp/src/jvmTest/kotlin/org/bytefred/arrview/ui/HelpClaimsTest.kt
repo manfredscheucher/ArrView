@@ -125,13 +125,9 @@ class HelpClaimsTest {
     fun faceColors() {
         assertSays(HelpPage.GENERAL, "Triangles are filled light orange, digons light blue.")
         assertTrue(helpText(HelpPage.GENERAL).first().startsWith("$PSEUDOCIRCLES_INTRO ArrView shows connected arrangements: the union of the curves is connected."))
-        assertEquals(
-            "ArrView is a viewer for arrangements of pseudocircles: simple closed curves where every two curves meet at most " +
-                "twice and cross at each meeting point. The curves need not be circles, hence \"pseudo\"; only the " +
-                "combinatorics counts. Change an arrangement by clicking faces: flip a triangle, collapse or create a " +
-                "digon, and explore and visualize its combinatorial properties.",
-            WELCOME_TEXT,
-        )
+        // the welcome is one short line; the intro stays in Help > General
+        assertTrue(WELCOME_TEXT.startsWith("Arrangements of pseudocircles: load one under Arrangement > Examples"))
+        assertTrue(PSEUDOCIRCLES_INTRO !in WELCOME_TEXT)
         assertTrue(WELCOME_TEXT.all { it.code in 32..126 }, "ASCII only")
         // orange: red > green > blue; blue: blue on top; both light
         assertTrue(TRIANGLE_FILL.red > TRIANGLE_FILL.green && TRIANGLE_FILL.green > TRIANGLE_FILL.blue)
