@@ -174,15 +174,17 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 MenuItem(state, "Open file...", shortcut = "Ctrl+O") { openFile() }
                 MenuItem(state, "Save file...", shortcut = "Ctrl+S") { openDialog(DialogKind.SAVE) }
                 HorizontalDivider()
-                MenuItem(state, "Export SVG...", enabled = state.currentDrawing != null) {
+                MenuItem(state, withReason("Export SVG...", state.currentDrawing != null, "still drawing"), enabled = state.currentDrawing != null) {
                     state.currentDrawing?.let { saver("${state.fileName}.svg", drawingSvg(it, state.colorScheme, state.lineWidth, state.crossingColors, state.circleSlots).encodeToByteArray()) }
                 }
             }
             MenuButton(state, "Edit") {
                 // while a pseudocircle is threaded in, Undo takes back its last step and Redo waits
                 val inserting = state.insertion
-                MenuItem(state, "Undo", enabled = if (inserting != null) inserting.previous != null else state.canUndo, shortcut = "Ctrl+Z") { state.undo() }
-                MenuItem(state, "Redo", enabled = state.canRedo && inserting == null, shortcut = "Ctrl+Shift+Z") { state.redo() }
+                val undo = if (inserting != null) inserting.previous != null else state.canUndo
+                MenuItem(state, withReason("Undo", undo, "nothing to undo"), enabled = undo, shortcut = "Ctrl+Z") { state.undo() }
+                val redoReason = if (inserting != null) "not while inserting" else "nothing to redo"
+                MenuItem(state, withReason("Redo", state.canRedo && inserting == null, redoReason), enabled = state.canRedo && inserting == null, shortcut = "Ctrl+Shift+Z") { state.redo() }
             }
             MenuButton(state, "View") {
                 MenuItem(state, "Fit", shortcut = "0") { state.requestFit() }
@@ -211,6 +213,9 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
         )
     }
 }
+
+/** A disabled menu entry says why (UI conventions): "Undo (nothing to undo)". */
+internal fun withReason(label: String, enabled: Boolean, reason: String) = if (enabled) label else "$label ($reason)"
 
 /** View menu, + and - keys: zoom factor per step. */
 const val ZOOM_STEP = 1.2

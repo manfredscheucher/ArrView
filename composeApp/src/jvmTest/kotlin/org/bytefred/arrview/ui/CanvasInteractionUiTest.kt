@@ -293,7 +293,7 @@ class CanvasInteractionUiTest {
         waitForIdle()
         assertEquals(flipped, s.arrangement)
         onNodeWithTag("menu-Arrangement").performClick()
-        menuItem("Export SVG...").assertIsNotEnabled()
+        menuItem("Export SVG... (still drawing)").assertIsNotEnabled()
         hold.set(false)
         while (held.isNotEmpty()) pool.execute(held.poll())
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }

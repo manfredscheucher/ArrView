@@ -83,7 +83,7 @@ class MenusAndDialogsUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         val items = mapOf(
             "Arrangement" to ARRANGEMENT_MENU,
-            "Edit" to listOf("Undo", "Redo"),
+            "Edit" to listOf("Undo (nothing to undo)", "Redo (nothing to redo)"),
             "View" to listOf("Fit", "Zoom in", "Zoom out") + Widget.entries.map { it.label } +
                 LayoutMode.entries.map { it.name.lowercase() },
             "Help" to HelpPage.entries.map { "${it.title}..." } + "About ArrView...",
@@ -105,8 +105,9 @@ class MenusAndDialogsUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithTag("menu-Edit").performClick()
-        menuItem("Undo").assertIsNotEnabled()
-        menuItem("Redo").assertIsNotEnabled()
+        // a disabled entry says why (UI conventions)
+        menuItem("Undo (nothing to undo)").assertIsNotEnabled()
+        menuItem("Redo (nothing to redo)").assertIsNotEnabled()
         closeMenu()
         awaitDrawing(s)
         runOnIdle { s.flipSomeTriangle() }
@@ -115,7 +116,7 @@ class MenusAndDialogsUiTest {
         assertEquals(start, s.arrangement)
         assertNull(s.openMenu, "a plain item closes the menu")
         onNodeWithTag("menu-Edit").performClick()
-        menuItem("Undo").assertIsNotEnabled()
+        menuItem("Undo (nothing to undo)").assertIsNotEnabled()
         menuItem("Redo").assertIsEnabled().performClick()
         waitForIdle()
         assertEquals(flipped, s.arrangement)
