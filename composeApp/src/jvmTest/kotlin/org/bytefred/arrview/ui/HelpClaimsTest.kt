@@ -192,7 +192,7 @@ class HelpClaimsTest {
 
     @Test
     fun examplesDialog() {
-        assertSays(HelpPage.GENERAL, "Examples... lists the bundled arrangements by topic.")
+        assertSays(HelpPage.GENERAL, "Examples... lists the bundled arrangements by property.")
         assertSays(HelpPage.GENERAL, "Families, at the top, generates a construction for the n you choose.")
         assertEquals(FAMILIES_KEY, "Families")
         // the guide names the top level: Families, the database groups, then the other supergroups (one of a

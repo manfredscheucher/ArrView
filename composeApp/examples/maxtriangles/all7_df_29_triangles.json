@@ -2,7 +2,7 @@
   "name": "n7-digonfree-29-triangles",
   "n": 7,
   "group": "Maximum number of triangles",
-  "label": "n = 7, 29 triangles, digon-free (maximum)",
+  "label": "n = 7, 29 triangles (maximum)",
   "properties": ["intersecting", "digon-free"],
   "description": "All intersecting arrangements of 7 pseudocircles with the maximum of 29 triangles; all three are digon-free.",
   "links": [

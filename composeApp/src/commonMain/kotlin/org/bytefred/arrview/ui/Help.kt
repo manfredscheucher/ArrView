@@ -134,7 +134,7 @@ private val GENERAL_TEXT = listOf(
         "ring pulses at the start point, click it to close the new circle. Undo step, Backspace or Ctrl+Z take " +
         "back a step; Cancel or Esc leave without a change.",
     "The drawing is model 2 by default, see Help > Visualization.",
-    "Arrangement menu: Examples... lists the bundled arrangements by topic. Families, at the top, generates " +
+    "Arrangement menu: Examples... lists the bundled arrangements by property. Families, at the top, generates " +
         "a construction for the n you choose. Load opens the selected entry; < and > in the toolbar or PageUp " +
         "and PageDown step through its arrangements. Import... reads pasted text, Export... gives text to copy. " +
         "Open file... and Save file... read and write files, Export SVG... saves the picture.",

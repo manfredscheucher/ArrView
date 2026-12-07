@@ -2,7 +2,7 @@
   "name": "n8-digonfree-37-triangles",
   "n": 8,
   "group": "Maximum number of triangles",
-  "label": "n = 8, 37 triangles, digon-free (maximum)",
+  "label": "n = 8, 37 triangles (maximum)",
   "properties": ["intersecting", "digon-free"],
   "description": "Some digon-free arrangements of 8 pseudocircles with 37 triangles, the digon-free maximum (7 of 20, by computer search).",
   "links": [

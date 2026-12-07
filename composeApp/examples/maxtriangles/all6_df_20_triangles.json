@@ -2,7 +2,7 @@
   "name": "n6-digonfree-20-triangles",
   "n": 6,
   "group": "Maximum number of triangles",
-  "label": "n = 6, 20 triangles, digon-free (maximum)",
+  "label": "n = 6, 20 triangles (maximum)",
   "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 6 pseudocircles with the maximum of 20 triangles.",
   "links": [
