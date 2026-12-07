@@ -161,7 +161,7 @@ class WidgetButtonsUiTest {
         val model1 = s.text(TextFormat.MODEL1)
         onNodeWithTag("editor-MODEL1").performTextReplacement("$model1 ")
         // close Encoding with its x and open it again: the edits are still there
-        onAllNodesWithText("x")[0].performClick()
+        onNodeWithTag("widget-close-ENCODING").performClick()
         waitForIdle()
         assertTrue(s.openWidgets.isEmpty())
         onNodeWithText("Encoding").performClick()
@@ -225,15 +225,15 @@ class WidgetButtonsUiTest {
         onNodeWithTag("notice-bar").assertDoesNotExist()
         assertFalse(s.model1ConfirmOff)
         onNodeWithText(DrawModel.MODEL1.option).assertExists()
-        for (bad in listOf("0", "-1", "abc", "")) {
-            onNodeWithTag("max-iterations").performTextReplacement(bad)
-            onNodeWithText("at least 1").assertExists()
-        }
+        for (bad in listOf("0", "abc", "")) onNodeWithTag("max-iterations").performTextReplacement(bad)
         assertEquals(LayoutSettings(), s.layoutSettings)
-        // no upper bound on max. iterations
+        // max. iterations up to 999999 (6 digits; more is cut)
         onNodeWithTag("max-iterations").performTextReplacement("1000")
         waitForIdle()
         assertEquals(1000, s.layoutSettings.maxIterations)
+        onNodeWithTag("max-iterations").performTextReplacement("12345678")
+        waitForIdle()
+        assertEquals(123456, s.layoutSettings.maxIterations)
         // Reset brings back model 2 and the layout settings
         onNodeWithText("Reset to defaults").assertIsEnabled().performClick()
         waitForIdle()
@@ -302,7 +302,7 @@ class WidgetButtonsUiTest {
         waitForIdle()
         assertEquals(listOf(Widget.SETTINGS, Widget.TRIANGLES), s.openWidgets.toList())
         // Max. widgets in Settings
-        onNodeWithText("Max. widgets: 2").assertExists()
+        assertEquals("2", onNodeWithTag("max-widgets").text())
         onNodeWithTag("max-widgets-plus").performClick()
         waitForIdle()
         assertEquals(3, s.maxColumns)
@@ -333,8 +333,7 @@ class WidgetButtonsUiTest {
         assertEquals(Widget.entries, s.openWidgets.toList())
         for (w in Widget.entries) onAllNodesWithText(w.label)[0].assertIsSelected()
         // every column has its x; closing them one by one
-        onAllNodesWithText("x").assertCountEquals(Widget.entries.size)
-        repeat(Widget.entries.size) { onAllNodesWithText("x")[0].performClick() }
+        for (w in Widget.entries) onNodeWithTag("widget-close-${w.name}").performClick()
         waitForIdle()
         assertTrue(s.openWidgets.isEmpty())
         onNodeWithTag("canvas").assertExists()

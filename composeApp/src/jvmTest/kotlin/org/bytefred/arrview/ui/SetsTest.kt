@@ -171,10 +171,10 @@ class SetsTest {
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
-        onNodeWithText("Intersecting, n = 4 (8)").performScrollTo().performClick()
+        onNodeWithText("n = 4 (8)").performScrollTo().performClick()
         // below the group's other sets: scrolled into view first
-        onNodeWithText("+").performScrollTo().performClick()
-        onNodeWithText("+").performClick()
+        onNodeWithTag("example-index-plus").performScrollTo().performClick()
+        onNodeWithTag("example-index-plus").performClick()
         onNodeWithText("Load").performClick()
         waitForIdle()
         // the notice bar after loading several arrangements

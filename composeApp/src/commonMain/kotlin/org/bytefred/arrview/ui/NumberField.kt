@@ -3,17 +3,16 @@ package org.bytefred.arrview.ui
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -28,79 +27,96 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 
-/** −/+ buttons of a [CompactNumberField]: what they do and whether they are enabled. */
-class Steppers(val minus: () -> Unit, val minusEnabled: Boolean, val plus: () -> Unit, val plusEnabled: Boolean)
+/** Inner padding left and right of the number in a number field. */
+private val FIELD_PADDING = 6.dp
+
+/** Height of the field and of its −/+ buttons, the same in all apps (Material's OutlinedTextField is 56 dp). */
+internal val FIELD_HEIGHT = 40.dp
 
 /**
- * A compact number input as ktoy's steps/sec field: a [BasicTextField] with a 1 dp gray rounded
- * border (red while the text is invalid), as high as the buttons ([ButtonDefaults.MinHeight]), in
- * the mono style, the text vertically centered, as wide as [maxChars] characters, with "−" / "+"
- * buttons on either side if [steppers] are given. [onText] gets the [parse]d text, null while it is
- * invalid; then [error] shows in small text below. A new [value] from outside (a button, Reset)
- * replaces the text unless the text already means it, so typing `1e-5` is not rewritten on the way.
+ * A compact integer input, the reference of all apps (PoCoView's NumberField, after ktoy's
+ * StepsPerSecInput): "label:", "−", a low field with a 1 dp gray border as high as the buttons and
+ * as wide as the longest value in [range], "+". The field keeps what the user types (a local buffer,
+ * so a half-typed or cleared value is not overwritten); only values in [range] reach [onValue]. The
+ * border turns red while the text is not a number in [range]. The buttons change the value by 1,
+ * clamped to [range]. [onValid] gets whether the text is a valid value after every edit (a dialog
+ * can then turn its action off). In a narrow row the label wraps; the buttons and the field keep their size.
+ *
+ * Test tags: [tag] on the field (default "number-<label>"), "[tag]-minus"/"-plus" on the buttons.
  */
 @Composable
-fun <T : Any> CompactNumberField(
-    state: AppState,
-    value: String,
-    parse: (String) -> T?,
-    error: String,
-    maxChars: Int,
-    tag: String,
-    steppers: Steppers? = null,
-    onText: (T?) -> Unit,
+fun NumberField(
+    state: AppState, label: String, value: Int, range: IntRange, onValue: (Int) -> Unit,
+    modifier: Modifier = Modifier, onValid: (Boolean) -> Unit = {}, tag: String = "number-$label",
 ) {
-    var text by remember { mutableStateOf(value) }
-    LaunchedEffect(value) { if (parse(text) != parse(value)) text = value }
-    val invalid = parse(text) == null
-    val style = MonoStyle.copy(color = MaterialTheme.colorScheme.onSurface)
-    val measurer = rememberTextMeasurer()
-    val width = with(LocalDensity.current) { measurer.measure("0".repeat(maxChars), style).size.width.toDp() } + FIELD_PADDING * 2 + 2.dp
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            // "−" and "+" as text (no icon dependency), like ktoy
-            if (steppers != null) OutlinedButton(
-                onClick = steppers.minus, modifier = STEPPER_SIZE, enabled = steppers.minusEnabled, contentPadding = STEPPER_PADDING,
-            ) { Text("−") }
-            BasicTextField(
-                value = text,
-                onValueChange = { v ->
-                    text = v.take(MAX_FIELD_LENGTH)
-                    onText(parse(text))
-                },
-                singleLine = true,
-                textStyle = style,
-                modifier = Modifier.width(width).height(ButtonDefaults.MinHeight).testTag(tag).textFocus(state),
-                decorationBox = { inner ->
-                    Box(
-                        Modifier.fillMaxSize()
-                            .border(1.dp, if (invalid) MaterialTheme.colorScheme.error else FIELD_BORDER, RoundedCornerShape(4.dp))
-                            .padding(horizontal = FIELD_PADDING),
-                        contentAlignment = Alignment.CenterStart,
-                    ) { inner() }
-                },
-            )
-            if (steppers != null) OutlinedButton(
-                onClick = steppers.plus, modifier = STEPPER_SIZE, enabled = steppers.plusEnabled, contentPadding = STEPPER_PADDING,
-            ) { Text("+") }
-        }
-        if (invalid) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    var text by remember { mutableStateOf(value.toString()) }
+    // a −/+ click or a change from outside: show the new value (typing does not fight itself)
+    LaunchedEffect(value) { if (text.toIntOrNull() != value) text = value.toString() }
+    val digits = maxOf(range.first.toString().length, range.last.toString().length)
+    val parsed = text.toIntOrNull()
+    val valid = parsed != null && parsed in range
+    fun edit(v: String) {
+        text = v.filterIndexed { i, c -> c.isDigit() || (c == '-' && i == 0 && range.first < 0) }.take(digits)
+        val n = text.toIntOrNull()
+        val ok = n != null && n in range
+        if (ok) onValue(n!!)
+        onValid(ok)
+    }
+    fun step(by: Int) {
+        val v = ((parsed ?: value).toLong() + by).coerceIn(range.first.toLong(), range.last.toLong()).toInt()
+        text = v.toString()
+        onValue(v)
+        onValid(true)
+    }
+    val current = parsed ?: value
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        // the label gives way (wraps) when the row is narrow, not the "+" button
+        Text("$label:", Modifier.weight(1f, fill = false).padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
+        StepButton("−", current > range.first, "$tag-minus") { step(-1) }
+        NumberBox(state, text, ::edit, digits, invalid = !valid, tag = tag)
+        StepButton("+", current < range.last, "$tag-plus") { step(1) }
     }
 }
 
-/** At most this many characters are taken in a number field. */
-internal const val MAX_FIELD_LENGTH = 12
+/** A "−"/"+" button of a [NumberField], square and as high as the field. */
+@Composable
+private fun StepButton(label: String, enabled: Boolean, tag: String, onClick: () -> Unit) = OutlinedButton(
+    onClick = onClick,
+    enabled = enabled,
+    contentPadding = PaddingValues(0.dp),
+    modifier = Modifier.size(FIELD_HEIGHT).testTag(tag),
+) { Text(label) }
 
-private val FIELD_PADDING = 6.dp
-
-/** The −/+ buttons with little padding (ktoy's compact buttons), not Material's 24 dp. */
-private val STEPPER_PADDING = PaddingValues(horizontal = 8.dp)
-
-/** Square −/+ buttons (Material's minimum width is 58 dp). */
-private val STEPPER_SIZE = Modifier.defaultMinSize(minWidth = ButtonDefaults.MinHeight)
+/** The low bordered field (ktoy's NumberField): [chars] digits wide, red border when [invalid]. */
+@Composable
+private fun NumberBox(state: AppState, text: String, onText: (String) -> Unit, chars: Int, invalid: Boolean, tag: String) {
+    val measurer = rememberTextMeasurer()
+    val style = MonoStyle.copy(color = MaterialTheme.colorScheme.onSurface)
+    val textPx = remember(chars, style) { measurer.measure("0".repeat(chars), style).size.width }
+    // + 2 dp for the cursor after the last digit
+    val width = with(LocalDensity.current) { textPx.toDp() } + FIELD_PADDING * 2 + 2.dp
+    BasicTextField(
+        value = text,
+        onValueChange = onText,
+        singleLine = true,
+        textStyle = style,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.width(width).height(FIELD_HEIGHT).testTag(tag).textFocus(state),
+        // the text centered vertically instead of fixed padding, so a larger font scale does not clip it
+        decorationBox = { inner ->
+            Box(
+                Modifier.fillMaxSize()
+                    .border(1.dp, if (invalid) MaterialTheme.colorScheme.error else FIELD_BORDER, RoundedCornerShape(4.dp))
+                    .padding(horizontal = FIELD_PADDING),
+                contentAlignment = Alignment.CenterStart,
+            ) { inner() }
+        },
+    )
+}
 
 /** ktoy's field border. */
 private val FIELD_BORDER = Color(0xFF888888)

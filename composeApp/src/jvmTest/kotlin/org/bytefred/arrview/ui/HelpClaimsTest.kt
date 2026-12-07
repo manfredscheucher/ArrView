@@ -193,14 +193,15 @@ class HelpClaimsTest {
     @Test
     fun examplesDialog() {
         assertSays(HelpPage.GENERAL, "Examples... lists the bundled arrangements by topic.")
-        assertSays(HelpPage.GENERAL, "Families, at the bottom, generates a construction for the n you choose.")
+        assertSays(HelpPage.GENERAL, "Families, at the top, generates a construction for the n you choose.")
         assertEquals(FAMILIES_KEY, "Families")
-        // the guide names the top level: the database groups first, then the other supergroups, then Families
-        val others = Examples.supergroups.drop(1).map { it.title }
+        // the guide names the top level: Families, the database groups, then the other supergroups (one of a
+        // single group by that group's title)
+        val others = Examples.supergroups.drop(1).map { sg -> Examples.groupsIn(sg).singleOrNull()?.title ?: sg.title }
         assertEquals("Database", Examples.supergroups.first().title)
         assertTrue(
-            "The database groups (all arrangements of each class for small n) are at the top, then " +
-                others.joinToString(", ") + " and Families." in flatGuide,
+            "Families are at the top, then the database groups (all arrangements of each class for small n), " +
+                others.dropLast(1).joinToString(", ") + " and " + others.last() + "." in flatGuide,
             "USER_GUIDE.md: Examples top level",
         )
     }

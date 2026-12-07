@@ -134,7 +134,7 @@ private val GENERAL_TEXT = listOf(
         "ring pulses at the start point, click it to close the new circle. Undo step, Backspace or Ctrl+Z take " +
         "back a step; Cancel or Esc leave without a change.",
     "The drawing is model 2 by default, see Help > Visualization.",
-    "Arrangement menu: Examples... lists the bundled arrangements by topic. Families, at the bottom, generates " +
+    "Arrangement menu: Examples... lists the bundled arrangements by topic. Families, at the top, generates " +
         "a construction for the n you choose. Load opens the selected entry; < and > in the toolbar or PageUp " +
         "and PageDown step through its arrangements. Import... reads pasted text, Export... gives text to copy. " +
         "Open file... and Save file... read and write files, Export SVG... saves the picture.",
@@ -193,7 +193,7 @@ private val FORMATS_TEXT = listOf(
         "nauty's sparse6 format.",
     "Model 2 sparse6: the primal-dual graph, a vertex per crossing, arc and face, plus a leaf at every face " +
         "vertex. It works for every connected arrangement. The older encoding with marker hubs is read too.",
-    "Both are the formats of the pseudocircles website; ArrView may number the vertices differently.",
+    "The published data (Further reading) uses both; ArrView may number the vertices differently.",
     "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, or " +
         "the sequences as text. Open file... and Import... read both, JSON also with \"mod1s6\" or \"mod2s6\", " +
         "and sparse6 lines.",

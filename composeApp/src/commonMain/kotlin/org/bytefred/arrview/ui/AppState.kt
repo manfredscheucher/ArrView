@@ -470,7 +470,7 @@ class AppState(
         model1ConfirmOff = loadPref(MODEL1_CONFIRM_PREF) == "off"
         model1FallbackOff = loadPref(MODEL1_FALLBACK_PREF) == "off"
         setsNoticeOff = loadPref(SETS_NOTICE_PREF) == "off"
-        loadPref(MAX_ITERATIONS_PREF)?.toIntOrNull()?.takeIf { it >= 1 }?.let { layoutSettings = layoutSettings.copy(maxIterations = it) }
+        loadPref(MAX_ITERATIONS_PREF)?.toIntOrNull()?.takeIf { it in 1..MAX_ITERATIONS }?.let { layoutSettings = layoutSettings.copy(maxIterations = it) }
         enumPref<ColorScheme>(COLOR_SCHEME_PREF)?.let { colorScheme = it }
         loadPref(LINE_WIDTH_PREF)?.toFloatOrNull()?.takeIf { it.isFinite() }?.let { lineWidth = it.coerceIn(LINE_WIDTH_RANGE) }
         savedDisplay = displayPrefs()

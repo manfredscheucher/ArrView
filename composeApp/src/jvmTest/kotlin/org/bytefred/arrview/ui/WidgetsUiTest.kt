@@ -107,7 +107,6 @@ class WidgetsUiTest {
         assertEquals(LayoutSettings(25), s.layoutSettings)
         // invalid input is not taken over
         onNodeWithTag("max-iterations").performTextReplacement("0")
-        onNodeWithText("at least 1").assertIsDisplayed()
         assertEquals(25, s.layoutSettings.maxIterations)
         onNodeWithText("Reset to defaults").performClick()
         waitForIdle()

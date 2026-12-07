@@ -568,12 +568,8 @@ private fun SettingsWidget(state: AppState) {
 
     Spacer(Modifier.height(12.dp))
     Text("Widgets", style = MaterialTheme.typography.titleSmall)
-    // PoCoView's Max. widgets row
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Max. widgets: ${state.maxColumns}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns - 1) }, enabled = state.maxColumns > 1, modifier = Modifier.testTag("max-widgets-minus")) { Text("-") }
-        TextButton(onClick = { state.changeMaxColumns(state.maxColumns + 1) }, enabled = state.maxColumns < Widget.entries.size, modifier = Modifier.testTag("max-widgets-plus")) { Text("+") }
-    }
+    // PoCoView's Max. widgets field
+    NumberField(state, "Max. widgets", state.maxColumns, 1..Widget.entries.size, state::changeMaxColumns, tag = "max-widgets")
 
     Spacer(Modifier.height(12.dp))
     InfoLabel("Layout", LAYOUT_INFO, "layout")
@@ -584,29 +580,16 @@ private fun SettingsWidget(state: AppState) {
     ) {
         state.chooseModel(it)
     }
-    fun iterations(n: Int) = state.changeLayoutSettings(state.layoutSettings.copy(maxIterations = n))
-    SettingRow("Max. iterations") {
-        CompactNumberField(
-            state, settings.maxIterations.toString(), { it.toIntOrNull()?.takeIf { n -> n >= 1 } }, "at least 1",
-            ITERATION_CHARS, "max-iterations",
-            Steppers({ iterations(settings.maxIterations - 1) }, settings.maxIterations > 1, { iterations(settings.maxIterations + 1) }, true),
-        ) { n -> if (n != null) iterations(n) }
-    }
+    NumberField(
+        state, "Max. iterations", settings.maxIterations, 1..MAX_ITERATIONS,
+        { state.changeLayoutSettings(state.layoutSettings.copy(maxIterations = it)) }, tag = "max-iterations",
+    )
     Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = state::resetSettings) { Text("Reset to defaults") }
 }
 
-/** A setting: its name on the left, the control on the right (as the color scheme row). */
-@Composable
-private fun SettingRow(label: String, control: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 2.dp)) {
-        Text(label, Modifier.weight(1f).padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
-        control()
-    }
-}
-
-/** Max. iterations has no upper bound; the field is wide enough for 6 digits (longer text scrolls). */
-private const val ITERATION_CHARS = 6
+/** Max. iterations: at least 1; the field takes up to 6 digits. */
+internal const val MAX_ITERATIONS = 999_999
 
 /** Why the Model 1 entry is disabled. */
 internal const val MODEL1_UNAVAILABLE = "needs a 3-connected graph"

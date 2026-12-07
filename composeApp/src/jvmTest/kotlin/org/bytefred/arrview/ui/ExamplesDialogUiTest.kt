@@ -53,8 +53,8 @@ class ExamplesDialogUiTest {
 
     private fun ComposeUiTest.click(text: String) = onNodeWithText(text).performScrollTo().performClick()
 
-    /** Whether the tree shows [sg] (the database's groups are on top, without it). */
-    private fun shown(sg: ExampleSupergroup) = sg.id != "database"
+    /** Whether the tree shows [sg] (the database's groups, and the group of a supergroup of one, are on top, without it). */
+    private fun shown(sg: ExampleSupergroup) = sg.id != "database" && Examples.groupsIn(sg).size > 1
 
     /** Whether the tree shows [group] as a node (a group of one set is that set). */
     private fun shown(group: ExampleGroup) = Examples.inGroup(group).size > 1
@@ -72,38 +72,39 @@ class ExamplesDialogUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         for (group in Examples.groups) {
             val sets = Examples.inGroup(group)
+            val groups = Examples.groupsIn(group.supergroup)
             for ((k, set) in sets.withIndex()) {
                 openExamples()
                 // supergroups and groups stay expanded between openings
-                if (shown(group.supergroup) && group == Examples.groupsIn(group.supergroup).first() && k == 0) click(group.supergroup.title)
+                if (shown(group.supergroup) && group == groups.first() && k == 0) click(group.supergroup.title)
                 if (k == 0 && shown(group)) click(group.title)
                 click(leafLabel(set))
                 onNodeWithText(leafLabel(set)).assertIsSelected()
-                // what it is: behind the "i"
+                // no line in front: what it is and where it is from behind the "i" of the selected leaf
+                val data = set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences"
                 onNodeWithText(set.description).assertDoesNotExist()
+                onNodeWithText(data).assertDoesNotExist()
                 onNodeWithTag("info-set").performScrollTo().performClick()
                 onNodeWithText(set.description).assertExists()
+                onNodeWithText(data).assertExists()
                 val index = if (set.size == 1) {
-                    // a single arrangement: only the note, no number selection
-                    onNodeWithText("n = ${set.n}, 1 arrangement").assertExists()
+                    // a single arrangement: no number selection
                     onNodeWithTag("example-index").assertDoesNotExist()
                     0
                 } else {
-                    onNodeWithText("n = ${set.n}, ${set.size} arrangements").assertExists()
-                    onNodeWithText("of ${set.size}").assertExists()
+                    onNodeWithText(" of ${set.size}").assertExists()
                     val field = onNodeWithTag("example-index").performScrollTo()
-                    // out of range: a hint and no Load
-                    field.performTextReplacement("${set.size + 1}")
-                    onNodeWithText("1 to ${set.size}").assertExists()
+                    // out of range: no Load (a longer number than the field takes is cut, so 0)
+                    field.performTextReplacement("0")
                     onNodeWithText("Load").assertIsNotEnabled()
                     // the first member: no previous one
                     field.performTextReplacement("1")
-                    onNodeWithText("\u2212").assertIsNotEnabled()
+                    onNodeWithTag("example-index-minus").assertIsNotEnabled()
                     onNodeWithText("Load").assertIsEnabled()
-                    // the last member: no next one; < goes one back
+                    // the last member: no next one; − goes one back
                     field.performTextReplacement("${set.size}")
-                    onNodeWithText("+").assertIsNotEnabled()
-                    onNodeWithText("\u2212").performClick()
+                    onNodeWithTag("example-index-plus").assertIsNotEnabled()
+                    onNodeWithTag("example-index-minus").performClick()
                     waitForIdle()
                     assertEquals("${set.size - 1}", field.text())
                     set.size - 2
@@ -117,6 +118,13 @@ class ExamplesDialogUiTest {
                 assertEquals(set.arrangement(index), s.arrangement)
                 assertFalse(s.unsavedChanges, set.name)
                 onNodeWithTag("big-dialog").assertDoesNotExist()
+            }
+            // the labels repeat between groups ("n = 3"): fold the group (and its supergroup) when done
+            if (shown(group) || shown(group.supergroup) && group == groups.last()) {
+                openExamples()
+                if (shown(group)) click(group.title)
+                if (shown(group.supergroup) && group == groups.last()) click(group.supergroup.title)
+                onNodeWithText("Cancel").performClick()
             }
         }
         // every load is one undo step
@@ -133,11 +141,13 @@ class ExamplesDialogUiTest {
         openGroup(Examples.group("intersecting"))
         click(leafLabel(set))
         val field = onNodeWithTag("example-index")
-        for (bad in listOf("0", "-3", "abc", "")) {
+        for (bad in listOf("0", "abc", "")) {
             field.performTextReplacement(bad)
-            onNodeWithText("1 to ${set.size}").assertExists()
             onNodeWithText("Load").assertIsNotEnabled()
         }
+        // only digits are taken
+        field.performTextReplacement("-3x")
+        assertEquals("3", field.text())
         field.performTextReplacement("19")
         // another leaf and back: the number of each set is kept
         click(leafLabel(Examples.byName("n4-intersecting-all")!!))
@@ -156,7 +166,8 @@ class ExamplesDialogUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
-        // on top: the database's groups (no "Database" level), the other supergroups, Families
+        // on top: Families, the database's groups (no "Database" level), the other supergroups
+        assertTrue(onNodeWithText(FAMILIES_KEY).getBoundsInRoot().top < onNodeWithText(Examples.group("great").title).getBoundsInRoot().top)
         assertFalse(shown(Examples.supergroup("database")))
         onNodeWithText(Examples.supergroup("database").title).assertDoesNotExist()
         for (g in Examples.groupsIn(Examples.supergroup("database"))) onNodeWithText(g.title).assertExists()
@@ -170,37 +181,37 @@ class ExamplesDialogUiTest {
         for (sg in Examples.supergroups.filter(::shown)) click(sg.title)
         for (g in Examples.groups.filter(::shown)) {
             click(g.title)
-            for (set in Examples.inGroup(g)) onNodeWithText(leafLabel(set)).assertExists()
+            // labels repeat between groups ("n = 3")
+            for (set in Examples.inGroup(g)) assertTrue(onAllNodesWithText(leafLabel(set)).fetchSemanticsNodes().isNotEmpty(), set.name)
         }
         for (text in descriptions + links) onAllNodesWithText(text).assertCountEquals(0)
         // what a group is: behind its "i", inline
         val g = Examples.group("intersecting")
         onNodeWithTag("info-node-${treeKey(g)}").performScrollTo().performClick()
         onNodeWithText(g.description!!).assertExists()
-        onNodeWithText("Most of the data is from the pseudocircles website").assertDoesNotExist()
-        // a group of one set is that set: the Pappus one directly under Non-circularizable
+        // a group of one set is that set: the Pappus one directly under Non-circularizable, with its tags
         assertFalse(shown(Examples.group("nonr-9-great")))
         onNodeWithText(Examples.group("nonr-9-great").title).assertDoesNotExist()
-        click("n = 9, great, non-Pappus")
+        click("n = 9, non-Pappus")
+        assertEquals("great · digon-free", onNodeWithTag("tags-n = 9, non-Pappus", useUnmergedTree = true).text())
         // where it is from: behind the "i"
         onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
         onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertExists()
-        // a single arrangement: "1 arrangement", no number selection, where its data is from
+        // a single arrangement: no number selection, where its data is from behind the "i"
+        click(Examples.group("nonr-6-digonfree").title)
         val nonr = Examples.byName("n5-intersecting-nonr-1")!!
         click(nonr.label)
-        onNodeWithText("n = 5, 1 arrangement").assertExists()
+        onNodeWithText(nonr.description).assertDoesNotExist()
         onNodeWithTag("example-index").assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
         onNodeWithText(nonr.description).assertExists()
         onNodeWithText("Data: website/arrangements/nomorecircles/connected/n5_nonr_number1_intersecting.mod2s6").assertExists()
-        for (link in nonr.links) onAllNodesWithText(link.title).assertCountEquals(1)
-        // a list: the count in the label, the chooser
-        click("Intersecting, n = 4 (8)")
-        onNodeWithText("n = 4, 8 arrangements").assertExists()
-        onNodeWithTag("example-index").assertExists()
-        click("Connected digon-free, n = 5 (30)")
-        onNodeWithText("n = 5, 30 arrangements").assertExists()
+        // papers as sources ("Found in: ..."), website pages by their titles
+        for (link in nonr.links) onAllNodesWithText(link.title.replace("Paper: ", "Found in: ")).assertCountEquals(1)
+        // within its group only what not all siblings share: "intersecting" for no. 1, nothing for the others
+        assertEquals("intersecting", onNodeWithTag("tags-no. 1", useUnmergedTree = true).text())
+        onNodeWithTag("tags-no. 2", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
@@ -222,8 +233,8 @@ class ExamplesDialogUiTest {
         // collapsing another group or supergroup keeps the selection
         click(Examples.group("great").title)
         click(Examples.group("great").title)
-        click(Examples.supergroup("constructions").title)
-        click(Examples.supergroup("constructions").title)
+        click(Examples.supergroup("non-circularizable").title)
+        click(Examples.supergroup("non-circularizable").title)
         load.assertIsEnabled()
         // collapsing the supergroup that holds it clears it; the group stays open inside
         click(supergroup.title)
@@ -278,8 +289,8 @@ class ExamplesDialogUiTest {
     fun collapsingTheSelectionsGroupDisablesLoad() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.EXAMPLES) }
-        val group = Examples.group("furedi-palasti")
-        val other = Examples.group("min-triangles")
+        val group = Examples.group("max-digons")
+        val other = Examples.group("colorings")
         val load = onNodeWithText("Load")
         load.assertIsNotEnabled()
         openGroup(group)
@@ -304,17 +315,18 @@ class ExamplesDialogUiTest {
             if (k == 0 && n == f.minN) click(FAMILIES_KEY)
             click(f.name)
             onNodeWithText(f.name).assertIsSelected()
-            onNodeWithText(f.description).assertExists()
-            if (k == 0 && n == f.minN) {
-                for (link in f.references) onNodeWithText(link.title).assertDoesNotExist()
+            if (n == f.minN) {
+                // what it is and its sources behind the "i"
+                val sources = listOf(f.description) + f.references.map { it.title.replace("Paper: ", "Found in: ") }
+                for (t in sources) onNodeWithText(t).assertDoesNotExist()
                 onNodeWithTag("info-family").performClick()
-                for (link in f.references) onNodeWithText(link.title).assertExists()
+                for (t in sources) onNodeWithText(t).assertExists()
+                onNodeWithTag("info-family").performClick()
             }
             val field = onNodeWithTag("family-n").performScrollTo()
-            // out of range: a hint and no Load
-            for (bad in listOf("${f.minN - 1}", "${f.maxN + 1}", "-3", "abc", "")) {
+            // out of range: no Load
+            for (bad in listOf("${f.minN - 1}", "${f.maxN + 1}", "abc", "")) {
                 field.performTextReplacement(bad)
-                onNodeWithText("${f.minN} to ${f.maxN}").assertExists()
                 onNodeWithText("Load").assertIsNotEnabled()
             }
             field.performTextReplacement("$n")
@@ -335,9 +347,9 @@ class ExamplesDialogUiTest {
         click(FAMILIES_KEY)
         click(f.name)
         // − and + step n within the range
-        onNodeWithText("−").performScrollTo().performClick()
-        onNodeWithText("+").performScrollTo().performClick()
-        onNodeWithText("+").performScrollTo().performClick()
+        onNodeWithTag("family-n-minus").performScrollTo().performClick()
+        onNodeWithTag("family-n-plus").performScrollTo().performClick()
+        onNodeWithTag("family-n-plus").performScrollTo().performClick()
         assertEquals(13, s.examples.nOf(f))
         load.assertIsEnabled()
         // selecting a set deselects the family
@@ -368,7 +380,7 @@ class ExamplesDialogUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
         openGroup(Examples.group("connected"))
-        click("Connected, n = 3 (3)")
+        click("n = 3 (3)")
         onNodeWithText("Cancel").performClick()
         waitForIdle()
         onNodeWithTag("big-dialog").assertDoesNotExist()
@@ -376,7 +388,7 @@ class ExamplesDialogUiTest {
         assertFalse(s.canUndo)
         // the selection is kept for the next opening
         openExamples()
-        onNodeWithText("Connected, n = 3 (3)").assertIsSelected()
+        onNodeWithText("n = 3 (3)").assertIsSelected()
     }
 
     @Test
@@ -387,18 +399,17 @@ class ExamplesDialogUiTest {
         openGroup(Examples.group("intersecting"))
         val set = Examples.byName("n4-intersecting-all")!!
         click(leafLabel(set))
-        // n and count, the member chooser, then (behind the "i") the description, links and where the data is from
-        for (link in set.links) onNodeWithText(link.title).assertDoesNotExist()
+        // behind the "i": the description, the links and where the data is from; then the member chooser
+        for (link in set.links) onNodeWithText(link.title.replace("Paper: ", "Found in: ")).assertDoesNotExist()
         onNodeWithTag("info-set").performClick()
         fun top(node: SemanticsNodeInteraction) = node.getBoundsInRoot().top
         val order = listOf(
-            onNodeWithText("n = 4, 8 arrangements"),
+            onNodeWithText(set.description, useUnmergedTree = true),
+            onNodeWithText("Data: ${set.source}", useUnmergedTree = true),
             onNodeWithTag("example-index"),
-            onNodeWithText(set.description),
-            onNodeWithText("Data: ${set.source}"),
         ).map(::top)
         assertEquals(order.sorted(), order)
         assertEquals(order.size, order.toSet().size)
-        for (link in set.links) onNodeWithText(link.title).assertExists()
+        for (link in set.links) onNodeWithText(link.title.replace("Paper: ", "Found in: ")).assertExists()
     }
 }

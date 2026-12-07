@@ -57,26 +57,25 @@ class DialogsUiTest {
         onNodeWithText("Examples...").performClick()
         onNodeWithText("Load").assertIsNotEnabled()
         onNodeWithText("Intersecting").performScrollTo().performClick()
-        onNodeWithText("Intersecting, n = 4 (8)").performScrollTo().performClick()
-        onNodeWithText("n = 4, 8 arrangements").performScrollTo().assertIsDisplayed()
-        onNodeWithText("of 8").performScrollTo()
+        onNodeWithText("n = 4 (8)").performScrollTo().performClick()
+        onNodeWithText(" of 8").performScrollTo().assertIsDisplayed()
         onNodeWithTag("example-index").performTextReplacement("5")
-        onNodeWithText("+").performClick()
+        onNodeWithTag("example-index-plus").performClick()
         waitForIdle()
         assertEquals("6", onNodeWithTag("example-index").text())
-        // out of range: a hint, Load waits
-        onNodeWithTag("example-index").performTextReplacement("99")
-        onNodeWithText("1 to 8").assertIsDisplayed()
+        // out of range (the field takes 1 digit for 1 to 8: "9"): Load waits
+        onNodeWithTag("example-index").performTextReplacement("9")
         onNodeWithText("Load").assertIsNotEnabled()
-        onNodeWithText("\u2212").performClick()
+        // − from the typed 9: back into the range
+        onNodeWithTag("example-index-minus").performClick()
         waitForIdle()
-        assertEquals("5", onNodeWithTag("example-index").text())
+        assertEquals("8", onNodeWithTag("example-index").text())
         onNodeWithText("Load").performClick()
         waitForIdle()
         val set = Examples.byName("n4-intersecting-all")!!
         assertEquals("n4-intersecting-all", s.name)
-        assertEquals("n4-intersecting-all · set 5/8", s.title)
-        assertEquals(set.arrangement(4), s.arrangement)
+        assertEquals("n4-intersecting-all · set 8/8", s.title)
+        assertEquals(set.arrangement(7), s.arrangement)
         // the notice after loading several arrangements; "Don't show again" turns it off
         // the notice bar (no dialog); Don't show again is remembered
         onNodeWithTag("notice-text").assertTextEquals(setsNotice(8))
@@ -88,7 +87,7 @@ class DialogsUiTest {
         // the dialog is as it was left
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
-        assertEquals("5", onNodeWithTag("example-index").text())
+        assertEquals("8", onNodeWithTag("example-index").text())
     }
 
     @Test
@@ -99,7 +98,7 @@ class DialogsUiTest {
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples...").performClick()
         onNodeWithText("Great pseudocircles").performScrollTo().performClick()
-        onNodeWithText("Great, n = 3").performScrollTo().performClick()
+        onNodeWithText("n = 3").performScrollTo().performClick()
         onNodeWithText("Load").performClick()
         onNodeWithText("Save changes?").assertIsDisplayed()
         onNodeWithText("Save JSON").assertIsDisplayed()

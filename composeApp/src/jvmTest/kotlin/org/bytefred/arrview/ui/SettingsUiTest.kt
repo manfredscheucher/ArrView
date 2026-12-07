@@ -1,6 +1,5 @@
 package org.bytefred.arrview.ui
 
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -11,9 +10,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.percentOffset
@@ -159,33 +155,42 @@ class SettingsUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         runOnIdle { s.toggleWidget(Widget.SETTINGS) }
         waitForIdle()
-        // as high as the buttons, no 280 dp minimum width
-        for (tag in listOf("max-iterations")) {
+        // the reference look: "label:", square −/+ as high as the field (40 dp), no 280 dp minimum width;
+        // in a narrow widget the label wraps, the buttons keep their size
+        for (tag in listOf("max-iterations", "max-widgets")) {
             val size = onNodeWithTag(tag).fetchSemanticsNode().size
             with(density) {
-                assertEquals(ButtonDefaults.MinHeight.roundToPx(), size.height, tag)
+                assertEquals(FIELD_HEIGHT.roundToPx(), size.height, tag)
                 assertTrue(size.width < 140.dp.roundToPx(), "$tag is ${size.width} px wide")
+                for (b in listOf("$tag-minus", "$tag-plus")) {
+                    val bs = onNodeWithTag(b).fetchSemanticsNode().size
+                    assertEquals(FIELD_HEIGHT.roundToPx(), bs.height, b)
+                    assertEquals(bs.height, bs.width, b)
+                }
             }
         }
-        // Max. iterations: - is off at 1, + and - step, typing jumps
+        onNodeWithText("Max. widgets:").assertExists()
+        onNodeWithText("Max. iterations:").assertExists()
+        // Max. iterations: − is off at 1, + and − step, typing jumps
         onNodeWithTag("max-iterations").performTextReplacement("1")
         waitForIdle()
         assertEquals(1, s.layoutSettings.maxIterations)
-        onNodeWithText("\u2212").assertIsNotEnabled()
-        // the stepper's + (Max. widgets has one too)
-        val plus = onAllNodes(hasText("+") and !hasTestTag("max-widgets-plus")).onFirst()
-        plus.performClick()
-        plus.performClick()
+        onNodeWithTag("max-iterations-minus").assertIsNotEnabled()
+        onNodeWithTag("max-iterations-plus").performClick()
+        onNodeWithTag("max-iterations-plus").performClick()
         waitForIdle()
         assertEquals(3, s.layoutSettings.maxIterations)
         assertEquals("3", onNodeWithTag("max-iterations").text())
-        onNodeWithText("\u2212").assertIsEnabled().performClick()
+        onNodeWithTag("max-iterations-minus").assertIsEnabled().performClick()
         waitForIdle()
         assertEquals(2, s.layoutSettings.maxIterations)
-        // invalid: the hint below, nothing taken over
+        // invalid: nothing taken over
         onNodeWithTag("max-iterations").performTextReplacement("0")
-        onNodeWithText("at least 1").assertExists()
         assertEquals(2, s.layoutSettings.maxIterations)
+        // Max. widgets typed
+        onNodeWithTag("max-widgets").performTextReplacement("3")
+        waitForIdle()
+        assertEquals(3, s.maxColumns)
     }
 
     @Test
