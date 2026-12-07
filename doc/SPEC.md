@@ -2,6 +2,41 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-07: UI harmonization with the other apps (UI conventions)
+
+### Request (Manfred, via the coordinator)
+
+Follow the shared UI conventions of PoCoView, RotSysView, ksat-chess, ktoy: examples grouped by
+property, never by paper; property tags per example; no subtitle lines that say nothing (the
+"All arrangements of N great pseudocircles." descriptions must not show as subtitles); no pointless
+nesting; basic groups first; selecting computes nothing; one inline Info "(i)"; NoticeBar instead of
+info dialogs; 40 dp number fields; disabled entries with reason; long-press only for touch/pen;
+Help > Further reading; drawn glyphs; U+2212 minus; `data:` favicon; no branding in visible text.
+Model 2 stays the default; model 1 only for 3-connected graphs, else notice bar + model 2.
+
+### Done
+
+- Example files get `"properties"` (great, intersecting, digon-free: what all members share;
+  `ExamplesTest` recomputes them). Leaves show them as small tags, without what all siblings share and
+  without "intersecting" next to "great". Labels lost the repeated class ("Great, n = 5" is "n = 5").
+- Families (generated, the most basic) first, then the database groups, the other supergroups; a
+  supergroup of a single group (Constructions) is shown as that group.
+- Füredi–Palásti is no longer bundled: the family generates the same arrangements; the seven files
+  moved to test resources (`DataFilesTest` checks the family against them).
+- A set's or family's description is not shown in front any more (most only repeat label + group +
+  tags); it is the first line behind the "i" of the selected leaf, followed by the sources ("Found
+  in: <paper>", website pages, data file). Decision by Claude (alternative: show only the informative
+  descriptions in front, which needs a per-file judgment).
+- Info element as RotSysView's (filled while open, text in a surfaceVariant box, 32 dp target).
+- NumberField as PoCoView's (inline "label:", square −/+, 40 dp, local buffer, only digits, clamp)
+  for the member, family n, Max. widgets and Max. iterations (now at most 999999).
+- Widget close buttons use the drawn cross; `index.html` has the `data:` favicon; "pseudocircles
+  website" in the Formats text became "the published data (Further reading)".
+- Checked in headless Chrome with mouse and touch at 1280 and 390 px: Examples tree, tags, (i),
+  number fields (typing, out of range, −/+), Load, notice queue, Model 1 legacy notice, fallback to
+  model 2 on a not 3-connected arrangement, disabled Model 1 entry with its reason, right-click and
+  touch long-press menus (mouse hold opens nothing).
+
 ## 2026-12-05: Model 1 for 3-connected arrangements, notices instead of dialogs, Examples trimmed
 
 ### Request (Manfred, via the coordinator)

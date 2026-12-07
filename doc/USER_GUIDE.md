@@ -32,11 +32,13 @@ The web version needs WebGL (hardware acceleration).
 
 All in the Arrangement menu.
 
-**Examples...** lists the bundled arrangements as a tree. The database groups (all arrangements of
-each class for small n) are at the top, then Combinatorial properties, Non-circularizable,
-Constructions and Families. A group with one set is shown as that set. A selected set shows its
-description, n, the number of arrangements, a number field to choose one, and where the data is
-from. Families generate a construction for the n you choose. Load opens the whole set at the chosen
+**Examples...** lists the bundled arrangements as a tree. Families are at the top, then the database
+groups (all arrangements of each class for small n), Combinatorial properties, Non-circularizable and
+Triangle-saturated arrangements and colorings. Families generate a construction (e.g. Füredi–Palásti)
+for the n you choose. A group with one set is shown as that set. Every entry shows its properties (great,
+intersecting, digon-free) as small tags, except those all entries of its group share. A selected set
+has an "i" (what it is and where it is from) and a number field to choose one of its arrangements.
+Load opens the whole set at the chosen
 arrangement. The feedback box at the bottom has a mail address for interesting arrangements.
 
 ![Examples dialog](img/examples.png)
@@ -192,7 +194,7 @@ is open, only Esc, Ctrl+O and Ctrl+S work.
 - Model 1 sparse6: the dual graph of an intersecting arrangement, in nauty's sparse6 format.
 - Model 2 sparse6: the primal-dual graph plus a leaf at every face vertex; works for every connected
   arrangement. The older encoding with marker hubs is read too.
-- Both sparse6 forms are the pseudocircles website's formats; the vertex numbering may differ.
+- The published data (Help > Further reading) uses both sparse6 forms; the vertex numbering may differ.
 - JSON: `{"name": ..., "n": ..., "sequences": [[...], ...]}`; `"mod1s6"` or `"mod2s6"` work instead of
   `"sequences"`. `"crossingColors"` (`R`, `G`, `B` per entry) colors the crossings.
 
