@@ -2,7 +2,8 @@
   "name": "n5-connected-nonr-2",
   "n": 5,
   "group": "Non-circularizable",
-  "label": "n = 5, connected, no. 2",
+  "label": "no. 2",
+  "properties": [],
   "description": "A connected arrangement of 5 pseudocircles; Linhart and Ortner (2005) showed it is non-circularizable.",
   "links": [
     {"title": "Website: No more circle representations", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=nomorecircles"},

@@ -3,6 +3,7 @@
   "n": 7,
   "group": "Triangle-saturated arrangements and colorings",
   "label": "n = 7, Koester",
+  "properties": ["digon-free"],
   "description": "Koester's arrangement of 7 circles: all pairs but one cross, and its crossings need 4 colors.",
   "links": [
     {"title": "Paper: Coloring circle arrangements (Chiu et al.)", "url": "https://arxiv.org/abs/2205.08181"},

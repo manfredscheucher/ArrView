@@ -235,7 +235,7 @@ class CircleInsertionTest {
     @Test
     fun randomWalks() {
         val arrangements = all("n4-connected-all") + all("n5-connected-all").filterIndexed { i, _ -> i % 50 == 0 } +
-            listOf("n8-great-all", "n12-great-fueredi-palasti").mapNotNull { Examples.byName(it)?.arrangement(0) }
+            listOf("n8-great-all").mapNotNull { Examples.byName(it)?.arrangement(0) } + FurediPalastiFamily.generate(12)
         val random = Random(2026)
         val hitsBefore = CircleInsertion.searchLimitHits
         for (arr in arrangements) {

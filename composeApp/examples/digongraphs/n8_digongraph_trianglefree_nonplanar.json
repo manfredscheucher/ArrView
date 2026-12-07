@@ -3,6 +3,7 @@
   "n": 8,
   "group": "Digongraphs",
   "label": "n = 8, triangle-free non-planar",
+  "properties": ["intersecting"],
   "description": "Intersecting arrangements of 8 pseudocircles with a triangle-free non-planar digongraph.",
   "links": [
     {"title": "Website: (Trianglefree) digongraphs", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=digongraphs"},

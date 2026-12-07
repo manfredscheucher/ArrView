@@ -2,7 +2,8 @@
   "name": "n6-connected-nonr-sym8-2",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "n = 6, connected digon-free, sym. 8, no. 1",
+  "label": "symmetry 8, no. 1",
+  "properties": ["digon-free"],
   "description": "A non-circularizable digon-free connected arrangement of 6 pseudocircles.",
   "links": [
     {"title": "Website: No more circle representations", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=nomorecircles"},

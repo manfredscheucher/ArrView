@@ -20,6 +20,9 @@ interface ArrangementFamily {
     /** Where it is from: papers (and website pages). */
     val references: List<ExampleLink>
 
+    /** What every generated arrangement is (the tags in the Examples dialog; `FamiliesTest` checks them). */
+    val properties: Set<ExampleProperty>
+
     /** Smallest n of the construction. */
     val minN: Int
 
@@ -57,6 +60,7 @@ object FurediPalastiFamily : ArrangementFamily {
         ),
         ExampleLink("Paper: Triangles and Drawings (Felsner, Scheucher)", "https://doi.org/10.1007/s00454-020-00173-4"),
     )
+    override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val minN = 3
     override val maxN = 42
 
@@ -129,6 +133,7 @@ object MinTrianglesFamily : ArrangementFamily {
     override val references = listOf(
         ExampleLink("Paper: Arrangements of Pseudocircles: On Digons and Triangles (Felsner, Roch, Scheucher)", "https://arxiv.org/abs/2208.12110"),
     )
+    override val properties = setOf(ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val minN = 6
     override val maxN = 42
 

@@ -3,6 +3,7 @@
   "n": 8,
   "group": "Maximum number of triangles",
   "label": "n = 8, 38 triangles, with digons (maximum)",
+  "properties": ["intersecting"],
   "description": "The intersecting arrangement of 8 pseudocircles with the maximum of 38 triangles; unique up to isomorphism, by computer search.",
   "links": [
     {"title": "Paper: Triangles and Drawings (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-020-00173-4"}

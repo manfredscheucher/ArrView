@@ -19,7 +19,7 @@ class FilesTest {
         assertTrue(text.startsWith("{1: ["))
         assertEquals(start, Arrangement.parse(text))
         // keys right-aligned from n = 10 on
-        val big = Examples.byName("n12-great-fueredi-palasti")!!.arrangement(0)
+        val big = FurediPalastiFamily.generate(12)
         assertTrue(sequencesText(big).lines()[1].startsWith("  2: ["))
         assertEquals(big, Arrangement.parse(sequencesText(big)))
     }

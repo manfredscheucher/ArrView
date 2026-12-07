@@ -3,6 +3,7 @@
   "n": 5,
   "group": "Maximum number of triangles",
   "label": "n = 5, 13 triangles, with digons (maximum)",
+  "properties": ["intersecting"],
   "description": "All intersecting arrangements of 5 pseudocircles with the maximum of 13 triangles.",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

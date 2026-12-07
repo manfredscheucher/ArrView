@@ -15,7 +15,7 @@ class TutteSolveTest {
         val cases = listOf(Examples.start.arrangement(), Arrangement.krupp(), Arrangement.two()) +
             Examples.byName("n4-connected-all")!!.let { s -> listOf(s.arrangement(0), s.arrangement(s.size - 1)) } +
             // larger ones: up to 290 vertices (Pappus, model 2)
-            listOf("n9-great-nonr-pappus", "n8-great-all", "n12-great-fueredi-palasti").map { Examples.byName(it)!!.arrangement(0) }
+            listOf("n9-great-nonr-pappus", "n8-great-all").map { Examples.byName(it)!!.arrangement(0) } + FurediPalastiFamily.generate(12)
         for (arr in cases) for (model in DrawModel.entries) {
             if (model == DrawModel.MODEL1 && !arr.hasModel1) continue
             val problem = ArrangementLayout(arr, model, arr.defaultOuterFace(model)).problem

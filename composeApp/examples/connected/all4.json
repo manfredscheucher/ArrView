@@ -2,7 +2,8 @@
   "name": "n4-connected-all",
   "n": 4,
   "group": "Database",
-  "label": "Connected, n = 4",
+  "label": "n = 4",
+  "properties": [],
   "description": "All connected arrangements of 4 pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

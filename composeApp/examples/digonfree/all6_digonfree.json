@@ -2,7 +2,8 @@
   "name": "n6-digonfree-all",
   "n": 6,
   "group": "Database",
-  "label": "Digon-free intersecting, n = 6",
+  "label": "n = 6",
+  "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 6 pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

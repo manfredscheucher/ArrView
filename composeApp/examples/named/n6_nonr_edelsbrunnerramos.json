@@ -2,7 +2,8 @@
   "name": "n6-intersecting-nonr-edelsbrunner-ramos",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "n = 6, intersecting, Edelsbrunner–Ramos",
+  "label": "Edelsbrunner–Ramos",
+  "properties": ["intersecting"],
   "description": "A non-circularizable intersecting arrangement of 6 pseudocircles (Edelsbrunner and Ramos).",
   "links": [
     {"title": "Website: No more circle representations", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=nomorecircles"},

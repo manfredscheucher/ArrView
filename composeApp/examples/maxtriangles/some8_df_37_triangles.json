@@ -3,6 +3,7 @@
   "n": 8,
   "group": "Maximum number of triangles",
   "label": "n = 8, 37 triangles, digon-free (maximum)",
+  "properties": ["intersecting", "digon-free"],
   "description": "Some digon-free arrangements of 8 pseudocircles with 37 triangles, the digon-free maximum (7 of 20, by computer search).",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

@@ -68,11 +68,11 @@ class ExamplesTest {
         for (s in Examples.sets) {
             val o = parseJson(GeneratedExamples.FILES.getValue(s.path).joinToString("")) as Map<*, *>
             // PoCoView's key order: metadata first, then the data
-            assertEquals(listOf("name", "n", "group", "label", "description", "links", "source"), o.keys.take(7), s.path)
+            assertEquals(listOf("name", "n", "group", "label", "properties", "description", "links", "source"), o.keys.take(8), s.path)
             // the title of its group or supergroup
             assertTrue(o["group"] == s.group.title || o["group"] == s.group.supergroup.title, s.path)
             assertEquals(s.n.toLong(), o["n"], s.path)
-            val data = o.keys.drop(7)
+            val data = o.keys.drop(8)
             assertTrue(data == listOf("arrangements") || data.first() in JsonEncoding.entries.map { it.key }, "${s.path}: $data")
             assertEquals(s.size > 1, "arrangements" in o, s.path)
         }
@@ -81,7 +81,7 @@ class ExamplesTest {
     @Test
     fun listSizes() {
         for ((name, size) in expectedSizes) assertEquals(size, set(name).size, name)
-        val singles = listOf("furedi-palasti", "colorings").map(Examples::group) +
+        val singles = listOf(Examples.group("colorings")) +
             Examples.groupsIn(Examples.supergroup("non-circularizable"))
         for (s in singles.flatMap(Examples::inGroup)) assertEquals(1, s.size, s.name)
         assertEquals(Examples.sets.size, (singles.flatMap(Examples::inGroup) + Examples.sets.filter { it.name in expectedSizes }).size)
@@ -175,10 +175,6 @@ class ExamplesTest {
         for (name in listOf("n8-intersecting-38-triangles", "n9-digonfree-50-triangles", "n10-digonfree-61-triangles")) {
             assertNull(set(name).page, name)
         }
-        // the constructions carry the paper they are from
-        for (s in Examples.inGroup(Examples.group("furedi-palasti"))) {
-            assertTrue(s.links.any { it.url == "https://doi.org/10.1090/S0002-9939-1984-0760946-2" }, s.name)
-        }
         for (s in Examples.inGroup(Examples.group("digon-graphs"))) {
             assertTrue(s.links.any { it.url == "https://arxiv.org/abs/2208.12110" }, s.name)
         }
@@ -243,7 +239,7 @@ class ExamplesTest {
                 "database" to listOf("great", "intersecting-digonfree", "intersecting", "connected-digonfree", "connected"),
                 "combinatorial" to listOf("min-triangles", "max-triangles", "max-digons", "digon-graphs"),
                 "non-circularizable" to listOf("nonr-5", "nonr-6-digonfree", "nonr-6-intersecting", "nonr-6-connected", "nonr-9-great"),
-                "constructions" to listOf("furedi-palasti", "colorings"),
+                "constructions" to listOf("colorings"),
             ),
             tree,
         )
@@ -267,8 +263,8 @@ class ExamplesTest {
             names("nonr-6-intersecting"),
         )
         assertEquals(
-            listOf("sym. 8, no. 1", "sym. 8, no. 2", "sym. 4, no. 1", "sym. 4, no. 2"),
-            Examples.inGroup(Examples.group("nonr-6-connected")).drop(1).map { it.label.substringAfter("digon-free, ") },
+            listOf("symmetry 8, no. 1", "symmetry 8, no. 2", "symmetry 4, no. 1", "symmetry 4, no. 2"),
+            Examples.inGroup(Examples.group("nonr-6-connected")).drop(1).map { it.label },
         )
         assertEquals("n6-connected-nonr-sym24", names("nonr-6-connected").first())
         assertEquals(listOf("n9-great-nonr-pappus"), names("nonr-9-great"))
@@ -305,4 +301,24 @@ class ExamplesTest {
         }
         for (s in Examples.sets) assertTrue(s.description.endsWith(".") && s.description.length <= 130, s.name)
     }
+
+    @Test
+    fun tagsLeaveOutWhatAllSiblingsShareAndIntersectingNextToGreat() {
+        val (g, i, d) = Triple(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
+        assertEquals(listOf("great", "digon-free"), exampleTags(setOf(g, i, d)))
+        assertEquals(listOf("intersecting"), exampleTags(setOf(i, d), implied = setOf(d)))
+        assertEquals(emptyList(), exampleTags(setOf(i, d), implied = setOf(i, d)))
+        assertEquals(setOf(i), sharedProperties(listOf(setOf(g, i), setOf(i, d))))
+        // a lone entry keeps all its tags
+        assertEquals(emptySet(), sharedProperties(listOf(setOf(g, i))))
+    }
+
+    @Test
+    fun storedPropertiesAreExactlyWhatAllMembersShare() {
+        for (s in Examples.sets) assertEquals(propertiesOf((0 until s.size).map(s::arrangement)), s.properties, s.path)
+    }
 }
+
+/** The [ExampleProperty]s all of [members] have. */
+internal fun propertiesOf(members: List<Arrangement>): Set<ExampleProperty> =
+    ExampleProperty.entries.filter { p -> members.all(p.holds) }.toSet()

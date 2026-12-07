@@ -2,7 +2,8 @@
   "name": "n3-connected-all",
   "n": 3,
   "group": "Database",
-  "label": "Connected, n = 3",
+  "label": "n = 3",
+  "properties": [],
   "description": "All connected arrangements of 3 pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

@@ -2,7 +2,8 @@
   "name": "n3-connected-digonfree-all",
   "n": 3,
   "group": "Database",
-  "label": "Connected digon-free, n = 3",
+  "label": "n = 3",
+  "properties": ["great", "intersecting", "digon-free"],
   "description": "All connected digon-free arrangements of 3 pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

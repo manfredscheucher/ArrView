@@ -1,5 +1,6 @@
 package org.bytefred.arrview.ui
 
+import org.bytefred.arrview.core.FurediPalastiFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +36,7 @@ class CircleEditSessionTest {
 
     private val arrangements = listOf(
         Arrangement.two(), ThreeCircles.chain, ThreeCircles.krupp, Examples.start.arrangement(),
-        example("n4-connected-all", 3), example("n5-connected-all", 400), example("n12-great-fueredi-palasti"),
+        example("n4-connected-all", 3), example("n5-connected-all", 400), FurediPalastiFamily.generate(12),
     )
 
     @Test

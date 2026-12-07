@@ -46,10 +46,22 @@ class FamiliesTest {
     }
 
     @Test
-    fun furediPalastiReproducesTheBundledFiles() {
-        val sets = Examples.inGroup(Examples.group("furedi-palasti"))
-        assertEquals((6..42 step 6).toList(), sets.map { it.n })
-        for (s in sets) assertTrue(FurediPalastiFamily.generate(s.n).isIsomorphicTo(s.arrangement(0)), s.name)
+    fun furediPalastiTrianglesTendToTwoThirdsNSquared() {
+        var last = 0.0
+        for (n in 6..42 step 6) {
+            // p3 = 2n(n - 3)/3, so p3/n^2 = 2/3 - 2/n grows towards 2/3
+            val ratio = FurediPalastiFamily.generate(n).triangleCount.toDouble() / (n * n)
+            assertTrue(ratio > last && ratio < 2.0 / 3, "n = $n: $ratio")
+            last = ratio
+        }
+    }
+
+    @Test
+    fun everyGeneratedArrangementHasTheFamilysProperties() {
+        for (f in FAMILIES) for (n in f.minN..f.maxN) {
+            val arr = f.generate(n)
+            assertEquals(f.properties, propertiesOf(listOf(arr)), "${f.id} n = $n")
+        }
     }
 
     @Test

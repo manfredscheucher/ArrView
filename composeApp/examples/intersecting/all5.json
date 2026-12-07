@@ -2,7 +2,8 @@
   "name": "n5-intersecting-all",
   "n": 5,
   "group": "Database",
-  "label": "Intersecting, n = 5",
+  "label": "n = 5",
+  "properties": ["intersecting"],
   "description": "All intersecting arrangements of 5 pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

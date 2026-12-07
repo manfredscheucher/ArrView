@@ -3,6 +3,7 @@
   "n": 7,
   "group": "Minimum number of triangles",
   "label": "n = 7, 10 triangles",
+  "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 7 pseudocircles with the minimum of 10 triangles.",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

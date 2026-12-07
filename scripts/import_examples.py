@@ -2,7 +2,7 @@
 """Refresh the data of the bundled example files composeApp/examples/*.json from the research folders.
 
 Every example file is a JSON object (PoCoView's example format): the metadata (name, n, group,
-label, description, links, source), then the encoding of its arrangement, `"mod1s6"`, `"mod2s6"`
+label, properties, description, links, source), then the encoding of its arrangement, `"mod1s6"`, `"mod2s6"`
 (sparse6 strings) or `"sequences"` (one list per circle), for the triangle-saturated ones also
 `"crossingColors"` (R, G, B per entry of the sequences); a file with several arrangements has the
 list `"arrangements"` of such objects instead, one per line. This script rewrites only the data and
@@ -45,8 +45,6 @@ SOURCES = [
         "all5_df_12_triangles", "all5_digon_13_triangles", "all6_df_20_triangles", "all7_df_29_triangles",
         "some8_df_37_triangles",
     ]],
-    *[("fueredipalasti", f"website/arrangements/triangles/fueredi_palasti_construction/fueredi_palasti_{k}.enc")
-      for k in (6, 12, 18, 24, 30, 36, 42)],
     *[("named", f"website/arrangements/nomorecircles/connected/{name}.mod2s6") for name in [
         "n5_nonr_number1_intersecting", "n5_nonr_number2", "n5_nonr_number3", "n5_nonr_number4",
     ]],
@@ -92,7 +90,7 @@ DIGON_FREE_MEMBERS = [
 ]
 
 # the metadata keys of an example file, in this order (PoCoView's), then the data
-METADATA = ["name", "n", "group", "label", "description", "links", "source"]
+METADATA = ["name", "n", "group", "label", "properties", "description", "links", "source"]
 
 # the color classes 0, 1, 2 of the drawings as color words
 COLOR_WORDS = ["R", "G", "B"]
@@ -287,7 +285,7 @@ def write(target, folder, stem, members):
             meta = json.load(f)
     else:
         n = len(members[0]["sequences"]) if "sequences" in members[0] else 0
-        meta = {"name": stem, "n": n, "group": "TODO", "label": "TODO", "description": "TODO", "links": [], "source": None}
+        meta = {"name": stem, "n": n, "group": "TODO", "label": "TODO", "properties": [], "description": "TODO", "links": [], "source": None}
         print(f"{folder}/{stem}.json is new: fill in its metadata and list it in index.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:

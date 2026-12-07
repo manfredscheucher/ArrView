@@ -2,7 +2,8 @@
   "name": "n4-great-all",
   "n": 4,
   "group": "Database",
-  "label": "Great, n = 4",
+  "label": "n = 4",
+  "properties": ["great", "intersecting", "digon-free"],
   "description": "All arrangements of 4 great pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

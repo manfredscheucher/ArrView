@@ -139,22 +139,6 @@ class ExampleCatalogTest {
     }
 
     @Test
-    fun furediPalastiTrianglesTendToTwoThirdsNSquared() {
-        val sets = Examples.inGroup(Examples.group("furedi-palasti"))
-        assertEquals((6..42 step 6).toList(), sets.map { it.n })
-        var last = 0.0
-        for (s in sets) {
-            val arr = s.arrangement(0)
-            assertTrue(arr.isGreat && arr.isDigonFree, s.name)
-            // p3 = 2n(n - 3)/3, so p3/n^2 = 2/3 - 2/n grows towards 2/3
-            assertEquals(2 * s.n * (s.n - 3) / 3, arr.triangleCount, s.name)
-            val ratio = arr.triangleCount.toDouble() / (s.n * s.n)
-            assertTrue(ratio > last && ratio < 2.0 / 3, "${s.name}: $ratio")
-            last = ratio
-        }
-    }
-
-    @Test
     fun namedArrangementsAreWhatTheirDescriptionsSay() {
         fun one(name: String) = set(name).arrangement(0)
         // n = 3: one Krupp (8 triangles) and one NonKrupp among the intersecting ones

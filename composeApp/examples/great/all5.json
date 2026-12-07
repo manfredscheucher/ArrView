@@ -2,7 +2,8 @@
   "name": "n5-great-all",
   "n": 5,
   "group": "Database",
-  "label": "Great, n = 5",
+  "label": "n = 5",
+  "properties": ["great", "intersecting", "digon-free"],
   "description": "All arrangements of 5 great pseudocircles.",
   "links": [
     {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},

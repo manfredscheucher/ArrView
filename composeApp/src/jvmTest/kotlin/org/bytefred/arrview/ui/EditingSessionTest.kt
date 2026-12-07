@@ -1,5 +1,6 @@
 package org.bytefred.arrview.ui
 
+import org.bytefred.arrview.core.FurediPalastiFamily
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,7 +58,7 @@ class EditingSessionTest {
             example("n4-intersecting-all", 5),
             example("n5-connected-all", 400),
             example("n5-connected-nonr-2"),
-            example("n12-great-fueredi-palasti"),
+            "n12-great-fueredi-palasti" to FurediPalastiFamily.generate(12),
             example("n9-great-nonr-pappus"),
         )
         for ((name, loaded) in walks) {

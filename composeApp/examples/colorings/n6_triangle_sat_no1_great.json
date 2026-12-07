@@ -2,7 +2,8 @@
   "name": "n6-great-triangle-saturated-1",
   "n": 6,
   "group": "Triangle-saturated arrangements and colorings",
-  "label": "n = 6, great, no. 1",
+  "label": "n = 6, no. 1",
+  "properties": ["great", "intersecting", "digon-free"],
   "description": "A triangle-saturated arrangement of 6 great pseudocircles; its 20 triangles are the maximum for n = 6.",
   "links": [
     {"title": "Website: Triangle-saturated arrangements and colorings", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=colorings"},

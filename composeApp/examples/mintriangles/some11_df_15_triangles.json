@@ -3,6 +3,7 @@
   "n": 11,
   "group": "Minimum number of triangles",
   "label": "n = 11, 15 triangles",
+  "properties": ["intersecting", "digon-free"],
   "description": "Some digon-free intersecting arrangements of 11 pseudocircles with the minimum of 15 triangles.",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

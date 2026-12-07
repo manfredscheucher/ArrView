@@ -3,6 +3,7 @@
   "n": 5,
   "group": "Digongraphs",
   "label": "n = 5, all types",
+  "properties": ["intersecting"],
   "description": "Intersecting arrangements of 5 pseudocircles, one for every type of digongraph.",
   "links": [
     {"title": "Website: (Trianglefree) digongraphs", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=digongraphs"},

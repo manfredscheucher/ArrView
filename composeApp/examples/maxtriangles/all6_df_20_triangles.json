@@ -3,6 +3,7 @@
   "n": 6,
   "group": "Maximum number of triangles",
   "label": "n = 6, 20 triangles, digon-free (maximum)",
+  "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 6 pseudocircles with the maximum of 20 triangles.",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

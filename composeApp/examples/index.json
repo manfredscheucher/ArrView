@@ -190,20 +190,6 @@
       "description": "Arrangements from known constructions.",
       "groups": [
         {
-          "id": "furedi-palasti",
-          "title": "Füredi–Palásti",
-          "description": "Arrangements of great pseudocircles with 2n(n-3)/3 triangles, doubled from Füredi–Palásti line arrangements.",
-          "files": [
-            "fueredipalasti/fueredi_palasti_6.json",
-            "fueredipalasti/fueredi_palasti_12.json",
-            "fueredipalasti/fueredi_palasti_18.json",
-            "fueredipalasti/fueredi_palasti_24.json",
-            "fueredipalasti/fueredi_palasti_30.json",
-            "fueredipalasti/fueredi_palasti_36.json",
-            "fueredipalasti/fueredi_palasti_42.json"
-          ]
-        },
-        {
           "id": "colorings",
           "title": "Triangle-saturated arrangements and colorings",
           "description": "Triangle-saturated arrangements with their 3-colored crossings, and Koester's, which needs 4 colors.",

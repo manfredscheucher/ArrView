@@ -7,6 +7,31 @@ const val PSEUDOCIRCLES_WEBSITE = "https://www3.math.tu-berlin.de/diskremath/pse
 data class ExampleLink(val title: String, val url: String)
 
 /**
+ * A property an example can have, shown as a small tag in the Examples dialog (UI conventions
+ * 2026-12-06). A file stores the ones all its members share (`"properties"`, checked by
+ * `ExamplePropertiesTest`).
+ */
+enum class ExampleProperty(val label: String, val holds: (Arrangement) -> Boolean) {
+    GREAT("great", { it.isGreat }),
+    INTERSECTING("intersecting", { it.isIntersecting }),
+    DIGON_FREE("digon-free", { it.isDigonFree });
+
+    companion object {
+        fun of(label: String): ExampleProperty = entries.firstOrNull { it.label == label } ?: error("unknown property '$label'")
+    }
+}
+
+/**
+ * The tags shown for an example with [properties] among siblings that all have [implied]: what they
+ * do not all share (that is no news within the group), and not "intersecting" next to "great" (great
+ * pseudocircles intersect).
+ */
+fun exampleTags(properties: Set<ExampleProperty>, implied: Set<ExampleProperty> = emptySet()): List<String> =
+    ExampleProperty.entries.filter {
+        it in properties && it !in implied && !(it == ExampleProperty.INTERSECTING && ExampleProperty.GREAT in properties)
+    }.map { it.label }
+
+/**
  * A top-level node of the examples tree (`composeApp/examples/index.json`, `"supergroups"`), e.g.
  * Database or Non-circularizable. [id] is unique among the supergroups. It has no links: those belong
  * to the sets.
@@ -66,6 +91,8 @@ class ExampleSet internal constructor(
     val source: String?,
     /** The arrangement objects of the members. */
     private val members: List<Map<*, *>>,
+    /** The properties all members share (`"properties"`). */
+    val properties: Set<ExampleProperty> = emptySet(),
 ) {
     private val decoded = HashMap<Int, NamedArrangement>()
 
@@ -108,6 +135,10 @@ data class ExampleRef(val set: ExampleSet, val index: Int) {
 
     fun arrangement(): Arrangement = set.arrangement(index)
 }
+
+/** The properties all of [sets] share; none for a single one (a lone leaf keeps all its tags). */
+fun sharedProperties(sets: List<Set<ExampleProperty>>): Set<ExampleProperty> =
+    if (sets.size < 2) emptySet() else sets.reduce { a, b -> a intersect b }
 
 /**
  * The catalog of bundled examples (`composeApp/examples/index.json`): supergroups, their groups, the
@@ -174,9 +205,15 @@ object Examples {
         } ?: listOf(o)
         return ExampleSet(
             path, o.string("name", path), group, n, o.string("label", path), o.string("description", path),
-            links(o, path), o["source"] as String?, members,
+            links(o, path), o["source"] as String?, members, properties(o, path),
         )
     }
+
+    /** The optional "properties" of [o]: labels of [ExampleProperty]. */
+    private fun properties(o: Map<*, *>, file: String): Set<ExampleProperty> =
+        (o["properties"]?.let { o.list("properties", file) } ?: emptyList<Any?>()).map {
+            ExampleProperty.of(it as? String ?: error("$file: properties must be strings"))
+        }.toSet()
 
     private fun bundled(path: String): String =
         GeneratedExamples.FILES[path]?.joinToString("") ?: error("example file $path is not bundled")

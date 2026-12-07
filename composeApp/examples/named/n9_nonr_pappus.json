@@ -2,7 +2,8 @@
   "name": "n9-great-nonr-pappus",
   "n": 9,
   "group": "Non-circularizable",
-  "label": "n = 9, great, non-Pappus",
+  "label": "n = 9, non-Pappus",
+  "properties": ["great", "intersecting", "digon-free"],
   "description": "The only non-circularizable arrangement of up to 9 great pseudocircles, from the non-Pappus arrangement of pseudolines.",
   "links": [
     {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}

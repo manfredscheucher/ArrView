@@ -196,7 +196,7 @@ class DigonCreateTest {
 
     @Test
     fun listsOfPossibleActionsAreTheStripedPairsAndTheTriples() {
-        val big = listOf("n42-great-fueredi-palasti", "n24-great-fueredi-palasti").map { Examples.byName(it)!!.arrangement(0) }
+        val big = listOf(42, 24).map(FurediPalastiFamily::generate)
         for (arr in samples.take(300) + big) {
             val a = CellActions(arr)
             val pairs = (0 until arr.n).flatMap { i -> (i + 1 until arr.n).map { j -> i to j } }
@@ -217,9 +217,11 @@ class DigonCreateTest {
     @Test
     fun actionsOfTheLargestExamples() {
         // computed on the UI thread after every change: must stay fast
-        for (name in listOf("n42-great-fueredi-palasti", "n14-digonfree-some-min-triangles")) {
-            val set = Examples.byName(name) ?: continue
-            val arr = set.arrangement(0)
+        val largest = listOf(
+            "n42-great-fueredi-palasti" to FurediPalastiFamily.generate(42),
+            "n14-digonfree-19-triangles" to Examples.byName("n14-digonfree-19-triangles")!!.arrangement(0),
+        )
+        for ((name, arr) in largest) {
             val start = TimeSource.Monotonic.markNow()
             val actions = CellActions(arr)
             println("CellActions $name: ${start.elapsedNow()} (${actions.creates.size} creates, ${actions.collapsible.size} collapsible)")

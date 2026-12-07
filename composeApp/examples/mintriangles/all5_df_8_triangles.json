@@ -3,6 +3,7 @@
   "n": 5,
   "group": "Minimum number of triangles",
   "label": "n = 5, 8 triangles",
+  "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 5 pseudocircles with the minimum of 8 triangles.",
   "links": [
     {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},

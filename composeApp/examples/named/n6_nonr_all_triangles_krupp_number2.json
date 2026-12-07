@@ -2,7 +2,8 @@
   "name": "n6-intersecting-nonr-all-triangles-krupp",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "n = 6, intersecting, every triangle a Krupp",
+  "label": "every triangle a Krupp",
+  "properties": ["intersecting"],
   "description": "The other arrangement of 6 pseudocircles where every triangle is a Krupp (with digons), hence non-circularizable.",
   "links": [
     {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
