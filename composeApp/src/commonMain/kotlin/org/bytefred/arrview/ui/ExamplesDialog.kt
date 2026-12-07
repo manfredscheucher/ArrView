@@ -227,12 +227,12 @@ private fun TreeHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TreeArrow(open)
-        Text(
+        // gives way, so the "i" stays visible next to a long heading, and right after the text when it wraps
+        TightText(
             label,
+            Modifier.weight(1f, fill = false).padding(start = 8.dp),
             style = if (top) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            // gives way, so the "i" stays visible next to a long heading
-            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
         )
         if (checkNeeded) CheckNeeded()
         if (info != null && ex != null) InfoIcon("node-$key", infoOpen) { ex.toggleInfo(key) }
@@ -282,7 +282,7 @@ private fun TreeLeaf(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp))
+        TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
         if (tags.isNotEmpty()) Text(
             tags.joinToString(" · "),
             Modifier.padding(start = 12.dp).testTag("tags-$name"),

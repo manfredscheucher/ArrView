@@ -2,6 +2,15 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-07: Cross-app pass, coordinator decisions
+
+- Database node without the "check needed" tag (it mirrors Manfred's PoCoView spec; groupings are UI
+  structure, not content claims); its CHECK_NEEDED.md line removed.
+- Number fields: round −/+ buttons as PoCoView's (before: 4 dp corners).
+- Help > Further reading: one format in all apps, "name: description" with only the name linked
+  (`ReadingLine`); "Füredi, Palásti" with accents (Help tests allow accented letters).
+- A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
+
 ## 2026-12-07: Final cross-app pass
 
 ### Request (coordinator, final cross-app pass over the five apps)
@@ -16,8 +25,9 @@ the shared CheckNeeded tag where open items are shown.
 - Menu entries that open a dialog end in "…" (U+2026), not "...": menus, Help, user guide, tests
   (HelpClaimsTest allows "…" and "−" besides ASCII). Supersedes the "written with their dots" rule.
 - Examples: Families, then a "Database" node with the five class groups (no longer flat), then the
-  other supergroups. Database carries the "check needed" tag (`"checkNeeded": true` on the supergroup
-  in index.json, new `ui/CheckNeeded.kt` copied from RotSysView) until Manfred approves the node.
+  other supergroups. The node mirrors Manfred's own PoCoView spec; groupings are UI structure, not
+  content claims, so no "check needed" tag (coordinator). `ui/CheckNeeded.kt` (RotSysView's) and the
+  `"checkNeeded": true` field of supergroups stay for content that needs one.
 - Info box: a 1 dp outlineVariant border around the surfaceVariant box; without it the box (#E6E6E6)
   hardly showed on the dialog background (#EDEDED). Same in all five apps. The apps have no dark theme.
 

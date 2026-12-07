@@ -84,13 +84,12 @@ fun NumberField(
     }
 }
 
-/** A "−"/"+" button of a [NumberField], square and as high as the field. */
+/** A "−"/"+" button of a [NumberField], as high as the field (PoCoView's: the default round shape). */
 @Composable
 private fun StepButton(label: String, enabled: Boolean, tag: String, onClick: () -> Unit) = OutlinedButton(
     onClick = onClick,
     enabled = enabled,
     contentPadding = PaddingValues(0.dp),
-    shape = RoundedCornerShape(4.dp),
     modifier = Modifier.size(FIELD_HEIGHT).testTag(tag),
 ) { Text(label) }
 

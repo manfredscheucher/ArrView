@@ -25,9 +25,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -113,6 +118,25 @@ fun LinkText(label: String, url: String, style: TextStyle = LocalTextStyle.curre
         style = style.copy(textDecoration = TextDecoration.Underline),
         color = LINK_COLOR,
         modifier = Modifier.clickable { openUriSafely(uri, url) }.padding(vertical = 2.dp),
+    )
+}
+
+/**
+ * A line of Help > Further reading (one format in all apps): the part before the first ": " is the
+ * link to [url], the rest (": " and a short description) plain text; wraps as one text.
+ */
+@Composable
+fun ReadingLine(line: String, url: String, style: TextStyle = LocalTextStyle.current) {
+    val uri = LocalUriHandler.current
+    val name = line.substringBefore(": ")
+    val linkStyle = TextLinkStyles(SpanStyle(color = LINK_COLOR, textDecoration = TextDecoration.Underline))
+    Text(
+        buildAnnotatedString {
+            withLink(LinkAnnotation.Clickable(url, linkStyle) { openUriSafely(uri, url) }) { append(name) }
+            append(line.removePrefix(name))
+        },
+        Modifier.padding(vertical = 2.dp),
+        style = style,
     )
 }
 

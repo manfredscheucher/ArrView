@@ -38,8 +38,8 @@ class HelpClaimsTest {
     @Test
     fun onlyAscii() {
         for ((page, text) in pages) {
-            // plus "…" (menu entries that open a dialog) and "−", as in plainText
-            val bad = text.filter { it.code !in 32..126 && it != '…' && it != '−' }
+            // plus "…" (menu entries that open a dialog), "−" and accented letters (Füredi), as in plainText
+            val bad = text.filter { it.code !in 32..126 && it != '…' && it != '−' && !it.isLetter() }
             assertEquals("", bad, "non-ASCII characters on the Help page ${page.title}")
         }
     }
@@ -281,15 +281,15 @@ class HelpClaimsTest {
 
     @Test
     fun plainText() {
-        // as PoCoView: ASCII only, plus "…" (menu entries that open a dialog) and "−" (the menus use both, and
-        // the web font has them); no "…." (a menu item ending a sentence)
+        // as PoCoView: ASCII only, plus "…" (menu entries that open a dialog), "−" (the menus use both, and
+        // the web font has them) and accented letters (names such as Füredi); no "…." (a menu item ending a sentence)
         val texts = pages.mapKeys { it.key.title } +
             mapOf(
                 "Welcome" to WELCOME_TEXT, "About" to "$ABOUT $SOURCE_CODE_LINE", "Papers" to PAPERS.joinToString(" "),
                 "Further reading" to FURTHER_READING.joinToString(" ") { it.first },
             )
         for ((where, text) in texts) {
-            assertEquals("", text.filter { it.code !in 32..126 && it != '…' && it != '−' }, "non-ASCII characters in $where")
+            assertEquals("", text.filter { it.code !in 32..126 && it != '…' && it != '−' && !it.isLetter() }, "non-ASCII characters in $where")
             assertTrue("…." !in text && "...." !in text, "\"….\" in $where")
         }
         assertSays(HelpPage.WIDGETS, "possible digon creates (3): 1 3 (x2), 2 4, 2 5.")
