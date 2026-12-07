@@ -282,14 +282,17 @@ private fun TreeLeaf(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
-        if (tags.isNotEmpty()) Text(
-            tags.joinToString(" · "),
-            // name and tags share a narrow row (phones) instead of the tags squeezing the name
-            Modifier.weight(1f, fill = false).padding(start = 12.dp).testTag("tags-$name"),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // name and tags share a narrow row (phones): neither squeezes the other
+        NameAndTags(Modifier.weight(1f, fill = false), {
+            TightText(name, Modifier.padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
+        }) {
+            if (tags.isNotEmpty()) Text(
+                tags.joinToString(" · "),
+                Modifier.padding(start = 12.dp).testTag("tags-$name"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (info != null && ex != null) InfoIcon(info.first, info.second in ex.info) { ex.toggleInfo(info.second) }
     }
 }

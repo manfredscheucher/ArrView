@@ -10,7 +10,7 @@ Requests and decisions. Newest first.
 - Help > Further reading: one format in all apps, "name: description" with only the name linked
   (`ReadingLine`); "Füredi, Palásti" with accents (Help tests allow accented letters).
 - A wrapped title (phones) keeps its "check needed" tag and (i) right after its text: `TightText` (in `Info.kt`) is only as wide as its longest line; used in the Examples tree headers and leaves of all five apps.
-- Review fix: name and tags share a narrow row (both give way), so tags never squeeze the name into a column on phones.
+- Review fix: name and tags in `NameAndTags` (Info.kt): both at natural width when they fit, otherwise the tags get at most 40 % and the name the rest; nothing wraps that fits, neither is squeezed into a column.
 
 ## 2026-12-07: Final cross-app pass
 
