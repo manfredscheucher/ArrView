@@ -32,6 +32,12 @@ Model 2 stays the default; model 1 only for 3-connected graphs, else notice bar 
   for the member, family n, Max. widgets and Max. iterations (now at most 999999).
 - Widget close buttons use the drawn cross; `index.html` has the `data:` favicon; "pseudocircles
   website" in the Formats text became "the published data (Further reading)".
+- Fresh review fixes: square −/+ buttons; group headers keep their "i" when the title wraps; the
+  member chooser has no label ("− 3 + of 8") so it fits at 390 px; the model 1 fallback notice goes
+  before a queued "N arrangements loaded" notice; Help > Further reading lists every paper given as
+  a source (HelpClaimsTest checks it); Help says the examples are listed "by property".
+- Open items for Manfred: doc/CHECK_NEEDED.md. Left as is: "..." in menus (RotSysView does the same),
+  the Encoding widget's model 1 string only for intersecting arrangements (the mod1s6 format).
 - Checked in headless Chrome with mouse and touch at 1280 and 390 px: Examples tree, tags, (i),
   number fields (typing, out of range, −/+), Load, notice queue, Model 1 legacy notice, fallback to
   model 2 on a not 3-connected arrangement, disabled Model 1 entry with its reason, right-click and

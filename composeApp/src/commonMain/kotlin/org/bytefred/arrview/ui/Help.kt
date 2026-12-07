@@ -87,6 +87,15 @@ internal val FURTHER_READING = listOf(
     "Pseudocircles website (data, formats)" to PSEUDOCIRCLES_WEBSITE,
     "Felsner, Scheucher: Arrangements of pseudocircles: triangles and drawings" to "https://arxiv.org/abs/1708.06449",
     "Felsner, Scheucher: Arrangements of pseudocircles: on circularizability" to "https://arxiv.org/abs/1712.02149",
+    // the other sources of the examples and families (behind their "i"), one line each
+    "Felsner, Roch, Scheucher: Arrangements of pseudocircles: on digons and triangles" to "https://arxiv.org/abs/2208.12110",
+    "Furedi, Palasti: Arrangements of lines with a large number of triangles" to "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
+    "Ackerman et al.: The maximum number of digons formed by pairwise intersecting pseudocircles" to
+        "https://doi.org/10.4230/LIPIcs.SoCG.2025.2",
+    "Chiu et al.: Coloring circle arrangements" to "https://arxiv.org/abs/2205.08181",
+    "Koester: Note to a problem of T. Gallai and G. A. Dirac" to "https://doi.org/10.1007/BF02579365",
+    "Linhart, Ortner: On the combinatorial structure of arrangements of oriented pseudocircles" to
+        "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v11i1r30",
 )
 
 @Composable

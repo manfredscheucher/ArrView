@@ -199,10 +199,15 @@ class AppState(
     /** The notice shown above the canvas, or null. */
     val notice: Notice? get() = notices.firstOrNull()
 
-    /** Shows [text] in the notice bar (after the ones already there) unless [off]; "Don't show again" calls [turnOff]. */
+    /**
+     * Shows [text] in the notice bar (after the ones already there) unless [off]; "Don't show again" calls
+     * [turnOff]. The model 1 fallback goes first: it explains a switch that just happened.
+     */
     private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: () -> Unit) {
         dropNotices(kind)
-        if (!off) notices = notices + Notice(kind, text, turnOff)
+        if (off) return
+        val n = Notice(kind, text, turnOff)
+        notices = if (kind == NoticeKind.MODEL1_UNAVAILABLE) listOf(n) + notices else notices + n
     }
 
     /** Drops the notices of the given kinds (stale now). */

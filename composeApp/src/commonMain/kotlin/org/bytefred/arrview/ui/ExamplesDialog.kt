@@ -231,7 +231,8 @@ private fun TreeHeader(
             label,
             style = if (top) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp),
+            // gives way, so the "i" stays visible next to a long heading
+            modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
         )
         if (info != null && ex != null) InfoIcon("node-$key", infoOpen) { ex.toggleInfo(key) }
     }
@@ -315,8 +316,8 @@ private fun ExampleDetails(
             InfoText(set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences")
         }
         if (set.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
-            NumberField(state, "arrangement", index + 1, 1..set.size, { onIndex(it - 1) }, onValid = onValid, tag = "example-index")
-            Text(" of ${set.size}", style = MaterialTheme.typography.bodyMedium)
+            NumberField(state, "", index + 1, 1..set.size, { onIndex(it - 1) }, onValid = onValid, tag = "example-index")
+            Text(" of ${set.size}", style = MaterialTheme.typography.bodyMedium, softWrap = false)
         }
     }
 }

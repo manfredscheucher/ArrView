@@ -4,6 +4,7 @@ import org.bytefred.arrview.core.ThreeCircles
 import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.FileFormat
 import org.bytefred.arrview.core.LOAD_EXTENSIONS
 import org.bytefred.arrview.core.LayoutSettings
@@ -82,7 +83,13 @@ class HelpClaimsTest {
         assertSays(HelpPage.VISUALIZATION, "Papers: Help > Further reading.")
         assertSays(HelpPage.VISUALIZATION, "up to Max. iterations times, set in the Settings widget.")
         // the papers are on Help > Further reading
-        assertTrue(FURTHER_READING.size == 3 && FURTHER_READING.all { it.second.startsWith("https://") })
+        assertTrue(FURTHER_READING.all { it.second.startsWith("https://") })
+        // every paper given as a source behind an "i" has its line there
+        val urls = FURTHER_READING.map { it.second }.toSet()
+        val sources = Examples.sets.flatMap { it.links } + FAMILIES.flatMap { it.references }
+        for (link in sources.filter { it.title.startsWith("Paper: ") }) {
+            assertTrue(link.url in urls || FURTHER_READING.any { link.title.substringAfter("Paper: ").substringBefore(" (").lowercase() in it.first.lowercase() }, link.title)
+        }
     }
 
     @Test

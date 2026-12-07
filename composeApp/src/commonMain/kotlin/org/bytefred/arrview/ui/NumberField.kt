@@ -46,6 +46,8 @@ internal val FIELD_HEIGHT = 40.dp
  * clamped to [range]. [onValid] gets whether the text is a valid value after every edit (a dialog
  * can then turn its action off). In a narrow row the label wraps; the buttons and the field keep their size.
  *
+ * An empty [label] shows no label (the context says what the number is, e.g. "− 3 + of 8").
+ *
  * Test tags: [tag] on the field (default "number-<label>"), "[tag]-minus"/"-plus" on the buttons.
  */
 @Composable
@@ -75,7 +77,7 @@ fun NumberField(
     val current = parsed ?: value
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         // the label gives way (wraps) when the row is narrow, not the "+" button
-        Text("$label:", Modifier.weight(1f, fill = false).padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
+        if (label.isNotEmpty()) Text("$label:", Modifier.weight(1f, fill = false).padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
         StepButton("−", current > range.first, "$tag-minus") { step(-1) }
         NumberBox(state, text, ::edit, digits, invalid = !valid, tag = tag)
         StepButton("+", current < range.last, "$tag-plus") { step(1) }
@@ -88,6 +90,7 @@ private fun StepButton(label: String, enabled: Boolean, tag: String, onClick: ()
     onClick = onClick,
     enabled = enabled,
     contentPadding = PaddingValues(0.dp),
+    shape = RoundedCornerShape(4.dp),
     modifier = Modifier.size(FIELD_HEIGHT).testTag(tag),
 ) { Text(label) }
 

@@ -250,6 +250,15 @@ class AppStateTest {
         assertEquals(setsNotice(set.size), s.notice?.text)
         s.closeNotice()
         assertNull(s.notice)
+        // the set notice still open when stepping to a member without model 1: why model 2 comes first
+        s.loadSet(set.name, ArrangementSet(set.size) { set.arrangement(it) }, 0)
+        s.chooseModel(DrawModel.MODEL1)
+        assertEquals(DrawModel.MODEL1, s.model)
+        assertEquals(setsNotice(set.size), s.notice?.text)
+        s.showSet(2)
+        assertEquals(MODEL1_NOTICE, s.notice?.text)
+        s.closeNotice()
+        assertEquals(setsNotice(set.size), s.notice?.text)
     }
 
     @Test
