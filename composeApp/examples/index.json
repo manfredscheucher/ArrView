@@ -4,6 +4,7 @@
       "id": "database",
       "title": "Database",
       "description": "All arrangements of each class for small n, as in Table 1 of On Circularizability.",
+      "checkNeeded": true,
       "groups": [
         {
           "id": "great",

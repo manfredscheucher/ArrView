@@ -169,7 +169,8 @@ class SetsTest {
         onNodeWithTag("set-position").assertDoesNotExist()
         // the Examples dialog loads the whole set at the chosen member
         onNodeWithTag("menu-Arrangement").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
+        onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("n = 4 (8)").performScrollTo().performClick()
         // below the group's other sets: scrolled into view first

@@ -43,18 +43,18 @@ class ExamplesDialogUiTest {
     private fun ComposeUiTest.openExamples() {
         onNodeWithTag("menu-Arrangement").performClick()
         // a title click right after a menu dismissal (MENU_CLICK_GUARD) is ignored: once more after it
-        if (onAllNodesWithText("Examples...").fetchSemanticsNodes().isEmpty()) {
+        if (onAllNodesWithText("Examples…").fetchSemanticsNodes().isEmpty()) {
             Thread.sleep(MENU_CLICK_GUARD.inWholeMilliseconds + 100)
             onNodeWithTag("menu-Arrangement").performClick()
         }
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         waitForIdle()
     }
 
     private fun ComposeUiTest.click(text: String) = onNodeWithText(text).performScrollTo().performClick()
 
-    /** Whether the tree shows [sg] (the database's groups, and the group of a supergroup of one, are on top, without it). */
-    private fun shown(sg: ExampleSupergroup) = sg.id != "database" && Examples.groupsIn(sg).size > 1
+    /** Whether the tree shows [sg] (the group of a supergroup of one is on top, without it). */
+    private fun shown(sg: ExampleSupergroup) = Examples.groupsIn(sg).size > 1
 
     /** Whether the tree shows [group] as a node (a group of one set is that set). */
     private fun shown(group: ExampleGroup) = Examples.inGroup(group).size > 1
@@ -166,11 +166,10 @@ class ExamplesDialogUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
-        // on top: Families, the database's groups (no "Database" level), the other supergroups
-        assertTrue(onNodeWithText(FAMILIES_KEY).getBoundsInRoot().top < onNodeWithText(Examples.group("great").title).getBoundsInRoot().top)
-        assertFalse(shown(Examples.supergroup("database")))
-        onNodeWithText(Examples.supergroup("database").title).assertDoesNotExist()
-        for (g in Examples.groupsIn(Examples.supergroup("database"))) onNodeWithText(g.title).assertExists()
+        // on top: Families, then Database (its class groups inside, as PoCoView's), the other supergroups
+        val database = Examples.supergroup("database")
+        assertTrue(onNodeWithText(FAMILIES_KEY).getBoundsInRoot().top < onNodeWithText(database.title).getBoundsInRoot().top)
+        assertTrue(shown(database))
         for (sg in Examples.supergroups.filter(::shown)) {
             onNodeWithText(sg.title).assertExists()
             for (g in Examples.groupsIn(sg)) onNodeWithText(g.title).assertDoesNotExist()
@@ -231,8 +230,8 @@ class ExamplesDialogUiTest {
         onNodeWithText(leafLabel(set)).assertIsSelected()
         load.assertIsEnabled()
         // collapsing another group or supergroup keeps the selection
-        click(Examples.group("great").title)
-        click(Examples.group("great").title)
+        click(Examples.supergroup("database").title)
+        click(Examples.supergroup("database").title)
         click(Examples.supergroup("non-circularizable").title)
         click(Examples.supergroup("non-circularizable").title)
         load.assertIsEnabled()

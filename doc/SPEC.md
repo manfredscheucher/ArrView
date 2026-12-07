@@ -2,6 +2,25 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-07: Final cross-app pass
+
+### Request (coordinator, final cross-app pass over the five apps)
+
+Make PoCoView, ArrView, RotSysView, ksat-chess and ktoy look and behave the same (shared UI conventions).
+Decided by the coordinator: "…" on every menu entry that opens a dialog; ArrView's database groups under
+a "Database" node (as PoCoView's); one info box look, with enough contrast on the dialog background;
+the shared CheckNeeded tag where open items are shown.
+
+### Done
+
+- Menu entries that open a dialog end in "…" (U+2026), not "...": menus, Help, user guide, tests
+  (HelpClaimsTest allows "…" and "−" besides ASCII). Supersedes the "written with their dots" rule.
+- Examples: Families, then a "Database" node with the five class groups (no longer flat), then the
+  other supergroups. Database carries the "check needed" tag (`"checkNeeded": true` on the supergroup
+  in index.json, new `ui/CheckNeeded.kt` copied from RotSysView) until Manfred approves the node.
+- Info box: a 1 dp outlineVariant border around the surfaceVariant box; without it the box (#E6E6E6)
+  hardly showed on the dialog background (#EDEDED). Same in all five apps. The apps have no dark theme.
+
 ## 2026-12-07: UI harmonization with the other apps (UI conventions)
 
 ### Request (Manfred, via the coordinator)

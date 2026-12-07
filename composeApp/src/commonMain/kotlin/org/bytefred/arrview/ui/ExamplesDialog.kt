@@ -95,9 +95,6 @@ internal fun treeKey(g: ExampleGroup) = "G/" + g.supergroup.id + "/" + g.id
 /** The tree key of the families node (as PoCoView's). */
 internal const val FAMILIES_KEY = "Families"
 
-/** The supergroup whose groups are shown without it (Manfred: a pointless extra level). */
-private const val FLAT_SUPERGROUP = "database"
-
 /** The n a family starts with. */
 private const val DEFAULT_FAMILY_N = 12
 
@@ -110,10 +107,10 @@ private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
 /**
  * The bundled examples ([Examples]) as a tree, RotSysView's style: the generated families first
  * ([FAMILIES], for the chosen n, as in PoCoView), then the supergroups and their groups (by name,
- * what they are behind an "i"; a supergroup of one group and the database are shown as their groups,
- * a group of one set is that set), each set a leaf with its properties as small tags (those its
- * siblings do not all share). The selected entry has an "i" (its description and sources, inline) and
- * for a list a chooser for the member, for a family its n. Load replaces the arrangement with it
+ * what they are behind an "i"; Database holds its class groups, as PoCoView's; a supergroup of one
+ * group is shown as that group, a group of one set is that set), each set a leaf with its properties
+ * as small tags (those its siblings do not all share). The selected entry has an "i" (its description
+ * and sources, inline) and for a list a chooser for the member, for a family its n. Load replaces the arrangement with it
  * (after "Save changes?", [AppState.leave]); choosing computes nothing. The data is compiled in.
  */
 @Composable
@@ -166,10 +163,12 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             }
             for (sg in Examples.supergroups) {
                 val groups = Examples.groupsIn(sg)
-                val flat = sg.id == FLAT_SUPERGROUP || groups.size == 1
+                val flat = groups.size == 1
                 val sgKey = treeKey(sg)
                 if (!flat) {
-                    TreeHeader(sg.title, 0, sgKey in open, top = true, info = sg.description, ex = ex, key = sgKey) { ex.toggle(sgKey) }
+                    TreeHeader(sg.title, 0, sgKey in open, top = true, info = sg.description, ex = ex, key = sgKey, checkNeeded = sg.checkNeeded) {
+                        ex.toggle(sgKey)
+                    }
                     HorizontalDivider()
                     if (sgKey !in open) continue
                 }
@@ -214,12 +213,13 @@ private val INDENT = 16.dp
 
 /**
  * A clickable, expand/collapse node at [depth] with a drawn arrow (no glyph: the web font lacks them).
- * A supergroup ([top]) has the larger title font. [info] (if any) opens inline below under its "i".
+ * A supergroup ([top]) has the larger title font. [checkNeeded] adds the [CheckNeeded] tag, [info] (if
+ * any) opens inline below under its "i".
  */
 @Composable
 private fun TreeHeader(
     label: String, depth: Int, open: Boolean, top: Boolean = false,
-    info: String? = null, ex: ExamplesState? = null, key: String = label, onToggle: () -> Unit,
+    info: String? = null, ex: ExamplesState? = null, key: String = label, checkNeeded: Boolean = false, onToggle: () -> Unit,
 ) {
     val infoOpen = ex != null && key in ex.info
     Row(
@@ -234,6 +234,7 @@ private fun TreeHeader(
             // gives way, so the "i" stays visible next to a long heading
             modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp),
         )
+        if (checkNeeded) CheckNeeded()
         if (info != null && ex != null) InfoIcon("node-$key", infoOpen) { ex.toggleInfo(key) }
     }
     if (info != null && infoOpen) InfoBox("node-$key", Modifier.padding(start = INDENT * depth + 20.dp, end = 8.dp, bottom = 4.dp)) {

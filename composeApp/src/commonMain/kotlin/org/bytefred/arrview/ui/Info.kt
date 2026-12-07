@@ -63,6 +63,8 @@ fun InfoLabel(label: String, info: String, tag: String, style: TextStyle = Mater
 fun InfoBox(tag: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
     modifier.fillMaxWidth().padding(vertical = 2.dp)
         .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+        // a thin border: the box stands out on white panels and on the light gray dialogs alike
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(6.dp))
         .padding(horizontal = 10.dp, vertical = 6.dp).semantics(mergeDescendants = true) {}.testTag("info-$tag-text"),
     verticalArrangement = Arrangement.spacedBy(4.dp),
     content = content,

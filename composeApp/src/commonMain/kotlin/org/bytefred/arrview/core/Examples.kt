@@ -41,6 +41,8 @@ class ExampleSupergroup(
     val title: String,
     /** One or two short sentences, or null. */
     val description: String?,
+    /** Not yet approved by Manfred (`"checkNeeded": true`, doc/CHECK_NEEDED.md): the heading carries the tag. */
+    val checkNeeded: Boolean = false,
 ) {
     override fun toString() = id
 }
@@ -165,7 +167,9 @@ object Examples {
         for (s in index.list("supergroups", INDEX)) {
             val so = jsonObject(s, INDEX)
             checkNoLinks(so)
-            val sg = ExampleSupergroup(so.string("id", INDEX), so.string("title", INDEX), so.optString("description", INDEX))
+            val sg = ExampleSupergroup(
+                so.string("id", INDEX), so.string("title", INDEX), so.optString("description", INDEX), so.flag("checkNeeded", INDEX),
+            )
             require(supergroups.none { it.id == sg.id }) { "$INDEX: supergroup id '${sg.id}' twice" }
             supergroups += sg
             for (g in so.list("groups", INDEX)) {
@@ -224,6 +228,10 @@ object Examples {
 
     private fun Map<*, *>.optString(key: String, file: String): String? =
         if (this[key] == null) null else this[key] as? String ?: error("$file: \"$key\" must be a string")
+
+    /** An optional boolean, false if missing. */
+    private fun Map<*, *>.flag(key: String, file: String): Boolean =
+        if (this[key] == null) false else this[key] as? Boolean ?: error("$file: \"$key\" must be true or false")
 
     private fun Map<*, *>.list(key: String, file: String): List<*> = this[key] as? List<*> ?: error("$file: \"$key\" must be a list")
 

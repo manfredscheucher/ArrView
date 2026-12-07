@@ -32,8 +32,8 @@ The web version needs WebGL (hardware acceleration).
 
 All in the Arrangement menu.
 
-**Examples...** lists the bundled arrangements as a tree. Families are at the top, then the database
-groups (all arrangements of each class for small n), Combinatorial properties, Non-circularizable and
+**Examples…** lists the bundled arrangements as a tree. Families are at the top, then Database
+(all arrangements of each class for small n, one group per class), Combinatorial properties, Non-circularizable and
 Triangle-saturated arrangements and colorings. Families generate a construction (e.g. Füredi–Palásti)
 for the n you choose. A group with one set is shown as that set. Every entry shows its properties (great,
 intersecting, digon-free) as small tags, except those all entries of its group share. A selected set
@@ -43,9 +43,9 @@ arrangement. The feedback box at the bottom has a mail address for interesting a
 
 ![Examples dialog](img/examples.png)
 
-**Import...** reads pasted text; the format is detected (see [File formats](#file-formats)).
+**Import…** reads pasted text; the format is detected (see [File formats](#file-formats)).
 
-**Open file...** reads `.json`, `.txt`, `.enc`, `.mod1s6`, `.mod2s6` and `.s6`.
+**Open file…** reads `.json`, `.txt`, `.enc`, `.mod1s6`, `.mod2s6` and `.s6`.
 
 Loading is one undo step. If the arrangement has unsaved changes, ArrView first asks "Save changes?"
 (Save JSON, Save text, Discard, Cancel); on the desktop also when closing. An unapplied edit in the
@@ -156,10 +156,10 @@ Help > Visualization shows the primal, dual and primal-dual graph of the start e
 
 ## Save and export
 
-- **Save file...**: Save JSON or Save text writes all arrangements of the file or set, with your edits.
-- **Export...**: the arrangement as Sequences, Model 1 sparse6 (intersecting only) or Model 2
+- **Save file…**: Save JSON or Save text writes all arrangements of the file or set, with your edits.
+- **Export…**: the arrangement as Sequences, Model 1 sparse6 (intersecting only) or Model 2
   sparse6, with Copy.
-- **Export SVG...** saves the whole drawing as shown.
+- **Export SVG…** saves the whole drawing as shown.
 
 ## Help
 

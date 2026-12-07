@@ -38,7 +38,8 @@ class HelpClaimsTest {
     @Test
     fun onlyAscii() {
         for ((page, text) in pages) {
-            val bad = text.filter { it.code !in 32..126 }
+            // plus "…" (menu entries that open a dialog) and "−", as in plainText
+            val bad = text.filter { it.code !in 32..126 && it != '…' && it != '−' }
             assertEquals("", bad, "non-ASCII characters on the Help page ${page.title}")
         }
     }
@@ -199,15 +200,15 @@ class HelpClaimsTest {
 
     @Test
     fun examplesDialog() {
-        assertSays(HelpPage.GENERAL, "Examples... lists the bundled arrangements by property.")
+        assertSays(HelpPage.GENERAL, "Examples… lists the bundled arrangements by property.")
         assertSays(HelpPage.GENERAL, "Families, at the top, generates a construction for the n you choose.")
         assertEquals(FAMILIES_KEY, "Families")
-        // the guide names the top level: Families, the database groups, then the other supergroups (one of a
-        // single group by that group's title)
+        // the guide names the top level: Families, Database, then the other supergroups (one of a single
+        // group by that group's title)
         val others = Examples.supergroups.drop(1).map { sg -> Examples.groupsIn(sg).singleOrNull()?.title ?: sg.title }
         assertEquals("Database", Examples.supergroups.first().title)
         assertTrue(
-            "Families are at the top, then the database groups (all arrangements of each class for small n), " +
+            "Families are at the top, then Database (all arrangements of each class for small n, one group per class), " +
                 others.dropLast(1).joinToString(", ") + " and " + others.last() + "." in flatGuide,
             "USER_GUIDE.md: Examples top level",
         )
@@ -222,13 +223,13 @@ class HelpClaimsTest {
         )
         assertEquals(listOf("Incremental", "Standard", "rainbow", "rainbow2"), ColorScheme.entries.map { it.label })
         assertEquals("Incremental", ColorScheme.DEFAULT.label)
-        assertSays(HelpPage.WIDGETS, "line width, default 5 px; Export SVG... uses both.")
+        assertSays(HelpPage.WIDGETS, "line width, default 5 px; Export SVG… uses both.")
         assertSays(HelpPage.WIDGETS, "Reset to defaults resets everything in the widget.")
     }
 
     @Test
     fun savedFileFormat() {
-        assertSays(HelpPage.FORMATS, "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i")
+        assertSays(HelpPage.FORMATS, "Save file… writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i")
         val json = arrangementFile("x", Arrangement.krupp(), FileFormat.JSON)
         val root = parseJson(json) as Map<*, *>
         assertEquals(listOf("name", "n", "sequences"), root.keys.toList())
@@ -280,15 +281,16 @@ class HelpClaimsTest {
 
     @Test
     fun plainText() {
-        // as PoCoView: ASCII only, no "...." (a menu item with its dots ending a sentence)
+        // as PoCoView: ASCII only, plus "…" (menu entries that open a dialog) and "−" (the menus use both, and
+        // the web font has them); no "…." (a menu item ending a sentence)
         val texts = pages.mapKeys { it.key.title } +
             mapOf(
                 "Welcome" to WELCOME_TEXT, "About" to "$ABOUT $SOURCE_CODE_LINE", "Papers" to PAPERS.joinToString(" "),
                 "Further reading" to FURTHER_READING.joinToString(" ") { it.first },
             )
         for ((where, text) in texts) {
-            assertEquals("", text.filter { it.code !in 32..126 }, "non-ASCII characters in $where")
-            assertTrue("...." !in text, "\"....\" in $where")
+            assertEquals("", text.filter { it.code !in 32..126 && it != '…' && it != '−' }, "non-ASCII characters in $where")
+            assertTrue("…." !in text && "...." !in text, "\"….\" in $where")
         }
         assertSays(HelpPage.WIDGETS, "possible digon creates (3): 1 3 (x2), 2 4, 2 5.")
     }
@@ -315,7 +317,7 @@ class HelpClaimsTest {
     @Test
     fun openFileExtensions() {
         assertEquals(listOf("json", "txt", "enc", "mod1s6", "mod2s6", "s6"), LOAD_EXTENSIONS)
-        assertSays(HelpPage.FORMATS, "Open file... accepts .json, .txt, .enc, .mod1s6, .mod2s6 and .s6 files.")
+        assertSays(HelpPage.FORMATS, "Open file… accepts .json, .txt, .enc, .mod1s6, .mod2s6 and .s6 files.")
         assertTrue("`.json`, `.txt`, `.enc`, `.mod1s6`, `.mod2s6` and `.s6`" in flatGuide)
     }
 

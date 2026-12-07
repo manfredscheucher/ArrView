@@ -143,10 +143,10 @@ private val GENERAL_TEXT = listOf(
         "ring pulses at the start point, click it to close the new circle. Undo step, Backspace or Ctrl+Z take " +
         "back a step; Cancel or Esc leave without a change.",
     "The drawing is model 2 by default, see Help > Visualization.",
-    "Arrangement menu: Examples... lists the bundled arrangements by property. Families, at the top, generates " +
+    "Arrangement menu: Examples… lists the bundled arrangements by property. Families, at the top, generates " +
         "a construction for the n you choose. Load opens the selected entry; < and > in the toolbar or PageUp " +
-        "and PageDown step through its arrangements. Import... reads pasted text, Export... gives text to copy. " +
-        "Open file... and Save file... read and write files, Export SVG... saves the picture.",
+        "and PageDown step through its arrangements. Import… reads pasted text, Export… gives text to copy. " +
+        "Open file… and Save file… read and write files, Export SVG… saves the picture.",
     "Before an unsaved arrangement is replaced, or the desktop app is closed, ArrView asks whether to save it.",
 )
 
@@ -187,7 +187,7 @@ private val WIDGETS_TEXT = listOf(
         "triangle face. A triple with two or more triangle faces is twice as strong. Click a triangle to flip it. " +
         "Below it: possible triangle flips (3): 1 2 3 (x2), 1 2 4, 3 4 6; click an entry to flip it.",
     "Settings: Display: the color scheme and the line width, default ${AppState.DEFAULT_LINE_WIDTH.toInt()} px; " +
-        "Export SVG... uses both. ${ColorScheme.DEFAULT.label}, the default, halves the gaps on the color wheel; " +
+        "Export SVG… uses both. ${ColorScheme.DEFAULT.label}, the default, halves the gaps on the color wheel; " +
         "${ColorScheme.STANDARD.label} has 12 fixed colors; ${ColorScheme.RAINBOW.label} and " +
         "${ColorScheme.RAINBOW2.label} depend on n. Widgets: Max. widgets, default ${AppState.DEFAULT_MAX_WIDGETS}. " +
         "Layout, for the drawing only: Visualization, default \"${DrawModel.MODEL2.option}\", and Max. iterations, " +
@@ -203,13 +203,13 @@ private val FORMATS_TEXT = listOf(
     "Model 2 sparse6: the primal-dual graph, a vertex per crossing, arc and face, plus a leaf at every face " +
         "vertex. It works for every connected arrangement. The older encoding with marker hubs is read too.",
     "The published data (Further reading) uses both; ArrView may number the vertices differently.",
-    "Save file... writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, or " +
-        "the sequences as text. Open file... and Import... read both, JSON also with \"mod1s6\" or \"mod2s6\", " +
+    "Save file… writes JSON {\"name\": ..., \"n\": ..., \"sequences\": [[...], ...]}, list i for circle i, or " +
+        "the sequences as text. Open file… and Import… read both, JSON also with \"mod1s6\" or \"mod2s6\", " +
         "and sparse6 lines.",
-    "Open file... accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +
+    "Open file… accepts " + LOAD_EXTENSIONS.dropLast(1).joinToString(", ") { ".$it" } +
         " and .${LOAD_EXTENSIONS.last()} files.",
     "A file with several arrangements is shown one at a time: < and > or PageUp and PageDown step through it. " +
-        "Save file... writes all of them.",
+        "Save file… writes all of them.",
 )
 
 /** The keyboard shortcuts page: key and action (doc/USER_GUIDE.md has the same list). */

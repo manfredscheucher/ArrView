@@ -47,7 +47,7 @@ import org.bytefred.arrview.core.arrangementFile
 /**
  * Every menu item clicked at least once, and the dialogs they open: Export, Import, Save file,
  * Help pages, About, Welcome, "Save changes?" for each trigger, the error dialog.
- * (Examples...: ExamplesDialogUiTest; Open file and the save buttons open the system file
+ * (Examples…: ExamplesDialogUiTest; Open file and the save buttons open the system file
  * dialog, which a test cannot drive.)
  */
 @OptIn(ExperimentalTestApi::class)
@@ -85,7 +85,7 @@ class MenusAndDialogsUiTest {
             "Edit" to listOf("Undo (nothing to undo)", "Redo (nothing to redo)"),
             "View" to listOf("Fit", "Zoom in", "Zoom out") + Widget.entries.map { it.label } +
                 LayoutMode.entries.map { it.name.lowercase() },
-            "Help" to HelpPage.entries.map { "${it.title}..." } + "About ArrView...",
+            "Help" to HelpPage.entries.map { "${it.title}…" } + "About ArrView…",
         )
         for ((title, entries) in items) {
             onNodeWithTag("menu-$title").performClick()
@@ -195,7 +195,7 @@ class MenusAndDialogsUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         awaitDrawing(s)
         onNodeWithTag("menu-Arrangement").performClick()
-        menuItem("Export SVG...").assertIsEnabled()
+        menuItem("Export SVG…").assertIsEnabled()
     }
 
     @Test
@@ -204,7 +204,7 @@ class MenusAndDialogsUiTest {
         val clipboard = FakeClipboard()
         @Suppress("DEPRECATION")
         setContent { CompositionLocalProvider(LocalClipboardManager provides clipboard) { App(s, initialDialog = DialogKind.NONE) } }
-        menu("Arrangement", "Export...")
+        menu("Arrangement", "Export…")
         val text = onNodeWithTag("export-text")
         assertEquals(s.text(TextFormat.SEQUENCES), text.text())
         for (f in listOf(TextFormat.MODEL2, TextFormat.MODEL1, TextFormat.SEQUENCES)) {
@@ -223,13 +223,13 @@ class MenusAndDialogsUiTest {
         onNodeWithTag("export-text").assertDoesNotExist()
         // not intersecting: no model 1 to export
         runOnIdle { s.load("chain", chain) }
-        menu("Arrangement", "Export...")
+        menu("Arrangement", "Export…")
         inDialog(TextFormat.MODEL1.label).assertIsNotEnabled()
         assertEquals(s.text(TextFormat.SEQUENCES), onNodeWithTag("export-text").text())
     }
 
     private fun ComposeUiTest.import(text: String) {
-        menu("Arrangement", "Import...")
+        menu("Arrangement", "Import…")
         onNodeWithTag("import-text").performTextReplacement(text)
         onNode(hasText("Import") and hasClickAction()).performClick()
         waitForIdle()
@@ -249,7 +249,7 @@ class MenusAndDialogsUiTest {
         assertEquals("my krupp", s.title)
         assertFalse(s.unsavedChanges)
         // Cancel: nothing changes
-        menu("Arrangement", "Import...")
+        menu("Arrangement", "Import…")
         onNodeWithTag("import-text").performTextReplacement(chain.toString())
         onNodeWithText("Cancel").performClick()
         waitForIdle()
@@ -285,7 +285,7 @@ class MenusAndDialogsUiTest {
     fun saveFileOffersJsonAndText() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
-        menu("Arrangement", "Save file...")
+        menu("Arrangement", "Save file…")
         onNodeWithText("Save file").assertExists()
         onNodeWithText("Save JSON").assertIsEnabled()
         onNodeWithText("Save text").assertIsEnabled()
@@ -326,7 +326,7 @@ class MenusAndDialogsUiTest {
         awaitDrawing(s)
         runOnIdle { s.flipSomeTriangle() }
         // Open file asks first; Cancel never opens the file dialog
-        menu("Arrangement", "Open file...")
+        menu("Arrangement", "Open file…")
         onNodeWithText("Save changes?").assertExists()
         onNodeWithText("Your changes to \"n6-digonfree-nonr-8-triangles\" are not saved.").assertExists()
         onNodeWithText("Cancel").performClick()
@@ -368,7 +368,7 @@ class MenusAndDialogsUiTest {
         waitForIdle()
         assertEquals(1, closed)
         runOnIdle { s.flipSomeTriangle() }
-        menu("Arrangement", "Save file...")
+        menu("Arrangement", "Save file…")
         closes++
         waitForIdle()
         onNodeWithText("Save changes?").assertExists()
@@ -384,7 +384,7 @@ class MenusAndDialogsUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         for (page in HelpPage.entries) {
-            menu("Help", "${page.title}...")
+            menu("Help", "${page.title}…")
             assertEquals(page, s.helpPage)
             onNode(hasText(page.title) and hasAnyAncestor(isDialog())).assertExists()
             onNodeWithText(helpText(page).first().take(30), substring = true).assertExists()
@@ -398,7 +398,7 @@ class MenusAndDialogsUiTest {
     fun aboutShowsLinksAndLicenseTexts() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
-        menu("Help", "About ArrView...")
+        menu("Help", "About ArrView…")
         onNodeWithText("github.com/manfredscheucher/ArrView", substring = true).assertExists()
         onNodeWithText("Linhart and Ortner at EJC").assertExists()
         onNodeWithText("Literature").assertExists()

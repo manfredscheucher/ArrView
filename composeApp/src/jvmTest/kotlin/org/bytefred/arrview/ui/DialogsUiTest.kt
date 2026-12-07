@@ -54,8 +54,9 @@ class DialogsUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithTag("menu-Arrangement").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         onNodeWithText("Load").assertIsNotEnabled()
+        onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("n = 4 (8)").performScrollTo().performClick()
         onNodeWithText(" of 8").performScrollTo().assertIsDisplayed()
@@ -86,7 +87,7 @@ class DialogsUiTest {
         assertEquals("off", loadPref(SETS_NOTICE_PREF))
         // the dialog is as it was left
         onNodeWithTag("menu-Arrangement").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
         assertEquals("8", onNodeWithTag("example-index").text())
     }
 
@@ -96,7 +97,8 @@ class DialogsUiTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         runOnIdle { s.flipSomeTriangle() }
         onNodeWithTag("menu-Arrangement").performClick()
-        onNodeWithText("Examples...").performClick()
+        onNodeWithText("Examples…").performClick()
+        onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Great pseudocircles").performScrollTo().performClick()
         onNodeWithText("n = 3").performScrollTo().performClick()
         onNodeWithText("Load").performClick()
@@ -119,7 +121,7 @@ class DialogsUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithTag("menu-Arrangement").performClick()
-        onNodeWithText("Import...").performClick()
+        onNodeWithText("Import…").performClick()
         onNodeWithTag("import-text").performTextReplacement(Model1.encode(Arrangement.krupp()))
         onNode(hasText("Import") and hasClickAction()).performClick()
         waitForIdle()

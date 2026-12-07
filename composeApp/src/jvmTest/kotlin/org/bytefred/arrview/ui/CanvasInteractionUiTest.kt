@@ -207,7 +207,7 @@ class CanvasInteractionUiTest {
         // a tap (no mouse move) opens a dialog (here the opening dialog also sends the canvas an Exit)
         onNodeWithTag("menu-Help").performTouchInput { click() }
         waitForIdle()
-        onNodeWithText("${HelpPage.VISUALIZATION.title}...").performTouchInput { click() }
+        onNodeWithText("${HelpPage.VISUALIZATION.title}…").performTouchInput { click() }
         waitForIdle()
         assertNull(s.hoverFace)
         // a hover left over while the dialog is open is dropped when it closes
@@ -293,11 +293,11 @@ class CanvasInteractionUiTest {
         waitForIdle()
         assertEquals(flipped, s.arrangement)
         onNodeWithTag("menu-Arrangement").performClick()
-        menuItem("Export SVG... (still drawing)").assertIsNotEnabled()
+        menuItem("Export SVG… (still drawing)").assertIsNotEnabled()
         hold.set(false)
         while (held.isNotEmpty()) pool.execute(held.poll())
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null }
-        menuItem("Export SVG...").assertIsEnabled()
+        menuItem("Export SVG…").assertIsEnabled()
     }
 
     @Test
