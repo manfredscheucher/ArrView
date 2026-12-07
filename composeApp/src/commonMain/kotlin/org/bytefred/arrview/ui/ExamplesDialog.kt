@@ -285,7 +285,8 @@ private fun TreeLeaf(
         TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
         if (tags.isNotEmpty()) Text(
             tags.joinToString(" · "),
-            Modifier.padding(start = 12.dp).testTag("tags-$name"),
+            // name and tags share a narrow row (phones) instead of the tags squeezing the name
+            Modifier.weight(1f, fill = false).padding(start = 12.dp).testTag("tags-$name"),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
