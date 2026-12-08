@@ -183,7 +183,7 @@ user guide against the code.
 | Area | Tests |
 |---|---|
 | Core combinatorics | `ArrangementTest`, `OperationsTest`, `LinhartOrtnerTest` (every rejection reason), `SymmetryTest`, `FormatsTest`, `FilesTest`, `DataFilesTest` |
-| Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
+| Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleUrlTest`, `ExampleLinkTest` (example links in the page URL), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
 | Families | `FamiliesTest` (every n of every family: n curves, intersecting, digon-free, the claimed number of triangles; Füredi–Palásti against the bundled files; range checks), `RenderTest.familiesAtTheirSmallestAndLargestN` |
 | Drawing | `LayoutTest` (every example with n <= 5, both models; control points, weights, B-spline as in sage), `TutteSolveTest`, `SymmetryTest`, `ExampleDrawingTest` (n >= 6, long lists sampled, both models, SVG), `DrawingSweepTest` (flips of n <= 5, geometry checked by `CurveCheck`) |
 | Remove / insert a circle | `CircleInsertionTest` (insertions into all arrangements of 2, 3, 4 circles give exactly all of 3, 4, 5; lookahead equals brute force; random walks up to n = 12, timed walks up to n = 42) |

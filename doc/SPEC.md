@@ -2,6 +2,52 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-08: Example links
+
+### Request (Manfred, same in ArrView, PoCoView, RotSysView, ksat-chess)
+
+"wenn example geöffnet wird ... so nen code oben in der url, bzw auch damit man über nen vorgegebenen
+code direkt zum beispiel kommt bzw sonst dialog wenn nicht vorhanden ... für alle einheitlich". Later:
+"dass eine example datei mehrere beinhalten kann, bzw dass familien auch konstruiert werden, da machst
+dann sowas wie example=family&parameter=value ... bzw bei den dateien mit mehreren examples (fest) sowas
+wie &number=xy". Uniform spec from the coordinator:
+
+- Web only. `?example=<name>`: the set's existing `name`; `&number=<k>` (1-based, as the member field)
+  for a set of several, missing = 1. A family: `?example=<family id>&n=<n>` (its id and the dialog's n).
+  Bundled names and family ids must not collide.
+- Opening an example (Examples dialog) or stepping with < > writes the link (`history.replaceState`,
+  path, hash and other parameters kept, no reload).
+- A page loaded with a link opens that example instead of the start example; `number` / `n` invalid:
+  member 1 / the default n and a short notice. Unknown name: notice "Example not found: <name>" and
+  the Examples dialog.
+- Anything that shows no example (file, import, edits such as flips) removes the link; the plain
+  start example leaves the URL clean.
+
+### Done
+
+- `core/ExampleUrl.kt`: parse and write the query (`ExampleUrlTest`); `PageQuery` seam in
+  `Platform.kt` (web: `location.search` / `history.replaceState`, desktop: nothing).
+- `AppState.exampleUrl` is derived: the loaded example (Examples dialog or link) while the shown member
+  equals the loaded one; `App` writes it on every change and opens a link at start
+  (`AppState.openExampleUrl`). `ExampleLinkTest` covers the behaviours.
+
+### Decisions (Claude)
+
+- The link follows what is shown: an edit removes it, undoing the edit brings it back (the arrangement
+  is the example again); a model switch or another outer face keeps it (same arrangement). Stepping to
+  an edited member shows no link.
+- A file listed in several groups has one name: the link opens the set (its first listing).
+- A set of several always writes `number`, also for member 1; a single one never.
+- A family with a missing `n` opens at the dialog's default n (12, clamped) without a notice. A
+  family's generated arrangement name (`n12-great-fueredi-palasti`) is no link.
+- Opening a link at start is not undoable (it replaces the start example).
+- An unknown name or invalid number also removes the link from the address bar (it shows no example).
+- The link notices have no "Don't show again" (`NoticeBar` shows it only for notices that can be
+  turned off); they go before the "N arrangements loaded" notice.
+- The Examples dialog selection is not set by a link.
+- New texts (notices, Help sentence) only in `CHECK_NEEDED.md`: Help paragraphs and the notice bar
+  have no "check needed" tag.
+
 ## 2026-12-08: Open intersecting n = 6 examples, toolbar label "Widgets" removed
 
 - Manfred: put the 79 open intersecting n = 6 arrangements into ArrView as a file, in a group like

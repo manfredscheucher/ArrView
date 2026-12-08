@@ -1,0 +1,170 @@
+package org.bytefred.arrview.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.runComposeUiTest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.bytefred.arrview.core.DrawModel
+import org.bytefred.arrview.core.ExampleUrl
+import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.MinTrianglesFamily
+import org.bytefred.arrview.core.NUMBER_PARAM
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Example links `?example=<name>&number=<k>`, `?example=<family id>&n=<n>` (spec 2026-12-08 "Example links"): the state and the page URL. */
+@OptIn(ExperimentalTestApi::class)
+class ExampleLinkTest {
+    private fun state() = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+
+    @BeforeTest
+    fun clearPrefs() = clearInMemoryPrefs()
+
+    /** The address bar of the web build. */
+    private class FakePage(var search: String) : PageQuery {
+        override fun read() = search
+
+        override fun replace(search: String) {
+            this.search = search
+        }
+    }
+
+    private fun number(k: String) = mapOf(NUMBER_PARAM to k)
+
+    private val unknown = Examples.byName("n6-intersecting-circularizability-unknown")!!
+    private val single = Examples.sets.first { it.size == 1 }
+
+    @Test
+    fun theUrlShowsTheLoadedExampleWhileItIsUnedited() {
+        val s = state()
+        // the start example leaves the URL clean
+        assertNull(s.exampleUrl)
+        s.loadExample(unknown, 11)
+        assertEquals(ExampleUrl(unknown.name, number("12")), s.exampleUrl)
+        s.showSet(12)
+        assertEquals(ExampleUrl(unknown.name, number("13")), s.exampleUrl)
+        // a single arrangement has no i; a family is named by its arrangement name
+        s.loadExample(single, 0)
+        assertEquals(ExampleUrl(single.name), s.exampleUrl)
+        s.loadFamily(MinTrianglesFamily, 9)
+        assertEquals(ExampleUrl(MinTrianglesFamily.id, mapOf("n" to "9")), s.exampleUrl)
+        // the model and the outer face do not change the arrangement
+        s.loadExample(unknown, 0)
+        s.changeModel(DrawModel.MODEL1)
+        assertEquals(ExampleUrl(unknown.name, number("1")), s.exampleUrl)
+        s.changeModel(DrawModel.MODEL2)
+        // an edit does: no link; undone, the example again
+        s.flipSomeTriangle()
+        assertNull(s.exampleUrl)
+        s.undo()
+        assertEquals(ExampleUrl(unknown.name, number("1")), s.exampleUrl)
+        // an edited member has none, the others keep theirs
+        s.flipSomeTriangle()
+        s.showSet(1)
+        assertEquals(ExampleUrl(unknown.name, number("2")), s.exampleUrl)
+        s.showSet(0)
+        assertNull(s.exampleUrl)
+        // a file or an import is no example
+        s.loadExample(single, 0)
+        s.open("x.enc", single.text(0).encodeToByteArray())
+        assertNull(s.exampleUrl)
+        s.undo()
+        assertEquals(ExampleUrl(single.name), s.exampleUrl)
+        s.loadImport(s.parseImport(single.text(0))!!)
+        assertNull(s.exampleUrl)
+    }
+
+    @Test
+    fun aLinkOpensTheExampleAndTheUrlFollows() = runComposeUiTest {
+        val s = state()
+        val page = FakePage("?x=1&example=${unknown.name}&number=12")
+        setContent { App(s, page = page) }
+        waitForIdle()
+        assertEquals(unknown.name, s.name)
+        assertEquals(11, s.setIndex)
+        assertEquals(unknown.arrangement(11), s.arrangement)
+        // the start is not undoable: the link replaces the start example
+        assertFalse(s.canUndo)
+        onNodeWithTag("big-dialog").assertDoesNotExist()
+        assertEquals("?x=1&example=${unknown.name}&number=12", page.search)
+        // < > steps write the member
+        s.showSet(12)
+        waitForIdle()
+        assertEquals("?x=1&example=${unknown.name}&number=13", page.search)
+        // an edit removes the link, the other parameter stays
+        s.flipSomeTriangle()
+        waitForIdle()
+        assertEquals("?x=1", page.search)
+    }
+
+    @Test
+    fun anUnknownNameOpensTheExamplesDialogWithANotice() = runComposeUiTest {
+        val page = FakePage("?example=no-such-example")
+        val s = state()
+        setContent { App(s, page = page) }
+        waitForIdle()
+        onNodeWithTag("big-dialog").assertExists()
+        onNodeWithTag("notice-text").assertTextEquals("Example not found: no-such-example")
+        onNodeWithTag("notice-dont-show").assertDoesNotExist()
+        // the start example stays, and the URL no longer names an example
+        assertEquals(Examples.start.name, s.name)
+        assertEquals("", page.search)
+    }
+
+    @Test
+    fun aMemberOutOfRangeOpensTheFirstWithANotice() {
+        for (i in listOf("0", "80", "abc")) {
+            val s = state()
+            assertTrue(s.openExampleUrl(ExampleUrl(unknown.name, number(i))))
+            assertEquals(0, s.setIndex)
+            assertEquals(unknown.name, s.name)
+            assertEquals("Example ${unknown.name} has no arrangement $i, showing arrangement 1", s.notice?.text)
+            assertNull(s.notice?.turnOff)
+        }
+        // a single arrangement: number = 1 is fine
+        val s = state()
+        assertTrue(s.openExampleUrl(ExampleUrl(single.name, number("1"))))
+        assertNull(s.notice)
+        assertFalse(state().openExampleUrl(ExampleUrl("x")))
+    }
+
+    @Test
+    fun aFamilyLinkOpensItsN() {
+        val f = MinTrianglesFamily
+        val s = state()
+        assertTrue(s.openExampleUrl(ExampleUrl(f.id, mapOf("n" to "9"))))
+        assertEquals(f.arrangementName(9), s.name)
+        assertEquals(f.generate(9), s.arrangement)
+        assertNull(s.notice)
+        // no n: the default n, no notice
+        val d = state()
+        assertTrue(d.openExampleUrl(ExampleUrl(f.id)))
+        assertEquals(f.arrangementName(defaultN(f)), d.name)
+        assertNull(d.notice)
+        for (n in listOf("5", "43", "x")) {
+            val b = state()
+            assertTrue(b.openExampleUrl(ExampleUrl(f.id, mapOf("n" to n))))
+            assertEquals(f.arrangementName(defaultN(f)), b.name)
+            assertEquals("Example ${f.id}: n = $n is not in ${f.minN} to ${f.maxN}, showing n = ${defaultN(f)}", b.notice?.text)
+        }
+        // an arrangement name of a family is no link
+        assertFalse(state().openExampleUrl(ExampleUrl(f.arrangementName(9))))
+    }
+
+    @Test
+    fun theStartExampleLeavesTheUrlAsItIs() = runComposeUiTest {
+        val page = FakePage("?x=1")
+        val s = state()
+        setContent { App(s, page = page) }
+        waitForIdle()
+        assertEquals(Examples.start.name, s.name)
+        assertEquals("?x=1", page.search)
+    }
+}

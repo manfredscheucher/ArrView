@@ -22,6 +22,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -38,6 +39,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import org.bytefred.arrview.core.exampleSearch
+import org.bytefred.arrview.core.parseExampleUrl
 
 /** Landscape (side panel) needs at least this width in AUTO layout mode. */
 private val WIDE_MIN = 760.dp
@@ -55,6 +58,8 @@ private const val WIDE_CANVAS_WEIGHT = 2f
  * it was turned off).
  * [closeRequests] counts the desktop window's close requests (and Cmd+Q): each one asks "Save
  * changes?" if there are unsaved changes, then calls [onClose].
+ * [page] is the page URL's query (web): an example it names is opened at start (else the Examples
+ * dialog), and it shows the loaded example while one is shown ([AppState.exampleUrl]).
  */
 @Composable
 fun App(
@@ -63,9 +68,15 @@ fun App(
     initialDialog: DialogKind? = null,
     closeRequests: Int = 0,
     onClose: () -> Unit = {},
+    page: PageQuery = pageQuery,
 ) {
     ArrViewTheme { ProvideMonoStyle {
         val state = remember { initialState ?: AppState() }
+        // an example link (?example=<name>&i=<k>) opens that example; an unknown name opens the Examples dialog
+        val linkFound = remember { parseExampleUrl(page.read())?.let(state::openExampleUrl) ?: true }
+        LaunchedEffect(state) {
+            snapshotFlow { state.exampleUrl }.collect { page.replace(exampleSearch(page.read(), it)) }
+        }
         // the display settings are stored while the app is shown
         LaunchedEffect(state) { state.keepDisplayPrefs() }
         LaunchedEffect(closeRequests) {
@@ -80,7 +91,7 @@ fun App(
         // shortcuts on the root: key events of the focused canvas, chip or button bubble up here;
         // they are ignored while a text field has focus or a menu is open (Escape closes the menu),
         // except Ctrl+O and Ctrl+S (else the browser would open or save the page)
-        var dialog by remember { mutableStateOf(initialDialog ?: DialogKind.NONE) }
+        var dialog by remember { mutableStateOf(initialDialog ?: if (linkFound) DialogKind.NONE else DialogKind.EXAMPLES) }
         // the start notice (until 2026-12-06 the Welcome dialog), as RotSysView's and ksat-chess's
         var showWelcome by remember { mutableStateOf(initialDialog == null && loadPref(WELCOME_PREF) != "off") }
         // a dialog opening or closing (also "Save changes?" and the error dialog) or the notice bar drops
@@ -101,7 +112,10 @@ fun App(
                 // time, a notice (model 1, sets) replaces the welcome until it is closed
                 val notice = state.notice
                 if (notice != null) {
-                    NoticeBar(notice.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
+                    NoticeBar(
+                        notice.text, onClose = state::closeNotice,
+                        onDontShowAgain = if (notice.turnOff == null) null else ({ state.closeNotice(dontShowAgain = true) }),
+                    )
                 } else if (showWelcome) NoticeBar(
                     welcomeNotice(), onClose = { showWelcome = false },
                     onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },

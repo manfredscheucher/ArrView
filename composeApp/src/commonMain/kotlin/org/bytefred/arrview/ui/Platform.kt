@@ -18,3 +18,13 @@ expect val platformMenuGestures: MenuGestures
 
 /** The gestures in use; tests can switch on the web's ones. */
 val LocalMenuGestures = staticCompositionLocalOf { platformMenuGestures }
+
+/** The query of the page URL (`?...`, example links): the address bar on the web, nothing elsewhere. */
+interface PageQuery {
+    fun read(): String
+
+    /** Replaces the query, keeping path and hash, without a reload or a new history entry. */
+    fun replace(search: String)
+}
+
+expect val pageQuery: PageQuery

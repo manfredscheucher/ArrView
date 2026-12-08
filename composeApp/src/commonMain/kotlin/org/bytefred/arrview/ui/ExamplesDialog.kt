@@ -75,7 +75,7 @@ class ExamplesState {
 
     fun indexOf(set: ExampleSet): Int = index[set.name] ?: 0
 
-    fun nOf(family: ArrangementFamily): Int = familyN[family.id] ?: DEFAULT_FAMILY_N.coerceIn(family.minN, family.maxN)
+    fun nOf(family: ArrangementFamily): Int = familyN[family.id] ?: defaultN(family)
 
     /** Expands or collapses the node [key]; collapsing a node that holds the selection clears it (as PoCoView, RotSysView). */
     fun toggle(key: String) {
@@ -97,6 +97,9 @@ internal const val FAMILIES_KEY = "Families"
 
 /** The n a family starts with. */
 private const val DEFAULT_FAMILY_N = 12
+
+/** The n [family] starts with (in the dialog, and for a link without a valid n). */
+internal fun defaultN(family: ArrangementFamily): Int = DEFAULT_FAMILY_N.coerceIn(family.minN, family.maxN)
 
 /** The keys of the tree nodes that hold [choice] (a set's supergroup and group): collapsing one of them hides it. */
 private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
@@ -126,12 +129,12 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 val set = choice.set
                 val i = ex.indexOf(set)
                 // the whole set, shown at member i (< > steps through it)
-                state.leave { state.loadSet(set.name, ArrangementSet(set.size, set::colors, set::arrangement), i); close() }
+                state.leave { state.loadExample(set, i); close() }
             }
             is ExampleChoice.Family -> {
                 val f = choice.family
                 val n = ex.nOf(f)
-                state.leave { state.load(f.arrangementName(n), f.generate(n)); close() }
+                state.leave { state.loadFamily(f, n); close() }
             }
         }
     }

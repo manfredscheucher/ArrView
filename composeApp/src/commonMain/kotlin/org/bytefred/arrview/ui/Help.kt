@@ -147,6 +147,7 @@ private val GENERAL_TEXT = listOf(
         "a construction for the n you choose. Load opens the selected entry; < and > in the toolbar or PageUp " +
         "and PageDown step through its arrangements. Import… reads pasted text, Export… gives text to copy. " +
         "Open file… and Save file… read and write files, Export SVG… saves the picture.",
+    "In the browser the address bar links to the loaded example (?example=...); opening that link shows it again.",
     "Before an unsaved arrangement is replaced, or the desktop app is closed, ArrView asks whether to save it.",
 )
 

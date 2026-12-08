@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.bytefred.arrview.core.Arrangement
+import org.bytefred.arrview.core.ArrangementFamily
 import org.bytefred.arrview.core.ArrangementFile
 import org.bytefred.arrview.core.ArrangementLayout
 import org.bytefred.arrview.core.CellActions
@@ -26,7 +27,12 @@ import org.bytefred.arrview.core.CurveCheck
 import org.bytefred.arrview.core.DigonCreate
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Drawing
+import org.bytefred.arrview.core.ExampleSet
+import org.bytefred.arrview.core.ExampleUrl
 import org.bytefred.arrview.core.Examples
+import org.bytefred.arrview.core.FAMILIES
+import org.bytefred.arrview.core.FAMILY_N_PARAM
+import org.bytefred.arrview.core.NUMBER_PARAM
 import org.bytefred.arrview.core.FileFormat
 import org.bytefred.arrview.core.InsertionMove
 import org.bytefred.arrview.core.InsertionPicture
@@ -71,11 +77,11 @@ internal fun widgetById(id: String): Widget? = when (id) {
     else -> Widget.entries.firstOrNull { it.name == id }
 }
 
-/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again". */
-class Notice(val kind: NoticeKind, val text: String, val turnOff: () -> Unit)
+/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again" (none if null). */
+class Notice(val kind: NoticeKind, val text: String, val turnOff: (() -> Unit)?)
 
 /** What a [Notice] is about: a newer state drops the notices it makes stale. */
-enum class NoticeKind { MODEL1_LEGACY, MODEL1_UNAVAILABLE, SETS }
+enum class NoticeKind { MODEL1_LEGACY, MODEL1_UNAVAILABLE, SETS, EXAMPLE_URL }
 
 enum class LayoutMode { AUTO, PORTRAIT, LANDSCAPE }
 
@@ -108,13 +114,14 @@ class ArrangementSet(
 }
 
 /**
- * One step of the undo history: the arrangement, its name, the chosen outer face, its circles'
+ * One step of the undo history: the arrangement, its name (and [AppState.example]), the chosen outer face, its circles'
  * color slots, and the set it belongs to with the shown member and the edits (and slots) of the
  * other members.
  */
 private class HistoryEntry(
     val arrangement: Arrangement,
     val name: String,
+    val example: ExampleUrl?,
     val outerKey: String?,
     val slots: List<Int>,
     val set: ArrangementSet,
@@ -141,6 +148,21 @@ class AppState(
     /** Name of the loaded arrangement or set (an example name or a file name). */
     var name by mutableStateOf(Examples.start.name)
         private set
+
+    /**
+     * The example loaded from the Examples dialog or a page URL, without the member: a set's name, a
+     * family's id with its n. Null for the start example, a file or an import.
+     */
+    private var example by mutableStateOf<ExampleUrl?>(null)
+
+    /**
+     * What the page URL shows (spec 2026-12-08 "Example links"): the loaded example, with the member
+     * (`number`, 1-based) for a set of several, while the shown member is unedited; else null.
+     */
+    val exampleUrl: ExampleUrl?
+        get() = example?.takeIf { arrangement == loaded }?.let {
+            if (arrangementSet.size > 1) it.copy(params = it.params + (NUMBER_PARAM to "${setIndex + 1}")) else it
+        }
 
     /** All arrangements of the loaded file or example set (PoCoView's sets); [arrangement] is member [setIndex], maybe edited. */
     var arrangementSet by mutableStateOf(ArrangementSet.of(listOf(arrangement)))
@@ -201,13 +223,13 @@ class AppState(
 
     /**
      * Shows [text] in the notice bar (after the ones already there) unless [off]; "Don't show again" calls
-     * [turnOff]. The model 1 fallback goes first: it explains a switch that just happened.
+     * [turnOff]. The model 1 fallback and a page URL's notice go first: they explain what was just shown.
      */
-    private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: () -> Unit) {
+    private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: (() -> Unit)?) {
         dropNotices(kind)
         if (off) return
         val n = Notice(kind, text, turnOff)
-        notices = if (kind == NoticeKind.MODEL1_UNAVAILABLE) listOf(n) + notices else notices + n
+        notices = if (kind in FIRST_NOTICES) listOf(n) + notices else notices + n
     }
 
     /** Drops the notices of the given kinds (stale now). */
@@ -607,11 +629,12 @@ class AppState(
 
     // ---- editing -----------------------------------------------------------------------
 
-    private fun snapshot() = HistoryEntry(arrangement, name, outerKey, circleSlots, arrangementSet, setIndex, edits, editSlots)
+    private fun snapshot() = HistoryEntry(arrangement, name, example, outerKey, circleSlots, arrangementSet, setIndex, edits, editSlots)
 
     private fun restore(e: HistoryEntry) {
         arrangement = e.arrangement
         name = e.name
+        example = e.example
         outerKey = e.outerKey
         circleSlots = e.slots
         arrangementSet = e.set
@@ -681,20 +704,21 @@ class AppState(
         }
     }
 
-    /** Shows [arr] under [name] (undoable), with the default outer face and a fitted view. */
-    fun load(name: String, arr: Arrangement) = loadSet(name, ArrangementSet.of(listOf(arr)))
+    /** Shows [arr] under [name] (undoable), with the default outer face and a fitted view; [example] as [loadSet]. */
+    fun load(name: String, arr: Arrangement, example: ExampleUrl? = null) = loadSet(name, ArrangementSet.of(listOf(arr)), example = example)
 
     /**
      * Loads all arrangements of a file or an example set (undoable) and shows member [start]; the
-     * others are a click (or PageUp / PageDown) away, as PoCoView's sets.
+     * others are a click (or PageUp / PageDown) away, as PoCoView's sets. [example] is the example for
+     * the page URL ([exampleUrl]), null for a file or an import.
      */
-    fun loadSet(name: String, arrangements: ArrangementSet, start: Int = 0) {
+    fun loadSet(name: String, arrangements: ArrangementSet, start: Int = 0, example: ExampleUrl? = null) {
         require(start in 0 until arrangements.size) { "no member ${start + 1} in ${arrangements.size}" }
         showing(arrangements[start]) {
             undoStack.addLast(snapshot())
             redoStack.clear()
             updateUndoFlags()
-            restore(HistoryEntry(arrangements[start], name, null, initialSlots(arrangements[start].n), arrangements, start, emptyMap(), emptyMap()))
+            restore(HistoryEntry(arrangements[start], name, example, null, initialSlots(arrangements[start].n), arrangements, start, emptyMap(), emptyMap()))
             savedEdits = emptyMap()
             drafts.clear()
             status = null
@@ -733,6 +757,47 @@ class AppState(
         status = null
         relayout()
         requestFit()
+    }
+
+    /** Loads member [index] of the bundled example [set] (undoable), as the Examples dialog's Load. */
+    fun loadExample(set: ExampleSet, index: Int) =
+        loadSet(set.name, ArrangementSet(set.size, set::colors, set::arrangement), index, example = ExampleUrl(set.name))
+
+    /** Loads family [f] at [n] (undoable), as the Examples dialog's Load. */
+    fun loadFamily(f: ArrangementFamily, n: Int) = load(f.arrangementName(n), f.generate(n), ExampleUrl(f.id, mapOf(FAMILY_N_PARAM to "$n")))
+
+    /**
+     * Opens the example a page URL names ([ExampleUrl]) instead of the start example, not undoable: a
+     * set at member `number` (member 1 and a notice if it is no member), a family by its id at `n`
+     * (its default n and a notice if `n` is out of range). Returns false, with the notice "Example not
+     * found", if no example has that name.
+     */
+    fun openExampleUrl(url: ExampleUrl): Boolean {
+        val set = Examples.byName(url.name)
+        val family = FAMILIES.firstOrNull { it.id == url.name }
+        val warning = when {
+            set != null -> {
+                val typed = url.params[NUMBER_PARAM]
+                val k = typed?.let { it.toIntOrNull() ?: 0 } ?: 1
+                loadExample(set, if (k in 1..set.size) k - 1 else 0)
+                if (k in 1..set.size) null else "Example ${url.name} has no arrangement $typed, showing arrangement 1"
+            }
+            family != null -> {
+                val typed = url.params[FAMILY_N_PARAM]
+                val n = typed?.toIntOrNull()?.takeIf { it in family.minN..family.maxN }
+                loadFamily(family, n ?: defaultN(family))
+                if (typed == null || n != null) null
+                else "Example ${url.name}: n = $typed is not in ${family.minN} to ${family.maxN}, showing n = ${defaultN(family)}"
+            }
+            else -> {
+                notify(NoticeKind.EXAMPLE_URL, "Example not found: ${url.name}", off = false, turnOff = null)
+                return false
+            }
+        }
+        if (warning != null) notify(NoticeKind.EXAMPLE_URL, warning, off = false, turnOff = null)
+        undoStack.clear()
+        updateUndoFlags()
+        return true
     }
 
     /** [edits] with the shown member's. */
@@ -1056,6 +1121,9 @@ class AppState(
     }
 
     companion object {
+        /** The notices put in front of those already waiting ([notify]). */
+        private val FIRST_NOTICES = setOf(NoticeKind.MODEL1_UNAVAILABLE, NoticeKind.EXAMPLE_URL)
+
         /** How long a [StatusMessage.transient] message stays. */
         const val INFO_DURATION_MS = 3000L
 
