@@ -150,7 +150,7 @@ private fun SymmetriesRow(value: String) {
     var open by remember { mutableStateOf(false) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Symmetries", style = MaterialTheme.typography.bodyMedium)
+            Text("symmetries", style = MaterialTheme.typography.bodyMedium)
             InfoIcon("symmetries", open) { open = !open }
             CheckNeeded()
             Spacer(Modifier.weight(1f))
@@ -161,8 +161,8 @@ private fun SymmetriesRow(value: String) {
 }
 
 /** What the Symmetries row counts (its (i)). */
-internal const val SYMMETRIES_INFO = "The maps of the arrangement on the sphere onto itself (crossings, edges and faces): " +
-    "rotations keep the orientation, mirrored ones map it onto its mirror image."
+internal const val SYMMETRIES_INFO = "The maps of the sphere that map the arrangement (crossings, edges and faces) to " +
+    "itself (rotations) or to its mirror image (mirrored)."
 
 private fun yesNo(b: Boolean) = if (b) "yes" else "no"
 

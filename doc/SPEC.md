@@ -41,6 +41,9 @@ count automorphisms, not starting flags; must not freeze the UI for the largest 
 - Non-intersecting arrangements: the same definition (ArrView only has connected ones).
 - "1 rotation" in the singular (`2 (1 rotation, 1 mirrored)`); the spec only showed plurals.
 - Computed synchronously (lazy, cached per arrangement, like the other properties): a few ms.
+- Aligned with PoCoView and RotSysView (cross-app review): label case as the neighbouring rows ("symmetries"),
+  the (i) as one sentence "The ... that map ... to itself (rotations) or to its mirror image
+  (mirrored).", the in-app "check needed" tag in the row, (i) test tag `info-symmetries`.
 
 ## 2026-12-08: Example links
 
