@@ -185,6 +185,21 @@
       ]
     },
     {
+      "id": "in-progress",
+      "title": "In progress",
+      "description": "Arrangements whose circularizability is not decided yet.",
+      "checkNeeded": true,
+      "groups": [
+        {
+          "id": "circularizability-unknown",
+          "title": "Circularizability unknown",
+          "files": [
+            "unknown/n6_intersecting_unknown.json"
+          ]
+        }
+      ]
+    },
+    {
       "id": "constructions",
       "title": "Constructions",
       "description": "Arrangements from known constructions.",

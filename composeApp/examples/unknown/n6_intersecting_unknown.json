@@ -1,0 +1,260 @@
+{
+  "name": "n6-intersecting-circularizability-unknown",
+  "n": 6,
+  "group": "In progress",
+  "label": "n = 6, intersecting (79 remaining)",
+  "properties": [
+    "intersecting"
+  ],
+  "description": "Intersecting arrangements of 6 pseudocircles not yet known to be drawable with circles (as of 2026-12-08).",
+  "links": [
+    {
+      "title": "Website: The database of pseudocircles",
+      "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"
+    },
+    {
+      "title": "Paper: On Circularizability (Felsner, Scheucher)",
+      "url": "https://doi.org/10.1007/s00454-019-00077-y"
+    }
+  ],
+  "source": "website/arrangements/pseudocircles/intersecting/all6.mod1s6",
+  "arrangements": [
+    {
+      "mod1s6": ":_mHiLdMffGL`M`McJPbIbIL_DEkPQUVjKPRSeFGTaHNOcJOSWZaHKNRU_DEGL["
+    },
+    {
+      "mod1s6": ":_nKidNhLfGLMbNO`HLMaI_DEgJMOUeFGUcKPQbJNOcKQZ`HJM[aIPSVX_DEFLY"
+    },
+    {
+      "mod1s6": ":_nIMhNeKjgLeFKL_KLbHPcIQaGM_KQdJRTXcIOQbHPXZdJNRVW`EFMOU`AFGLM"
+    },
+    {
+      "mod1s6": ":_lJKnDJeMdhgQeFMbHPaGO`FiKSV_LMNW_MNPcIQVbHPRaGOY[`EFRUZcDIJKQT"
+    },
+    {
+      "mod1s6": ":_nGMfkjPgHM_MdKOcJNaH_MOeLPVdKOQcJNWY`FISWaGHQUXbILRSV`BEFILPT"
+    },
+    {
+      "mod1s6": ":_jIlIjKLjegKLcINdKfOcOdK`FR_EcHNOWaHMNUbGLQTaHUWbGST`FPR\\_DESV["
+    },
+    {
+      "mod1s6": ":_kJnJeNfOdLgHLM`LMaFaF_EiJOVdGLTU`KMWcIQVbHKMNcIQSYbGHNPU_DEPTZ"
+    },
+    {
+      "mod1s6": ":_iHgImHgqFKMOeLNPcKdL`CKO_DLPgIKMhJLNaENSWbFMTXaEPSbFOT`CO[_DP\\]"
+    },
+    {
+      "mod1s6": ":_oJiKLNhJMeKfJ`EKNaFJM_GLOdILOSbGOQcHMRdINScHRXaFMZ`ENY\\_BGKL["
+    },
+    {
+      "mod1s6": ":_lJKoEJMeMghQdFNbGNcHM_DlORUaIKQW`FNPbGNRcHMYZeIJKVaIQSTV_@DFP\\"
+    },
+    {
+      "mod1s6": ":_mFKhgjNfKeILaNOdJK`GMbHL_EfOUWcILQbHLPdJKYZaNORVW`GMPST_CEIQX"
+    },
+    {
+      "mod1s6": ":_jIlJkoHLNfKdIgMPeKaGMN`EKbFdPUVdILV_JOQcHMNScHSYbFRXaGLN\\_@EQW["
+    },
+    {
+      "mod1s6": ":_lKhLjfKMgdPidENdEK`HRaGLaGLQT`HORcJQSbIPY_FNXcJRZ[_EFKNbIMPUV"
+    },
+    {
+      "mod1s6": ":_nJMhNgLkdEFL`HbJQ_GMeFMOSdFIScKPbJOQaIQX`HWYZ_EGLMaDILXcKNPTU"
+    },
+    {
+      "mod1s6": ":_jImDKdIKgLeOhf_M`EKbGQaFLjLNPTdIRS_MQaFJLXcHRSYbGPQ`EKY\\cHORUV"
+    },
+    {
+      "mod1s6": ":_lKoGKhLOjMeKfINbHLMaGN_EKoSUVdJLMRdJRcINQaGNPbHMZ[`CFIQY_@EFWY"
+    },
+    {
+      "mod1s6": ":_pJkMPfNgLOdKMNcJO`GeLORcJOQdKNWX_FHMNaIPSUVaBHIMP`EGLR_BFHIV]"
+    },
+    {
+      "mod1s6": ":_nMkLhJoipRaIS_HQoPTU`FGNdGLNQeMRWeMRcDKLNZ`BFJSYaCIKVZ_BFGHJQ"
+    },
+    {
+      "mod1s6": ":_lJKljMpIOiOhdENaFObGRcHQ_DiRVWfGKMaFMO`ENPZcHQTUY_@DEPXbGJKRSW"
+    },
+    {
+      "mod1s6": ":_jIhkhILgceJeNdLO_QbDaCaCiLOPUeJMSgPQUVfKRT_HXZ`FNS[`FNTbDGOV]"
+    },
+    {
+      "mod1s6": ":_mGfLeiMhjKOdPQ_GL`HNbJfQUVeFLRVdPQaIMO_EGLZ`HMNSTaCIKOYbCJKWY"
+    },
+    {
+      "mod1s6": ":_mEhMjkkaMOcIPdJQbHbHlPQUVkOSTfGILPaMOdJNQRV_EFLNU`CGIXZ_@EFGZ"
+    },
+    {
+      "mod1s6": ":_mGjMiLeOkgHcM`IQaJLfGHSdLPRcQV`IPQbKNSX_EFXY_EFHWbKNOTUaDJLMR"
+    },
+    {
+      "mod1s6": ":_fCiGmILkkhlNOfPgRjPS`JN_HcDGMReFPVbEOVbEOaCDXZaDMQZ`IJLNS_HKTUY"
+    },
+    {
+      "mod1s6": ":_jHiihihccJMgMdLNPeOdPfT`EU_LPQR_KLRbGMOVbGVYaFKN[`CEJOUaDFNTW"
+    },
+    {
+      "mod1s6": ":_kJmJjdLMNidLghReFLaGQ`KMP`FLMPbHKNcIScISVXaGQT_ERY[_EFPYbDHNRU"
+    },
+    {
+      "mod1s6": ":_kJmJjgLMNdhPeFL_LM`D`DaEiRSVfGLTU_KMWcIQVbHKNcIQY[aEFPTZbGHNPU"
+    },
+    {
+      "mod1s6": ":_kJjjggLMdhPeFaL_R`DNeFNOSfIST_PRaKLWcIQTXcIQYbHKM[`DENXbGHMPU"
+    },
+    {
+      "mod1s6": ":_hEmIKllghjPQmNObJ`GOdHRTcFKScEFV_DNT_DNWX`GMOaIPQ[aEFIKQbJLPUY"
+    },
+    {
+      "mod1s6": ":_kJjhhiLdOeeFbQaI_DMgJOTeFMNScKLQRcLPRbKQV`GNT`GNSZ_DFMYaHIPU["
+    },
+    {
+      "mod1s6": ":_kJmDJLfgLNeh_EaGL`FQ_EdLNRUiKMSdJPR`FOQcIKXbHPZcIQ[aGWY\\bHNPTU"
+    },
+    {
+      "mod1s6": ":_kGnFGhJkLmPioR`IS_HfGPUfOTUbKNQcELQdMRXdMRY`BINWZaCEJS[_AEHJLV"
+    },
+    {
+      "mod1s6": ":_mLoJLeMOfL_`EMNaFLcJiOTUgHKNRdKMNQdKQRcJPbHIR`EGNZbGHIUZ_AFVY["
+    },
+    {
+      "mod1s6": ":_lKigKeLNhMfK_M`ELaFK`EbGjNTVhMSUcILQXdJPRcIQRdJPVbGHOU\\_AFWZ["
+    },
+    {
+      "mod1s6": ":_mELhjiKNg`McIKLaGbHOaGfKNTV`MOdJQRXbHOPcILXZ_EFKLdJNQUV_EFQRT"
+    },
+    {
+      "mod1s6": ":_jIlKnHMdIfKeLPdgK`ELMaFRbGK_NOR_JNOcHLMSaFQR`EMWZcHSXbGJ\\dIPUV]"
+    },
+    {
+      "mod1s6": ":_lKnJMiKhLOfeK_NbHLMcIQ`EK`E_NQdJLMRcIPQbHMXZaFGSXdGJRSWaFGOUVW"
+    },
+    {
+      "mod1s6": ":_oMjhNgINdObIPaHNaHdLOPeMQ_FLOXcJKSWeKMQSV_@FGNXcJKRTUV`BFGILP"
+    },
+    {
+      "mod1s6": ":_jGnLjMmhIkqRcKSaHPdLRdLRcGKW`EFNV_GNOW_ENOPjMQTUX`BFISVaBEFHIP"
+    },
+    {
+      "mod1s6": ":_n?pEMOfJmOlNkSgJOcINTdLNRcIQTdLRiPQU_EMVWZ`BHKSYaBGHOY`AFGHJKX"
+    },
+    {
+      "mod1s6": ":_jGoMNloPaLQbM_fGIThORSdHITeJKU`FPT`FPXdGHIScEKNQZ_ALVWYbCJKMN["
+    },
+    {
+      "mod1s6": ":_eDdmLipJMkNOaK_IaKO`MeHNSjMRTeFGNO`DVcHPSbGLOWcHPUYbFGLUY_IJQRZ"
+    },
+    {
+      "mod1s6": ":_jIiifKLdMgdeOhcLNbQRaHP`G`GfNPVWdRSUcJLYbQRZ_EJK[aHOPTW_EFKOV"
+    },
+    {
+      "mod1s6": ":_dCiCkEmILhlkkjNgOPQ_H_H`OPgMOTUcMNTbDFRXaEJQ`EPbFRZ[dFILV[aGJNQU"
+    },
+    {
+      "mod1s6": ":_mFgKdMegJKLaMaMcHKL_DN`E`EiJLVWgJPWhILRSbFOP_DNY[cHKOSUbFIPRV"
+    },
+    {
+      "mod1s6": ":_nHMifNgO`O`aHaHM_FgOTUeLQVeLQRSbIJMWdKLPSV_FGNTXcDJKMPbCIJKRS"
+    },
+    {
+      "mod1s6": ":_kJjjgMffKLhLdOeNdO`QaGR_E`OPQcITWcITUXbHLMSaFGKMRbHISUW_DENVY"
+    },
+    {
+      "mod1s6": ":_mJfLieOfLgHLaMbIN_EdKQUcJPdKQSbINRaGLMX`HOWY`GHMWcJKPSU_EFOTV"
+    },
+    {
+      "mod1s6": ":_lEjdKghMfdEKbMO_FL`GKaHNiLORUdEQTbIMOcJPQcJQYaHNXZ_FIL[`GKPSV"
+    },
+    {
+      "mod1s6": ":_iHgImGKhLfLeKcdcMdNdKcLaOQVbPRUgINSVhJMTU`EKQS_FLRT`AEOQ_BFPR]"
+    },
+    {
+      "mod1s6": ":_lKljeKMeKiMheRfN`NbHOQSdIMTdITUcJRUaGPScJRZ_FGLPW`BHQXY_AFGN["
+    },
+    {
+      "mod1s6": ":_kJnELMhMgKfKeJLeff`PQTaNOS_IJLcHMTUbGKRSdILMU_DIJQU`CHPTaBGOS]"
+    },
+    {
+      "mod1s6": ":_mJfdKgLiMdEKL_M_MaHO`GNbIKfHSTdENUXcJPQbIKLZ`EGLNaHOQTWcFJPSV"
+    },
+    {
+      "mod1s6": ":_nGMkiOedLgHLMaOQbIM`ENcKPRcKRaJOQXbILMW_DFHL_DFJXfGHJQV`ENPTU"
+    },
+    {
+      "mod1s6": ":_iHiinGdJLMcHJMedLcHKfNcM_NQ`ERaFLdJKQW_KNQbGSUZbGTUaFLM\\`ERTVX"
+    },
+    {
+      "mod1s6": ":_kIJmEhdMfLgfLgIaMNbHP`EQ_DLfJNUcQRScKRSX`EOQ_DLY[bHOPTWaGIJMNV"
+    },
+    {
+      "mod1s6": ":_eDciEcnLiLjMhkQmpS_HT`KNcPQU_HT`KNQXbNOSXaFGRWbEOSdFGJM\\aDGILRV"
+    },
+    {
+      "mod1s6": ":_hEkHnMkMqJsIRlPQ`JNcLPR`JNTdHOScLRWdNOSY_FIPRaBFGPQbEGKMQU_AEFGIX"
+    },
+    {
+      "mod1s6": ":_mHLgfdNeKeKMhIJL`NOaFQ_DKeOU`NObGLP_DKMYbGJLXcHIRWcIJWXaFPQTV"
+    },
+    {
+      "mod1s6": ":_kJmDhLeMifJcQbOPaIN_DLhPRTfGJfGHLRbOPcKQVY`EMW`EKWY_DGL[aIMNSU"
+    },
+    {
+      "mod1s6": ":_jIjmDKLfIdLgehPaPQ_N`EOcHLbGdQTUfIKW_JMNXbGRYcHKL[aFPQTW`EORSV"
+    },
+    {
+      "mod1s6": ":_mFLgejObNO__aGM`EcJLfNRSTfHILR`EPdHKRScIJLYaGMPQVbKNOSUdHIKUY"
+    },
+    {
+      "mod1s6": ":_mFLjifLgkN_M`NOcIPdJQeKL_MQdJQReKLXYbGHSXcIPRTWaFHOSU`ABGHNOV"
+    },
+    {
+      "mod1s6": ":_dCgFiCmGHiLjkOflQnRaJSbK_MgHQUcNOT_FMR`DEPXaJQSbKOW[dEILVY`EHPUV"
+    },
+    {
+      "mod1s6": ":_gDjDnJKlmOn__aLcMQfIKQSdNPU`EFRSbGHOWcIMQaLPZgHJKRS`EFIT[bEHORT"
+    },
+    {
+      "mod1s6": ":_gEkEnJkMmilQoP_ISbLNcPeOQT`FJV_ISbLNQYcNPXYdGHRWaFGHKMV`ADFHJRU"
+    },
+    {
+      "mod1s6": ":_lKnKpGLeNOijMR_PdJMOcIgLNV_KPQdJNOcISWY`EFMObGHRTVaBFHMR`AEFHTX"
+    },
+    {
+      "mod1s6": ":_pLmOPcL``dMNOhJKNTeIKSTdJMNcLQXaGHNOeIJKRY_FIPRS_BFGOPaBFGHST"
+    },
+    {
+      "mod1s6": ":_pGOlhmNQ`PfMNOeLR`PReLRSfMOWXbHITW_GJNOcDJKNQaBDHIKQV_ACGIJKT"
+    },
+    {
+      "mod1s6": ":_nMiKljPcL_NeFGOaGHSbKQcLQdMPV`EFJW_INTUbIKNX`EJOVdHMPRSaFGHRW"
+    },
+    {
+      "mod1s6": ":_eDjDnHKjMmliQaIP_NeFHTgHKcGKLbFRTcGL`DOUVaIPQY_NQWX`OPVYbEFJMRS"
+    },
+    {
+      "mod1s6": ":_nJKlmiP`aIO_NhJKReHMeHKMdGQTcFLRaIOPV_NPWX`OUVYbFGJRTbCDFGLQS"
+    },
+    {
+      "mod1s6": ":_eDlInLMlMkmjQiOP`eFHTdGINaFKTbDGUcHRTcHRXbGNQZ_JOPQaEFKSV_@JPWY"
+    },
+    {
+      "mod1s6": ":_kHmKLjkLglPihORcN_GeFHMRbEFN`DITcFNRXaJPWbEMQZ_GOQ`DISU\\aDJPTU"
+    },
+    {
+      "mod1s6": ":_fDhChfnKjMiMlhPlqSbGT_EN`KQdLNWcEGRbGRTaFOSXaOPSZ`KQUVY_CDEIJMN"
+    },
+    {
+      "mod1s6": ":_lJKihMgh`N`bEOcGP_D_DhOQRTiLViNPUVdEKXaFMQRaFJMXcGPSUZbEFJKOR"
+    },
+    {
+      "mod1s6": ":_jHlIKnLhfMOgJfMe_QaDS`CMbERgJKNOfSTWcDIN_HPQY`CMNObERUVZaDGIKST"
+    },
+    {
+      "mod1s6": ":_hDjDnDeokbMQc`KOaLPcjLMNeFGPSeQSTVaGLNP_FISV_FGHIN`KORUWbHIJMQV"
+    },
+    {
+      "mod1s6": ":_mKLmpJeOeOgKNdRcJQbIP_FOfILNdRS_FNOYaGHTYcJQVWX`EHPTU`ABGHIKLP"
+    }
+  ]
+}

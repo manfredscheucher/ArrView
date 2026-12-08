@@ -20,6 +20,7 @@ class ExamplesTest {
         "n8-great-all" to 135,
         "n3-digonfree-all" to 1, "n4-digonfree-all" to 2, "n5-digonfree-all" to 14, "n6-digonfree-all" to 2131,
         "n2-intersecting-all" to 1, "n3-intersecting-all" to 2, "n4-intersecting-all" to 8, "n5-intersecting-all" to 278,
+        "n6-intersecting-circularizability-unknown" to 79,
         "n3-connected-all" to 3, "n4-connected-all" to 21, "n5-connected-all" to 984,
         // Table 1 of On Circularizability: connected digon-free 1, 3, 30
         "n3-connected-digonfree-all" to 1, "n4-connected-digonfree-all" to 3, "n5-connected-digonfree-all" to 30,
@@ -239,6 +240,7 @@ class ExamplesTest {
                 "database" to listOf("great", "intersecting-digonfree", "intersecting", "connected-digonfree", "connected"),
                 "combinatorial" to listOf("min-triangles", "max-triangles", "max-digons", "digon-graphs"),
                 "non-circularizable" to listOf("nonr-5", "nonr-6-digonfree", "nonr-6-intersecting", "nonr-6-connected", "nonr-9-great"),
+                "in-progress" to listOf("circularizability-unknown"),
                 "constructions" to listOf("colorings"),
             ),
             tree,
