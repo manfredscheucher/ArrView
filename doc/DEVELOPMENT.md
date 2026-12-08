@@ -43,7 +43,7 @@ signed crossings, as in rusty-arrangements and Linhart–Ortner. Everything else
 | `Json.kt` | small strict JSON reader | PoCoView `core/Json.kt` |
 | `Tutte.kt` | iterated weighted Tutte embedding (`IteratedTutte`, one embedding per `step()`), literal port | `program_py3/draw7.sage`, `model2_program/draw3.sage` |
 | `Layout.kt` | model 1 / model 2 graphs, the B-spline curves (`graph_2_ipe`), face boundaries, hit test (`Drawing`) | draw7.sage / draw3.sage |
-| `Symmetry.kt` | automorphisms of the map, default outer face (most symmetries) | draw7.sage / draw3.sage |
+| `Symmetry.kt` | automorphisms of the map, the symmetry count of the Properties widget, default outer face (most symmetries) | draw7.sage / draw3.sage |
 
 ### UI
 
@@ -182,7 +182,7 @@ user guide against the code.
 
 | Area | Tests |
 |---|---|
-| Core combinatorics | `ArrangementTest`, `OperationsTest`, `LinhartOrtnerTest` (every rejection reason), `SymmetryTest`, `FormatsTest`, `FilesTest`, `DataFilesTest` |
+| Core combinatorics | `ArrangementTest`, `OperationsTest`, `LinhartOrtnerTest` (every rejection reason), `SymmetryTest` (symmetry counts: known values, brute force over all relabelings for n <= 5), `FormatsTest`, `FilesTest`, `DataFilesTest` |
 | Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleUrlTest`, `ExampleLinkTest` (example links in the page URL), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
 | Families | `FamiliesTest` (every n of every family: n curves, intersecting, digon-free, the claimed number of triangles; Füredi–Palásti against the bundled files; range checks), `RenderTest.familiesAtTheirSmallestAndLargestN` |
 | Drawing | `LayoutTest` (every example with n <= 5, both models; control points, weights, B-spline as in sage), `TutteSolveTest`, `SymmetryTest`, `ExampleDrawingTest` (n >= 6, long lists sampled, both models, SVG), `DrawingSweepTest` (flips of n <= 5, geometry checked by `CurveCheck`) |

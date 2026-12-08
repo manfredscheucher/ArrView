@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
@@ -85,6 +86,7 @@ class WidgetButtonsUiTest {
         assertEquals(yesNo(arr.digonCount == 0), valueOf("digon-free"))
         assertEquals(yesNo(arr.isGreat), valueOf("pseudo great circles"))
         assertEquals(yesNo(arr.isCylindrical), valueOf("cylindrical"))
+        assertEquals(arr.symmetries.toString(), onNodeWithTag("symmetries-value").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("") { it.text })
         for ((k, count) in arr.pVector.withIndex()) if (k >= 2) onNodeWithText("p$k = $count").assertExists()
         // p3 and p2 large on top: the number above its name
         for ((symbol, value) in listOf("p3  triangles" to arr.triangleCount, "p2  digons" to arr.digonCount)) {
@@ -103,6 +105,10 @@ class WidgetButtonsUiTest {
             assertEquals(value, valueOf(label), label)
         }
         onNodeWithText("p4 = 24").assertExists()
+        onNodeWithTag("symmetries-value").assertTextEquals("24 (24 rotations)")
+        // the (i) says what is counted
+        onNodeWithTag("info-symmetries").performClick()
+        onNodeWithTag("info-symmetries-text").assertTextContains(SYMMETRIES_INFO)
         for (arr in listOf(start, Arrangement.krupp(), nonKrupp, chain, Arrangement.two())) {
             runOnIdle { s.load("x", arr) }
             assertProperties(arr)

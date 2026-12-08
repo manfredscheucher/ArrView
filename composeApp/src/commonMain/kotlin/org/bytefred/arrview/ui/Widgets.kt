@@ -130,6 +130,7 @@ private fun PropertiesWidget(state: AppState) {
     ValueRow("non-intersecting pairs", "${arr.nonIntersectingPairCount}")
     ValueRow("Krupp triples", "$krupp")
     ValueRow("NonKrupp triples", "$nonKrupp")
+    SymmetriesRow(remember(arr) { arr.symmetries.toString() })
     Heading("p-vector")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         for ((k, count) in arr.pVector.withIndex()) if (k >= 2) Text("p$k = $count", style = MonoStyle)
@@ -142,6 +143,26 @@ private fun PropertiesWidget(state: AppState) {
     ValueRow("pseudo great circles", yesNo(great))
     ValueRow("cylindrical", yesNo(cylindrical))
 }
+
+/** The order of the symmetry group, with an (i) saying what is counted (marked "check needed"). */
+@Composable
+private fun SymmetriesRow(value: String) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Symmetries", style = MaterialTheme.typography.bodyMedium)
+            InfoIcon("symmetries", open) { open = !open }
+            CheckNeeded()
+            Spacer(Modifier.weight(1f))
+            Text(value, Modifier.testTag("symmetries-value"), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (open) InfoBox("symmetries") { InfoText(SYMMETRIES_INFO) }
+    }
+}
+
+/** What the Symmetries row counts (its (i)). */
+internal const val SYMMETRIES_INFO = "The maps of the arrangement on the sphere onto itself (crossings, edges and faces): " +
+    "rotations keep the orientation, mirrored ones map it onto its mirror image."
 
 private fun yesNo(b: Boolean) = if (b) "yes" else "no"
 

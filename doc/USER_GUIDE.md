@@ -112,6 +112,8 @@ than "Max. widgets" closes the least recently clicked one.
 
 n, crossings, faces, non-intersecting pairs, Krupp and NonKrupp triples, the p-vector (pk = faces
 with k sides), and the classes intersecting, digon-free, pseudo great circles and cylindrical.
+Symmetries: how many maps of the arrangement on the sphere onto itself there are, split into
+rotations and mirrored ones, e.g. `48 (24 rotations, 24 mirrored)` for the Krupp (check needed).
 
 ### Encoding
 

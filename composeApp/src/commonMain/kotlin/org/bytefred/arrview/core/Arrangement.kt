@@ -179,6 +179,9 @@ class Arrangement private constructor(
     /** The symmetries as dart permutations (see [Symmetry]). */
     val automorphisms: List<IntArray> by lazy { Symmetry.automorphisms(this) }
 
+    /** The number of symmetries, split into rotations and mirrored ones (see [Symmetries]). */
+    val symmetries: Symmetries by lazy { symmetriesOf(this) }
+
     /** True if [other] is the same arrangement up to relabeling, reorientation and mirroring. */
     fun isIsomorphicTo(other: Arrangement): Boolean = canonical == other.canonical
 

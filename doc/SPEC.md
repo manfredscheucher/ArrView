@@ -2,6 +2,46 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-08: Symmetries in the Properties widget
+
+### Request (Manfred, same in ArrView, PoCoView, RotSysView)
+
+"kannst du bitte symmetries auch dazu geben bei properties? das fehlt aktuell sowohl pocoview als auch
+arrview bzw auch rotsys". Uniform spec from the coordinator: one row `Symmetries   12 (6 rotations, 6
+mirrored)`, only rotations `3 (3 rotations)`, trivial `1`; an (i) with one sentence; split as in
+pyotlib's `getLexMinSymmetries` into orientation preserving ("rotations") and reversing ("mirrored");
+count automorphisms, not starting flags; must not freeze the UI for the largest examples.
+
+### Done
+
+- `core/Symmetry.kt`: `Symmetries(rotations, mirrored)` and `Arrangement.symmetries` (lazy): the
+  automorphisms of the map on the sphere (the existing dart search, now with a start dart of the
+  rarest kind, by the sizes of the faces on both sides, which leaves few images to try). Every
+  bundled example and both families up to n = 42 take a few ms on the JVM.
+- Properties widget: the row after the Krupp triples, with an (i) and the "check needed" tag.
+- Tests (`SymmetryTest`): Krupp 48 (24 + 24), two circles 16 (8 + 8), the 6 great circles of the
+  icosahedron 120 (60 + 60), the start example 24 (24 rotations), the website's `sym24` / `sym8` /
+  `sym6` / `sym4` examples have that many; brute force over all relabelings, reorientations and
+  mirror images for all arrangements with n <= 4 and a sample of n = 5. `WidgetButtonsUiTest` checks
+  the row and its (i).
+
+### Decisions (Claude)
+
+- What is counted: the automorphisms of the arrangement as a cell complex on the sphere (map
+  automorphisms: crossings, edges and faces), rotations keeping the orientation of the sphere,
+  mirrored ones reversing it. Not the induced permutations of the circles: a symmetry can keep every
+  circle (the antipodal map of a great-circle arrangement, the reflections in the three planes of the
+  Krupp), so the Krupp has 48 symmetries (the full octahedral group) but only 6 circle permutations,
+  and for circle permutations the split into rotations and mirrored ones would not add up (the same
+  permutation comes from a rotation and from a mirror image). On the bundled examples both counts
+  agree except for such cases (all great ones: twice the circle count). The website's names
+  (`sym24`, ...) agree with this count.
+- Sphere, not plane: no outer face is fixed (as the database treats arrangements up to isomorphism
+  on the sphere).
+- Non-intersecting arrangements: the same definition (ArrView only has connected ones).
+- "1 rotation" in the singular (`2 (1 rotation, 1 mirrored)`); the spec only showed plurals.
+- Computed synchronously (lazy, cached per arrangement, like the other properties): a few ms.
+
 ## 2026-12-08: Example links
 
 ### Request (Manfred, same in ArrView, PoCoView, RotSysView, ksat-chess)

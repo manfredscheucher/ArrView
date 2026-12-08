@@ -4,50 +4,60 @@ package org.bytefred.arrview.core
  * The symmetries of an arrangement: the automorphisms of its map (the primal graph on the sphere,
  * mirror images included), as permutations of the darts. They keep the circles, since a circle
  * goes straight through every crossing. An automorphism is fixed by the image of one dart and
- * whether it reverses the orientation, so trying every dart as the image of dart 0 finds all of
- * them (each try fails fast or succeeds after one pass over the darts).
+ * whether it reverses the orientation, so trying every possible image of one start dart finds all
+ * of them (each try fails fast or succeeds after one pass over the darts).
  */
 internal object Symmetry {
-    fun automorphisms(arr: Arrangement): List<IntArray> {
+    fun automorphisms(arr: Arrangement): List<IntArray> = automorphisms(arr, mirror = false) + automorphisms(arr, mirror = true)
+
+    /**
+     * The automorphisms keeping the orientation of the sphere, or (if [mirror]) the ones reversing it.
+     * A dart can only go to one with the same sizes of the faces on its right and left (swapped by a
+     * mirror image); the start dart is one whose sizes are rarest, which leaves few images to try.
+     */
+    fun automorphisms(arr: Arrangement, mirror: Boolean): List<IntArray> {
         val darts = arr.dartCount
-        if (darts == 0) return emptyList()
-        fun sigmaInverse(a: Int) = arr.sigma(arr.sigma(arr.sigma(a)))
-        val result = ArrayList<IntArray>()
-        for (mirror in listOf(false, true)) {
-            for (target in 0 until darts) {
-                tryMap(arr, target, mirror, ::sigmaInverse)?.let(result::add)
-            }
-        }
-        return result
+        fun right(a: Int) = arr.faces[arr.faceOfDart[a]].size
+        fun left(a: Int) = right(arr.alpha(a))
+        val key = IntArray(darts) { right(it) * darts + left(it) }
+        val mirrorKey = IntArray(darts) { left(it) * darts + right(it) }
+        val frequency = key.toList().groupingBy { it }.eachCount()
+        val start = (0 until darts).minBy { frequency.getValue(key[it]) }
+        val wanted = key[start]
+        val images = (0 until darts).filter { (if (mirror) mirrorKey[it] else key[it]) == wanted }
+        val sigmaInverse = IntArray(darts).also { inv -> for (a in 0 until darts) inv[arr.sigma(a)] = a }
+        return images.mapNotNull { tryMap(arr, start, it, mirror, sigmaInverse) }
     }
 
-    /** The automorphism mapping dart 0 to [target] (reversing the orientation if [mirror]), or null. */
-    private fun tryMap(arr: Arrangement, target: Int, mirror: Boolean, sigmaInverse: (Int) -> Int): IntArray? {
+    /** The automorphism mapping dart [start] to [target] (reversing the orientation if [mirror]), or null. */
+    private fun tryMap(arr: Arrangement, start: Int, target: Int, mirror: Boolean, sigmaInverse: IntArray): IntArray? {
         val darts = arr.dartCount
         val phi = IntArray(darts) { -1 }
         val used = BooleanArray(darts)
-        phi[0] = target
+        val queue = IntArray(darts)
+        phi[start] = target
         used[target] = true
-        val stack = ArrayDeque(listOf(0))
-        while (stack.isNotEmpty()) {
-            val a = stack.removeLast()
+        queue[0] = start
+        var head = 0
+        var tail = 1
+        while (head < tail) {
+            val a = queue[head++]
             val b = phi[a]
-            val pairs = arrayOf(
-                arr.alpha(a) to arr.alpha(b),
-                arr.sigma(a) to if (mirror) sigmaInverse(b) else arr.sigma(b),
-            )
-            for ((x, y) in pairs) {
+            for (step in 0..1) {
+                val x = if (step == 0) arr.alpha(a) else arr.sigma(a)
+                val y = if (step == 0) arr.alpha(b) else if (mirror) sigmaInverse[b] else arr.sigma(b)
                 if (phi[x] == -1) {
                     if (used[y]) return null
                     phi[x] = y
                     used[y] = true
-                    stack.addLast(x)
+                    queue[tail++] = x
                 } else if (phi[x] != y) {
                     return null
                 }
             }
         }
-        return phi.takeIf { it.all { d -> d >= 0 } }
+        // the map is connected, so every dart is reached
+        return phi
     }
 }
 
@@ -180,3 +190,25 @@ internal fun Arrangement.outerFaceSymmetries(model: DrawModel): Map<Int, Int> {
 
 /** The arc (crossing `k` to the next one on its circle) that dart [a] runs along. */
 fun Arrangement.arcOfDart(a: Int): Int = if (a % 2 == 0) a / 2 else previousOnCircle(a / 2)
+
+/**
+ * The order of the symmetry group of an arrangement (the automorphisms of its cell complex on the
+ * sphere, see [Symmetry]): [rotations] keep the orientation of the sphere, [mirrored] reverse it
+ * (they map the arrangement to its mirror image).
+ */
+data class Symmetries(val rotations: Int, val mirrored: Int) {
+    val total: Int get() = rotations + mirrored
+
+    /** `12 (6 rotations, 6 mirrored)`, `3 (3 rotations)`, `1` (the Properties widget). */
+    override fun toString(): String = when {
+        total == 1 -> "1"
+        mirrored == 0 -> "$total (${rotations.rotations()})"
+        else -> "$total (${rotations.rotations()}, $mirrored mirrored)"
+    }
+
+    private fun Int.rotations() = if (this == 1) "1 rotation" else "$this rotations"
+}
+
+/** The number of symmetries of [arr], split by orientation. */
+internal fun symmetriesOf(arr: Arrangement): Symmetries =
+    Symmetries(Symmetry.automorphisms(arr, mirror = false).size, Symmetry.automorphisms(arr, mirror = true).size)

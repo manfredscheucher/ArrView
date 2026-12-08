@@ -16,3 +16,7 @@ removes the line (and any marker).
   Examples dialog), "<name> has no number <k>, showing number 1", "<id>: no n = <v>, showing
   n = <default>" (status line), the same in all four apps, and the Help / user guide sentence on the
   link. Why unsure: wording chosen by Claude.
+- Properties widget: the row "Symmetries" with its (i) text, the Help and user guide sentence
+  (2026-12-08). Why unsure: Claude counts the map automorphisms of the arrangement on the sphere, so a
+  symmetry that keeps every circle counts too (Krupp: 48, while only 6 circle relabelings occur);
+  the spec spoke of relabelings of the circles. Wording "1 rotation" (singular) chosen by Claude.

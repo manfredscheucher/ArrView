@@ -173,7 +173,8 @@ private val WIDGETS_TEXT = listOf(
         "Opening more than Max. widgets closes the least recently clicked one. Widgets, layout and settings are " +
         "remembered.",
     "Properties: n, the numbers of crossings and faces, the p-vector (pk faces with k sides), the pairs of " +
-        "circles that do not cross, and the Krupp and NonKrupp triples. Intersecting: every two circles cross. " +
+        "circles that do not cross, the Krupp and NonKrupp triples, and the symmetries (the maps of the arrangement " +
+        "on the sphere onto itself, rotations and mirrored ones). Intersecting: every two circles cross. " +
         "Digon-free: no digon. Pseudo great circles: intersecting and every triple a Krupp. Cylindrical: two " +
         "faces are separated by every circle.",
     "Encoding: the sequences and the model 1 and model 2 sparse6 strings, see Help > Formats. Edit one and press " +
