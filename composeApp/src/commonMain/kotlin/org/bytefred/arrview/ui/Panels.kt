@@ -32,7 +32,6 @@ fun ToolBar(state: AppState) {
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ToolbarLabel("Widgets")
         for (w in Widget.entries) FilterChip(
             selected = w in state.openWidgets, onClick = { state.toggleWidget(w) },
             label = { Text(w.label) }, modifier = Modifier.testTag("widget-chip-${w.name}"),
@@ -72,11 +71,6 @@ private fun FlowRowScope.ToolbarStatus(state: AppState) {
 
 /** Between the parts of the toolbar status, as in PoCoView (the middle dot renders on the web too). */
 const val STATUS_SEPARATOR = "  ·  "
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FlowRowScope.ToolbarLabel(text: String) =
-    Text(text, Modifier.align(Alignment.CenterVertically).padding(horizontal = 4.dp), style = MaterialTheme.typography.labelSmall)
 
 private val INFO_COLOR = Color(0xFF1A7F37)
 

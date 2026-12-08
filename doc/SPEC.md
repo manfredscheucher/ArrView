@@ -2,6 +2,18 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-08: Open intersecting n = 6 examples, toolbar label "Widgets" removed
+
+- Manfred: put the 79 open intersecting n = 6 arrangements into ArrView as a file, in a group like
+  "in progress" / "circularizability unknown", labelled "remaining intersecting 6" or similar.
+  Done: supergroup "In progress" (check needed) > group "Circularizability unknown" > file
+  `examples/unknown/n6_intersecting_unknown.json`, label "n = 6, intersecting (79 remaining)"; the
+  same 79 mod1s6 lines as rusty-realize's `open6_79.s6`. Names and placement after
+  Non-circularizable chosen by Claude (CHECK_NEEDED.md).
+- Manfred: "lösch das 'widgets' oben aus der leiste, das interessiert keinen" (ArrView, PoCoView,
+  RotSysView). Done: the label "Widgets" in front of the toolbar's widget chips is gone; the chips
+  stay.
+
 ## 2026-12-07: Cross-app pass, coordinator decisions
 
 - Database node without the "check needed" tag (it mirrors Manfred's PoCoView spec; groupings are UI
@@ -863,7 +875,7 @@ arrangements; a note instead of a crash when the browser has no WebGL.
    Model 2" chips and the View menu's model items are gone. Settings, Layout: dropdown
    "Visualization" with "Model 2: primal-dual graph" and "Model 1: primal graph (legacy)"
    (`DrawModel.option`); the (i) next to it opens Help > Visualization. The toolbar label "Widgets"
-   stays.
+   stays (removed 2026-12-08, see that entry).
 2. Choosing model 1 (`AppState.chooseModel`): dialog "Model 1", "Model 1 is the legacy view. It can
    only show intersecting arrangements.", "Do not show again", OK / Cancel; OK switches. Not
    intersecting (`hasModel1` false: some pair does not cross, or n = 2): the dialog always shows,
@@ -1915,7 +1927,7 @@ that is implemented".
   model 2); Save file writes the sequences (`<name>.txt`). Keys: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z
   and Ctrl/Cmd+Y redo, + / - zoom, 0 / Home fit, Escape closes a menu.
 - Toolbar: "Drawing" chips Model 1 / Model 2, "Widgets" chips, the status
-  `name   |   n = 6   |   message`. Only ASCII in UI texts ("...", "|", "x"); the menu checkmarks
+  `name   |   n = 6   |   message` (the label "Widgets" was removed 2026-12-08, see that entry). Only ASCII in UI texts ("...", "|", "x"); the menu checkmarks
   are drawn paths.
 - First widget: Properties (n, faces, p3, p2, non-intersecting pairs, class, p-vector), a minimal
   one so the widget columns work; phase 3b adds the other widgets.
