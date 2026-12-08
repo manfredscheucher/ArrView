@@ -3,6 +3,8 @@ package org.bytefred.arrview.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -111,11 +113,14 @@ class ExampleLinkTest {
         setContent { App(s, page = page) }
         waitForIdle()
         onNodeWithTag("big-dialog").assertExists()
-        onNodeWithTag("notice-text").assertTextEquals("Example not found: no-such-example")
-        onNodeWithTag("notice-dont-show").assertDoesNotExist()
+        // the notice is in the dialog (the status line is behind it) and goes with it
+        onNodeWithTag("examples-notice").assertTextEquals("Example not found: no-such-example")
         // the start example stays, and the URL no longer names an example
         assertEquals(Examples.start.name, s.name)
         assertEquals("", page.search)
+        onNodeWithText("Cancel").performClick()
+        waitForIdle()
+        assertNull(s.examplesNotice)
     }
 
     @Test
@@ -125,14 +130,15 @@ class ExampleLinkTest {
             assertTrue(s.openExampleUrl(ExampleUrl(unknown.name, number(i))))
             assertEquals(0, s.setIndex)
             assertEquals(unknown.name, s.name)
-            assertEquals("Example ${unknown.name} has no arrangement $i, showing arrangement 1", s.notice?.text)
-            assertNull(s.notice?.turnOff)
+            assertEquals("${unknown.name} has no number $i, showing number 1", s.status?.text)
         }
         // a single arrangement: number = 1 is fine
         val s = state()
         assertTrue(s.openExampleUrl(ExampleUrl(single.name, number("1"))))
-        assertNull(s.notice)
-        assertFalse(state().openExampleUrl(ExampleUrl("x")))
+        assertNull(s.status)
+        val x = state()
+        assertFalse(x.openExampleUrl(ExampleUrl("x")))
+        assertEquals("Example not found: x", x.examplesNotice)
     }
 
     @Test
@@ -142,17 +148,17 @@ class ExampleLinkTest {
         assertTrue(s.openExampleUrl(ExampleUrl(f.id, mapOf("n" to "9"))))
         assertEquals(f.arrangementName(9), s.name)
         assertEquals(f.generate(9), s.arrangement)
-        assertNull(s.notice)
+        assertNull(s.status)
         // no n: the default n, no notice
         val d = state()
         assertTrue(d.openExampleUrl(ExampleUrl(f.id)))
         assertEquals(f.arrangementName(defaultN(f)), d.name)
-        assertNull(d.notice)
+        assertNull(d.status)
         for (n in listOf("5", "43", "x")) {
             val b = state()
             assertTrue(b.openExampleUrl(ExampleUrl(f.id, mapOf("n" to n))))
             assertEquals(f.arrangementName(defaultN(f)), b.name)
-            assertEquals("Example ${f.id}: n = $n is not in ${f.minN} to ${f.maxN}, showing n = ${defaultN(f)}", b.notice?.text)
+            assertEquals("${f.id}: no n = $n, showing n = ${defaultN(f)}", b.status?.text)
         }
         // an arrangement name of a family is no link
         assertFalse(state().openExampleUrl(ExampleUrl(f.arrangementName(9))))

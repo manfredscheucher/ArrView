@@ -77,11 +77,11 @@ internal fun widgetById(id: String): Widget? = when (id) {
     else -> Widget.entries.firstOrNull { it.name == id }
 }
 
-/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again" (none if null). */
-class Notice(val kind: NoticeKind, val text: String, val turnOff: (() -> Unit)?)
+/** A one-line notice in the bar above the canvas ([NoticeBar]); [turnOff] is its "Don't show again". */
+class Notice(val kind: NoticeKind, val text: String, val turnOff: () -> Unit)
 
 /** What a [Notice] is about: a newer state drops the notices it makes stale. */
-enum class NoticeKind { MODEL1_LEGACY, MODEL1_UNAVAILABLE, SETS, EXAMPLE_URL }
+enum class NoticeKind { MODEL1_LEGACY, MODEL1_UNAVAILABLE, SETS }
 
 enum class LayoutMode { AUTO, PORTRAIT, LANDSCAPE }
 
@@ -223,13 +223,13 @@ class AppState(
 
     /**
      * Shows [text] in the notice bar (after the ones already there) unless [off]; "Don't show again" calls
-     * [turnOff]. The model 1 fallback and a page URL's notice go first: they explain what was just shown.
+     * [turnOff]. The model 1 fallback goes first: it explains a switch that just happened.
      */
-    private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: (() -> Unit)?) {
+    private fun notify(kind: NoticeKind, text: String, off: Boolean, turnOff: () -> Unit) {
         dropNotices(kind)
         if (off) return
         val n = Notice(kind, text, turnOff)
-        notices = if (kind in FIRST_NOTICES) listOf(n) + notices else notices + n
+        notices = if (kind == NoticeKind.MODEL1_UNAVAILABLE) listOf(n) + notices else notices + n
     }
 
     /** Drops the notices of the given kinds (stale now). */
@@ -766,11 +766,14 @@ class AppState(
     /** Loads family [f] at [n] (undoable), as the Examples dialog's Load. */
     fun loadFamily(f: ArrangementFamily, n: Int) = load(f.arrangementName(n), f.generate(n), ExampleUrl(f.id, mapOf(FAMILY_N_PARAM to "$n")))
 
+    /** "Example not found: <name>" for a page URL, shown at the top of the Examples dialog (the status line is behind it). */
+    var examplesNotice by mutableStateOf<String?>(null)
+
     /**
      * Opens the example a page URL names ([ExampleUrl]) instead of the start example, not undoable: a
-     * set at member `number` (member 1 and a notice if it is no member), a family by its id at `n`
-     * (its default n and a notice if `n` is out of range). Returns false, with the notice "Example not
-     * found", if no example has that name.
+     * set at member `number` (member 1 and a note if it is no member), a family by its id at `n`
+     * (its default n and a note if `n` is out of range). Returns false, with [examplesNotice]
+     * "Example not found", if no example has that name.
      */
     fun openExampleUrl(url: ExampleUrl): Boolean {
         val set = Examples.byName(url.name)
@@ -778,23 +781,22 @@ class AppState(
         val warning = when {
             set != null -> {
                 val typed = url.params[NUMBER_PARAM]
-                val k = typed?.let { it.toIntOrNull() ?: 0 } ?: 1
-                loadExample(set, if (k in 1..set.size) k - 1 else 0)
-                if (k in 1..set.size) null else "Example ${url.name} has no arrangement $typed, showing arrangement 1"
+                val k = typed?.toIntOrNull()?.takeIf { it in 1..set.size }
+                loadExample(set, (k ?: 1) - 1)
+                if (typed != null && k == null) "${url.name} has no number $typed, showing number 1" else null
             }
             family != null -> {
                 val typed = url.params[FAMILY_N_PARAM]
                 val n = typed?.toIntOrNull()?.takeIf { it in family.minN..family.maxN }
                 loadFamily(family, n ?: defaultN(family))
-                if (typed == null || n != null) null
-                else "Example ${url.name}: n = $typed is not in ${family.minN} to ${family.maxN}, showing n = ${defaultN(family)}"
+                if (typed != null && n == null) "${url.name}: no n = $typed, showing n = ${defaultN(family)}" else null
             }
             else -> {
-                notify(NoticeKind.EXAMPLE_URL, "Example not found: ${url.name}", off = false, turnOff = null)
+                examplesNotice = "Example not found: ${url.name}"
                 return false
             }
         }
-        if (warning != null) notify(NoticeKind.EXAMPLE_URL, warning, off = false, turnOff = null)
+        if (warning != null) showNote(warning)
         undoStack.clear()
         updateUndoFlags()
         return true
@@ -1121,9 +1123,6 @@ class AppState(
     }
 
     companion object {
-        /** The notices put in front of those already waiting ([notify]). */
-        private val FIRST_NOTICES = setOf(NoticeKind.MODEL1_UNAVAILABLE, NoticeKind.EXAMPLE_URL)
-
         /** How long a [StatusMessage.transient] message stays. */
         const val INFO_DURATION_MS = 3000L
 

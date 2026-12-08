@@ -20,6 +20,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -122,6 +123,8 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
     val open = ex.expanded
     // a typed member number or n out of range: Load waits until it is fixed
     var indexError by remember { mutableStateOf(false) }
+    // the notice is about the link that opened the dialog only
+    DisposableEffect(Unit) { onDispose { state.examplesNotice = null } }
     fun load() {
         when (val choice = ex.selected) {
             null -> {}
@@ -146,6 +149,8 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             TextButton(onClick = ::load, enabled = ex.selected != null && !indexError) { Text("Load") }
         },
     ) {
+        // "Example not found" of a page URL: here, the status line is behind the dialog
+        state.examplesNotice?.let { ExamplesNotice(it) }
         ScrollColumn(Modifier.fillMaxSize(), ex.scroll) {
             // the most basic first: the families (UI conventions 2026-12-06)
             TreeHeader(FAMILIES_KEY, 0, FAMILIES_KEY in open, top = true) { ex.toggle(FAMILIES_KEY) }
@@ -350,3 +355,8 @@ private fun FamilyDetails(
         NumberField(state, "n", n, f.minN..f.maxN, onN, onValid = onValid, tag = "family-n")
     }
 }
+
+/** A notice line at the top of the Examples dialog ("Example not found: <name>"). */
+@Composable
+private fun ExamplesNotice(text: String) =
+    Text(text, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp).testTag("examples-notice"))

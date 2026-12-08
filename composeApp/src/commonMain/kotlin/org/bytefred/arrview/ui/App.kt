@@ -72,7 +72,7 @@ fun App(
 ) {
     ArrViewTheme { ProvideMonoStyle {
         val state = remember { initialState ?: AppState() }
-        // an example link (?example=<name>&i=<k>) opens that example; an unknown name opens the Examples dialog
+        // an example link (?example=<name>&number=<k>) opens that example; an unknown name opens the Examples dialog
         val linkFound = remember { parseExampleUrl(page.read())?.let(state::openExampleUrl) ?: true }
         LaunchedEffect(state) {
             snapshotFlow { state.exampleUrl }.collect { page.replace(exampleSearch(page.read(), it)) }
@@ -112,10 +112,7 @@ fun App(
                 // time, a notice (model 1, sets) replaces the welcome until it is closed
                 val notice = state.notice
                 if (notice != null) {
-                    NoticeBar(
-                        notice.text, onClose = state::closeNotice,
-                        onDontShowAgain = if (notice.turnOff == null) null else ({ state.closeNotice(dontShowAgain = true) }),
-                    )
+                    NoticeBar(notice.text, onClose = state::closeNotice, onDontShowAgain = { state.closeNotice(dontShowAgain = true) })
                 } else if (showWelcome) NoticeBar(
                     welcomeNotice(), onClose = { showWelcome = false },
                     onDontShowAgain = { savePref(WELCOME_PREF, "off"); showWelcome = false },

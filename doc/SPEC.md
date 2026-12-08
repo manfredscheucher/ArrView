@@ -41,9 +41,14 @@ wie &number=xy". Uniform spec from the coordinator:
 - A family with a missing `n` opens at the dialog's default n (12, clamped) without a notice. A
   family's generated arrangement name (`n12-great-fueredi-palasti`) is no link.
 - Opening a link at start is not undoable (it replaces the start example).
-- An unknown name or invalid number also removes the link from the address bar (it shows no example).
-- The link notices have no "Don't show again" (`NoticeBar` shows it only for notices that can be
-  turned off); they go before the "N arrangements loaded" notice.
+- An unknown name removes the link from the address bar (the start example is shown); an invalid
+  `number` / `n` is replaced by what is shown (`number=1`, the default n).
+- Cross-app alignment (2026-12-08, same in ArrView, PoCoView, RotSysView, ksat-chess): the notices
+  are "Example not found: <name>", "<name> has no number <k>, showing number 1" and
+  "<id>: no n = <v>, showing n = <default>". The last two go to the status line (a note, stays until
+  the next message), as transient results do in all four apps; "Example not found" is a line at the
+  top of the Examples dialog (`examples-notice`), since the full-size dialog covers the status line
+  and the notice bar; it goes when the dialog closes.
 - The Examples dialog selection is not set by a link.
 - New texts (notices, Help sentence) only in `CHECK_NEEDED.md`: Help paragraphs and the notice bar
   have no "check needed" tag.

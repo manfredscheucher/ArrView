@@ -33,21 +33,18 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A slim notice under the toolbar, full width (the reference bar of ksat-chess / RotSysView, UI
- * conventions 2026-12-06): one short [text], "Don't show again" (unless [onDontShowAgain] is null) and a
- * drawn close button. It blocks
+ * conventions 2026-12-06): one short [text], "Don't show again" and a drawn close button. It blocks
  * nothing (no dialog for what is only information). The text is never cut; on a narrow screen the
  * buttons go below it. The buttons take no focus, so the keys keep working where they did. Test tags
  * `[tag]-bar`, `[tag]-text`, `[tag]-dont-show`, `[tag]-close`.
  */
 @Composable
-fun NoticeBar(text: AnnotatedString, onClose: () -> Unit, onDontShowAgain: (() -> Unit)?, tag: String = "notice") {
+fun NoticeBar(text: AnnotatedString, onClose: () -> Unit, onDontShowAgain: () -> Unit, tag: String = "notice") {
     Surface(Modifier.fillMaxWidth().testTag("$tag-bar"), color = MaterialTheme.colorScheme.tertiaryContainer) {
         BoxWithConstraints {
             val buttons = @Composable {
-                if (onDontShowAgain != null) {
-                    TextButton(onClick = onDontShowAgain, modifier = Modifier.focusProperties { canFocus = false }.testTag("$tag-dont-show")) {
-                        Text("Don't show again")
-                    }
+                TextButton(onClick = onDontShowAgain, modifier = Modifier.focusProperties { canFocus = false }.testTag("$tag-dont-show")) {
+                    Text("Don't show again")
                 }
                 TextButton(onClick = onClose, modifier = Modifier.focusProperties { canFocus = false }.testTag("$tag-close")) {
                     CloseCross(MaterialTheme.colorScheme.primary)
@@ -72,7 +69,7 @@ fun NoticeBar(text: AnnotatedString, onClose: () -> Unit, onDontShowAgain: (() -
 
 /** [NoticeBar] with a plain text. */
 @Composable
-fun NoticeBar(text: String, onClose: () -> Unit, onDontShowAgain: (() -> Unit)?, tag: String = "notice") =
+fun NoticeBar(text: String, onClose: () -> Unit, onDontShowAgain: () -> Unit, tag: String = "notice") =
     NoticeBar(AnnotatedString(text), onClose, onDontShowAgain, tag)
 
 /** Below this width the text gets the full width and the buttons go below it. */

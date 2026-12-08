@@ -12,7 +12,7 @@ removes the line (and any marker).
 - Examples: new supergroup "In progress" > "Circularizability unknown" with the 79 open intersecting
   n = 6 arrangements, label "n = 6, intersecting (79 remaining)" (2026-12-08). Why unsure: names
   and placement (after Non-circularizable) chosen by Claude.
-- Example links (2026-12-08): the texts "Example not found: <name>", "Example <name> has no
-  arrangement <k>, showing arrangement 1", "Example <id>: n = <v> is not in <min> to <max>, showing
-  n = <default>" (notice bar, without "Don't show again") and the Help / user guide sentence on the
+- Example links (2026-12-08): the texts "Example not found: <name>" (line at the top of the
+  Examples dialog), "<name> has no number <k>, showing number 1", "<id>: no n = <v>, showing
+  n = <default>" (status line), the same in all four apps, and the Help / user guide sentence on the
   link. Why unsure: wording chosen by Claude.
