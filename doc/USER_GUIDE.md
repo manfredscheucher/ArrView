@@ -105,8 +105,8 @@ here and Remove circle i.
 
 ### Pseudolines
 
-For an arrangement of great pseudocircles the circle menu also has **View as pseudolines, circle i at
-infinity**. Circle i becomes the line at infinity: the other circles are drawn as pseudolines on one side
+For an arrangement of great pseudocircles the circle menu of circle i also has **View arrangement of
+pseudolines**. Circle i becomes the line at infinity: the other circles are drawn as pseudolines on one side
 of it (only the crossings there), and the 2n - 2 crossings on circle i form a regular polygon, the outer
 face of a Tutte embedding; the two ends of a pseudoline are opposite corners. It is only a view: **Back to
 pseudocircles** in the bar or Esc returns, and loading or editing ends it. Otherwise the entry is grayed out

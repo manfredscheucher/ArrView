@@ -461,7 +461,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
 }
 
 /** Pixels between a curve and its label. */
-private const val LABEL_OFFSET = 14.0
+internal const val LABEL_OFFSET = 14.0
 
 /** The circle numbers on the canvas. */
 internal val LABEL_STYLE = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -498,7 +498,7 @@ private fun FaceMenu(state: AppState, f: Int, at: Offset, close: () -> Unit) {
  * The context menu of arc [k] (from crossing k along its circle) at [at]: "Insert pseudocircle
  * here" starts insert mode on it, at [fraction] of the arc (where the menu was opened), "Remove
  * circle i" removes its circle (disabled with the reason when the rest would not be an arrangement),
- * "View as pseudolines, circle i at infinity" opens the pseudoline view (great arrangements only).
+ * "View arrangement of pseudolines" opens the pseudoline view with circle i at infinity (great arrangements only).
  */
 @Composable
 private fun ArcMenu(state: AppState, k: Int, at: Offset, fraction: Double?, close: () -> Unit) {
@@ -512,7 +512,7 @@ private fun ArcMenu(state: AppState, k: Int, at: Offset, fraction: Double?, clos
         listOf(
             MenuNode("Insert pseudocircle here", Highlight(emptySet(), setOf(2 * k))) { state.startInsertion(2 * k, fraction) },
             MenuNode("Remove circle ${c + 1}", Highlight(emptySet(), circle), enabled = reason == null, detail = reason) { state.removeCircle(c) },
-            MenuNode("View as pseudolines, circle ${c + 1} at infinity", Highlight(emptySet(), circle), enabled = lines == null, detail = lines) {
+            MenuNode("View arrangement of pseudolines", Highlight(emptySet(), circle), enabled = lines == null, detail = lines) {
                 state.showPseudolines(c)
             },
         )

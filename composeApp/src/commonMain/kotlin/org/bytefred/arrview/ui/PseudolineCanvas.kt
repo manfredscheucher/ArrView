@@ -46,7 +46,10 @@ fun PseudolineCanvas(state: AppState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxWidth().testTag("pseudoline-bar"), color = MaterialTheme.colorScheme.secondaryContainer) {
             Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Pseudolines: circle ${c + 1} at infinity", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Pseudolines: circle ${c + 1} at infinity", style = MaterialTheme.typography.bodyMedium)
+                    CheckNeeded()
+                }
                 TextButton(onClick = state::closePseudolines, modifier = Modifier.testTag("pseudoline-close")) { Text("Back to pseudocircles") }
             }
         }
@@ -86,7 +89,7 @@ fun PseudolineCanvas(state: AppState, modifier: Modifier = Modifier) {
                     for (v in listOf(path.first(), path.last())) {
                         val p = at(v) - center
                         val len = sqrt(p.x * p.x + p.y * p.y).takeIf { it > 0f } ?: continue
-                        val s = at(v) + p * (16f / len)
+                        val s = at(v) + p * (LABEL_OFFSET.toFloat() / len)
                         val topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f)
                         if (topLeft.x >= 0f && topLeft.y >= 0f && topLeft.x + layout.size.width < size.width && topLeft.y + layout.size.height < size.height)
                             drawText(layout, topLeft = topLeft)

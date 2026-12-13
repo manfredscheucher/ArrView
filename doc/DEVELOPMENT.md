@@ -107,7 +107,7 @@ A file is the metadata, then the data:
 {
   "name": "n6-digonfree-triangle-saturated-2",
   "n": 6,
-  "group": "Triangle-saturated arrangements and colorings",
+  "group": "Triangle-saturated",
   "label": "n = 6, no. 2",
   "description": "A triangle-saturated arrangement of 6 pseudocircles.",
   "links": [{"title": "Website: ...", "url": "..."}, {"title": "Paper: ...", "url": "..."}],

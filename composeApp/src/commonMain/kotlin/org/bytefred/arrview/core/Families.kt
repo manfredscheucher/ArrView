@@ -94,7 +94,7 @@ object FurediPalastiFamily : ArrangementFamily {
 
 /**
  * Perfect arrangements of n great pseudocircles, `2n(n - 1)/3` triangles (twice the `n(n - 1)/3` of a
- * projective pseudoline arrangement, the maximum, Blanc, Theorem 2): Blanc's doubling (Lemma 4.0.1,
+ * projective pseudoline arrangement, Roudneff's bound, reached for these n; Blanc, Theorem 2): Blanc's doubling (Lemma 4.0.1,
  * [WiringDiagram.doubled]) turns a perfect affine arrangement of m pseudolines (m odd, every bounded
  * segment on a triangle) into one of 2m - 1; with the line at infinity, n = m + 1 becomes 2n - 2.
  * Two chains: from 3 lines (n = 4, 6, 10, 18, 34) and from the 15 straight lines of

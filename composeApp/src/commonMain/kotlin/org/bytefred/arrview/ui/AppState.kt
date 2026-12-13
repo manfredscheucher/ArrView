@@ -644,7 +644,7 @@ class AppState(
         edits = e.edits
         editSlots = e.editSlots
         endInsertion()
-        endPseudolines()
+        closePseudolines()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -670,6 +670,7 @@ class AppState(
         arrangement = next
         circleSlots = slots
         outerKey = keep
+        closePseudolines()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -750,7 +751,7 @@ class AppState(
         arrangement = next
         outerKey = null
         endInsertion()
-        endPseudolines()
+        closePseudolines()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -1085,9 +1086,9 @@ class AppState(
     // ---- pseudolines: a great circle at infinity --------------------------------------
 
     /**
-     * The pseudoline view of a great-pseudocircle arrangement (Felsner, Scheucher): circle [circle] is
-     * the line at infinity, the hemisphere on its left is drawn as a Tutte embedding with the 2n - 2
-     * crossings on the circle as a regular polygon ([PseudolineView]); null while it is computed.
+     * The pseudoline view of a great-pseudocircle arrangement (Felsner, Scheucher): [view] with its
+     * circle at infinity, the hemisphere on its left as a Tutte embedding with the 2n - 2 crossings on
+     * the circle as a regular polygon, at the vertex [positions].
      */
     class PseudolinePicture(val view: PseudolineView, val positions: DoubleArray)
 
@@ -1095,7 +1096,7 @@ class AppState(
     var pseudolineCircle by mutableStateOf<Int?>(null)
         private set
 
-    /** The pseudoline view's drawing once computed. */
+    /** The pseudoline view's drawing, null while it is computed. */
     var pseudolines by mutableStateOf<PseudolinePicture?>(null)
         private set
 
@@ -1124,10 +1125,8 @@ class AppState(
         showInfo("Circle ${c + 1} at infinity")
     }
 
-    /** Back to the usual drawing. */
-    fun closePseudolines() = endPseudolines()
-
-    private fun endPseudolines() {
+    /** Back to the usual drawing (also after a load, an edit, undo or a set step). */
+    fun closePseudolines() {
         pseudolineJob?.cancel()
         pseudolineJob = null
         pseudolineCircle = null

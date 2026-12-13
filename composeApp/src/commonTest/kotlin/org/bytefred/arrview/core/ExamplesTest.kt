@@ -270,6 +270,9 @@ class ExamplesTest {
         )
         assertEquals("n6-connected-nonr-sym24", names("nonr-6-connected").first())
         assertEquals(listOf("n9-great-nonr-ringel"), names("nonr-9-great"))
+        // names, former names and family ids never collide (example links)
+        val names = Examples.sets.flatMap { listOf(it.name) + it.aliases } + FAMILIES.map { it.id }
+        assertEquals(names.size, names.toSet().size)
         // the former name still finds it (example links)
         assertEquals("n9-great-nonr-ringel", Examples.byName("n9-great-nonr-pappus")?.name)
         for (s in Examples.groupsIn(Examples.supergroup("non-circularizable")).flatMap(Examples::inGroup)) {

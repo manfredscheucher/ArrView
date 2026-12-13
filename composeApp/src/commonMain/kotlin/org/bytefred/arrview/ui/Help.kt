@@ -143,7 +143,7 @@ private val GENERAL_TEXT = listOf(
         "Ctrl+click, on touch screens long press. Drag to pan, zoom with the wheel or by pinching.",
     "Right-click an arc, the piece of a circle between two crossings, for Insert pseudocircle here and Remove " +
         "circle i. Remove is grayed out if the rest would fall apart or only one circle would be left.",
-    "For great pseudocircles the arc menu also has View as pseudolines, circle i at infinity: circle i becomes " +
+    "For great pseudocircles the arc menu of circle i also has View arrangement of pseudolines: circle i becomes " +
         "the line at infinity, the other circles are drawn as pseudolines on one side of it, its 2n - 2 crossings " +
         "form a regular polygon. Back to pseudocircles or Esc returns.",
     "Insert pseudocircle here starts insert mode. Click a pulsing orange arc piece to cross it. When an orange " +

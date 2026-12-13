@@ -80,6 +80,16 @@ class PseudolinesTest {
             assertEquals(2, v.vertexCount - v.edges.size + v.faces.size + 1, "$what c = $c Euler")
             // half of the faces of the arrangement (great: antipodal symmetry)
             assertEquals(arr.faceCount / 2, v.faces.size, "$what c = $c faces")
+            // the boundary in the circle's order: each of its edges on one face, every other edge on two
+            val onFaces = HashMap<Pair<Int, Int>, Int>()
+            for (f in v.faces) for (i in f.indices) {
+                val a = f[i]
+                val b = f[(i + 1) % f.size]
+                onFaces.merge(minOf(a, b) to maxOf(a, b), 1, Int::plus)
+            }
+            val boundary = (0 until v.boundarySize).map { minOf(it, (it + 1) % v.boundarySize) to maxOf(it, (it + 1) % v.boundarySize) }.toSet()
+            assertEquals(v.edges.toSet(), onFaces.keys, "$what c = $c edges")
+            for ((e, k) in onFaces) assertEquals(if (e in boundary) 1 else 2, k, "$what c = $c edge $e")
         }
     }
 
@@ -96,7 +106,7 @@ class PseudolinesTest {
 
     @Test
     fun theTutteDrawingIsPlanar() {
-        for ((what, arr) in greatSamples().filter { it.second.n <= 12 }) for (c in listOf(0, arr.n - 1)) {
+        for ((what, arr) in greatSamples()) for (c in 0 until arr.n) {
             val v = PseudolineView(arr, c)
             val pos = v.layout(LayoutSettings())
             fun p(i: Int) = Point(pos[2 * i], pos[2 * i + 1])

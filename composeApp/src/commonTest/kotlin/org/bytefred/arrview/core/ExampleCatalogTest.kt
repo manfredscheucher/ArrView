@@ -112,7 +112,7 @@ class ExampleCatalogTest {
         assertTrue(max10.isDigonFree)
         // the website's n = 8 set: digon-free, below the maximum 38
         assertTrue(website.filter { it.n == 8 }.all { s -> members(s.name).all { it.isDigonFree && it.triangleCount == 37 } })
-        // and Simmons' 16 great pseudocircles with 160 triangles (Roudneff's bound 2 n(n - 1)/3, doubled)
+        // and Simmons' 16 great pseudocircles with 160 triangles (Roudneff's bound n(n - 1)/3, doubled)
         val simmons = members("n16-great-triangle-saturated-simmons").single()
         assertEquals(2 * 16 * 15 / 3, simmons.triangleCount)
         assertEquals(website.size + 4, Examples.inGroup(Examples.group("max-triangles")).size)

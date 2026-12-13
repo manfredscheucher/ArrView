@@ -65,7 +65,6 @@
     {
       "id": "combinatorial",
       "title": "Combinatorial properties",
-      "description": "The fewest and the most triangles, triangle-saturated, the most digons, every digongraph, colorings.",
       "groups": [
         {
           "id": "min-triangles",
@@ -103,7 +102,7 @@
         {
           "id": "max-triangles",
           "title": "Maximum number of triangles",
-          "description": "Arrangements with the most triangles, digon-free and with digons.",
+          "description": "Arrangements with the most triangles, and constructions with many.",
           "families": [
             "fueredi-palasti",
             "blanc"
@@ -208,6 +207,7 @@
           "id": "nonr-9-great",
           "title": "n = 9, great",
           "description": "The arrangement of 9 great pseudocircles from Ringel's arrangement of pseudolines.",
+          "checkNeeded": true,
           "files": [
             "named/n9_nonr_pappus.json"
           ]

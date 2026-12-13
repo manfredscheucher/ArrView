@@ -56,12 +56,16 @@ Requests and decisions. Newest first.
   kept as `"aliases"` (links still open it). The file name `named/n9_nonr_pappus.json` and its data
   source `computations/results/n9_nonr_pappus.enc` keep the research file's name. No degenerate
   non-Pappus arrangement is in ArrView (pseudocircle arrangements here are simple).
-- Pseudoline view (`PseudolineView`, `PseudolineCanvas`): circle menu entry "View as pseudolines,
-  circle i at infinity" (grayed out with "needs great pseudocircles"). The other circles are drawn
+- Pseudoline view (`PseudolineView`, `PseudolineCanvas`): circle menu entry "View arrangement of
+  pseudolines" (Manfred's words; for the circle of the arc, grayed out with "needs great pseudocircles"). The other circles are drawn
   from where they enter the left side of circle i to where they leave it, only the crossings on that
   side; the 2n - 2 crossings of circle i are the outer face, pinned on a regular polygon by the same
   `IteratedTutte` as the drawings (straight edges, triangles filled). Bar "Pseudolines: circle i at
-  infinity" with Back to pseudocircles, also Esc; a load, edit, undo or set step ends it.
+  infinity" with Back to pseudocircles, also Esc; a load, edit (also an applied widget text), undo or
+  set step ends it. Export and Save still work on the pseudocircle arrangement, not on the view.
+- Review fixes: "check needed" tags on the Blanc leaf, the Colorings leaf, the Ringel leaf and the
+  pseudoline bar; the Combinatorial properties (i) (a list of its groups) dropped; the Maximum
+  number of triangles (i) says "and constructions with many" (Füredi–Palásti is not maximal).
 
 ### Decisions (Claude's, check needed)
 

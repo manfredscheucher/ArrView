@@ -29,5 +29,9 @@ removes the line (and any marker).
 - Ringel rename (2026-12-13): label "n = 9, Ringel" and description "from Ringel's simple
   non-stretchable pseudolines". Why unsure: wording; that the file's arrangement is Ringel's and not
   another simple non-Pappus one was not checked against a reference.
-- Pseudoline view (2026-12-13): the drawn side (left of the circle), the menu text "View as
-  pseudolines, circle i at infinity", the bar text, view only (no clicks, no zoom).
+- Pseudoline view (2026-12-13): the drawn side (left of the circle), the bar text "Pseudolines:
+  circle i at infinity" (tagged), view only (no clicks, no zoom, Export exports the pseudocircles).
+- Example texts (2026-12-13, behind the (i)): Triangle-saturated "Every edge lies on exactly one
+  triangle; the crossings come 3-colored.", Maximum number of triangles "Arrangements with the most
+  triangles, and constructions with many.", Simmons "160 triangles, the maximum, and triangle-saturated",
+  Colorings "Koester's arrangement, whose crossings need 4 colors.".

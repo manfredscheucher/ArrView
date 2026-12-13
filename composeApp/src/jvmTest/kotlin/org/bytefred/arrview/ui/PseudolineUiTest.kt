@@ -22,6 +22,7 @@ import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Drawing
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.InsertionPicture
+import org.bytefred.arrview.core.TextFormat
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,7 +66,7 @@ class PseudolineUiTest {
         val view = ViewTransform()
         show(s, view)
         rightClickCircle(s, view, 2)
-        menuItem("View as pseudolines, circle 3 at infinity").assertIsEnabled().performClick()
+        menuItem("View arrangement of pseudolines").assertIsEnabled().performClick()
         waitForIdle()
         runBlocking { s.awaitPseudolines() }
         waitForIdle()
@@ -75,8 +76,16 @@ class PseudolineUiTest {
         onNodeWithText("Pseudolines: circle 3 at infinity").assertExists()
         onNodeWithTag("pseudoline-canvas").assertExists()
         onNodeWithTag("canvas").assertDoesNotExist()
-        // the arrangement is unchanged and nothing to undo
+        // the arrangement is unchanged and the view adds nothing to undo (only the load is there)
         assertEquals(ringel, s.arrangement)
+        runOnIdle { s.undo() }
+        waitForIdle()
+        assertNull(s.pseudolineCircle)
+        assertEquals(false, s.canUndo)
+        runOnIdle { s.redo() }
+        assertEquals(ringel, s.arrangement)
+        runOnIdle { s.showPseudolines(2) }
+        waitUntil(timeoutMillis = 10_000) { s.pseudolines != null }
         onNodeWithTag("pseudoline-close").performClick()
         waitForIdle()
         assertNull(s.pseudolineCircle)
@@ -102,6 +111,24 @@ class PseudolineUiTest {
     }
 
     @Test
+    fun anAppliedEncodingEndsTheView() = runComposeUiTest {
+        val s = state()
+        val view = ViewTransform()
+        show(s, view)
+        runOnIdle { s.showPseudolines(1) }
+        waitUntil(timeoutMillis = 10_000) { s.pseudolines != null }
+        runOnIdle {
+            s.editDraft(TextFormat.SEQUENCES, Examples.start.arrangement().toString())
+            s.applyDraft(TextFormat.SEQUENCES)
+        }
+        waitForIdle()
+        assertEquals(Examples.start.arrangement(), s.arrangement)
+        assertNull(s.pseudolineCircle)
+        assertNull(s.pseudolines)
+        onNodeWithTag("canvas").assertExists()
+    }
+
+    @Test
     fun notGreatTheEntryIsDisabledWithItsReason() = runComposeUiTest {
         val s = state()
         val view = ViewTransform()
@@ -109,7 +136,7 @@ class PseudolineUiTest {
         runOnIdle { s.changeModel(DrawModel.MODEL2) }
         waitUntil(timeoutMillis = 10_000) { s.currentDrawing != null && view.fittedRequest == s.fitRequest }
         rightClickCircle(s, view, 0)
-        menuItem("View as pseudolines, circle 1 at infinity").assertIsNotEnabled()
+        menuItem("View arrangement of pseudolines").assertIsNotEnabled()
         onNodeWithText("needs great pseudocircles").assertExists()
         // and directly: nothing happens
         runOnIdle { s.showPseudolines(0) }
