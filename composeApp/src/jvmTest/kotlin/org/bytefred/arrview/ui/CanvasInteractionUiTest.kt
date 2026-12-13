@@ -309,7 +309,7 @@ class CanvasInteractionUiTest {
         val s = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default), layout)
         val view = ViewTransform()
         show(s, view)
-        val pappus = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+        val pappus = Examples.byName("n9-great-nonr-ringel")!!.arrangement(0)
         hold.set(true)
         runOnIdle { s.load("pappus", pappus) }
         waitForIdle()

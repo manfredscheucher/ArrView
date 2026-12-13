@@ -73,7 +73,8 @@ class ExamplesTest {
             // the title of its group or supergroup
             assertTrue(o["group"] == s.group.title || o["group"] == s.group.supergroup.title, s.path)
             assertEquals(s.n.toLong(), o["n"], s.path)
-            val data = o.keys.drop(8)
+            // former names (example links) come before the data
+            val data = o.keys.drop(8).filter { it != "aliases" }
             assertTrue(data == listOf("arrangements") || data.first() in JsonEncoding.entries.map { it.key }, "${s.path}: $data")
             assertEquals(s.size > 1, "arrangements" in o, s.path)
         }
@@ -82,7 +83,7 @@ class ExamplesTest {
     @Test
     fun listSizes() {
         for ((name, size) in expectedSizes) assertEquals(size, set(name).size, name)
-        val singles = listOf(Examples.group("colorings")) +
+        val singles = listOf(Examples.group("triangle-saturated"), Examples.group("colorings")) +
             Examples.groupsIn(Examples.supergroup("non-circularizable"))
         for (s in singles.flatMap(Examples::inGroup)) assertEquals(1, s.size, s.name)
         assertEquals(Examples.sets.size, (singles.flatMap(Examples::inGroup) + Examples.sets.filter { it.name in expectedSizes }).size)
@@ -180,7 +181,7 @@ class ExamplesTest {
             assertTrue(s.links.any { it.url == "https://arxiv.org/abs/2208.12110" }, s.name)
         }
         val fromComputations = listOf(
-            "n6-intersecting-nonr-edelsbrunner-ramos", "n6-intersecting-nonr-all-triangles-krupp", "n9-great-nonr-pappus",
+            "n6-intersecting-nonr-edelsbrunner-ramos", "n6-intersecting-nonr-all-triangles-krupp", "n9-great-nonr-ringel",
             "n7-connected-koester",
         )
         for (s in Examples.sets) {
@@ -238,10 +239,9 @@ class ExamplesTest {
         assertEquals(
             listOf(
                 "database" to listOf("great", "intersecting-digonfree", "intersecting", "connected-digonfree", "connected"),
-                "combinatorial" to listOf("min-triangles", "max-triangles", "max-digons", "digon-graphs"),
+                "combinatorial" to listOf("min-triangles", "triangle-saturated", "max-triangles", "max-digons", "digon-graphs", "colorings"),
                 "non-circularizable" to listOf("nonr-5", "nonr-6-digonfree", "nonr-6-intersecting", "nonr-6-connected", "nonr-9-great"),
                 "in-progress" to listOf("circularizability-unknown"),
-                "constructions" to listOf("colorings"),
             ),
             tree,
         )
@@ -269,7 +269,9 @@ class ExamplesTest {
             Examples.inGroup(Examples.group("nonr-6-connected")).drop(1).map { it.label },
         )
         assertEquals("n6-connected-nonr-sym24", names("nonr-6-connected").first())
-        assertEquals(listOf("n9-great-nonr-pappus"), names("nonr-9-great"))
+        assertEquals(listOf("n9-great-nonr-ringel"), names("nonr-9-great"))
+        // the former name still finds it (example links)
+        assertEquals("n9-great-nonr-ringel", Examples.byName("n9-great-nonr-pappus")?.name)
         for (s in Examples.groupsIn(Examples.supergroup("non-circularizable")).flatMap(Examples::inGroup)) {
             val arr = s.arrangement(0)
             when (s.group.id) {

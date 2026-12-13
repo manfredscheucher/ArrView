@@ -260,7 +260,8 @@ def data_members(member, indent):
 def example_json(meta, members):
     """The file: the metadata in METADATA order, then the data (one member inline, several as a list)."""
     lines = []
-    for key in METADATA:
+    # "aliases": former names (example links keep working), only where there are some
+    for key in METADATA + (["aliases"] if "aliases" in meta else []):
         value = meta[key]
         if key == "links":
             text = "[]" if not value else "[\n" + ",\n".join(

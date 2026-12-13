@@ -316,7 +316,7 @@ class AppStateTest {
     }
 
     /** The great arrangement of 9 circles: every sub-arrangement is connected. */
-    private val nine = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+    private val nine = Examples.byName("n9-great-nonr-ringel")!!.arrangement(0)
 
     @Test
     fun circleSlotsFollowTheCirclesThroughRemoveAddAndUndo() {

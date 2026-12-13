@@ -1,13 +1,14 @@
 {
-  "name": "n9-great-nonr-pappus",
+  "name": "n9-great-nonr-ringel",
   "n": 9,
   "group": "Non-circularizable",
-  "label": "n = 9, non-Pappus",
+  "label": "n = 9, Ringel",
   "properties": ["great", "intersecting", "digon-free"],
-  "description": "The only non-circularizable arrangement of up to 9 great pseudocircles, from the non-Pappus arrangement of pseudolines.",
+  "description": "The only non-circularizable arrangement of up to 9 great pseudocircles, from Ringel's simple non-stretchable pseudolines.",
   "links": [
     {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
   ],
   "source": "computations/results/n9_nonr_pappus.enc",
+  "aliases": ["n9-great-nonr-pappus"],
   "mod1s6": ":~?@I`_GD`WkI`WWK_O_Ic?}J_?eOd_[KcWmK`o}CEGKT`gKHDWGLEXUSDpe[FQAOhOQGA`_c`qIQeqY??OaPFqEGAQQPEHyA_oOmehWXea?fcagk_QMSDrUDFQ]NCq_pap]HHAy[FQSocP{nc@YFBruTIBCr`AOhJiCqNXG]NwOn_`sdOxklNCM?Cqa@AbWxc@OtOW?@CqN"
 }

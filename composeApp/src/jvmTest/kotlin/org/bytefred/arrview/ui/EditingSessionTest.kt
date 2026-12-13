@@ -59,7 +59,7 @@ class EditingSessionTest {
             example("n5-connected-all", 400),
             example("n5-connected-nonr-2"),
             "n12-great-fueredi-palasti" to FurediPalastiFamily.generate(12),
-            example("n9-great-nonr-pappus"),
+            example("n9-great-nonr-ringel"),
         )
         for ((name, loaded) in walks) {
             val s = state()

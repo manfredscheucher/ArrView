@@ -58,6 +58,8 @@ class ExampleGroup(
     val title: String,
     /** One or two short sentences, or null. */
     val description: String?,
+    /** Generated families that belong here too (`"families"`: ids of [FAMILIES]), listed before the sets. */
+    val families: List<ArrangementFamily> = emptyList(),
 ) {
     override fun toString() = "${supergroup.id}/$id"
 }
@@ -95,6 +97,8 @@ class ExampleSet internal constructor(
     private val members: List<Map<*, *>>,
     /** The properties all members share (`"properties"`). */
     val properties: Set<ExampleProperty> = emptySet(),
+    /** Former names (`"aliases"`): example links with them still open this set. */
+    val aliases: List<String> = emptyList(),
 ) {
     private val decoded = HashMap<Int, NamedArrangement>()
 
@@ -175,7 +179,10 @@ object Examples {
             for (g in so.list("groups", INDEX)) {
                 val go = jsonObject(g, INDEX)
                 checkNoLinks(go)
-                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX))
+                val families = (go["families"]?.let { go.list("families", INDEX) } ?: emptyList<Any?>()).map { id ->
+                    FAMILIES.firstOrNull { it.id == id } ?: error("$INDEX: no family '$id'")
+                }
+                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), families)
                 groups += group
                 val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
                 require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }
@@ -210,6 +217,7 @@ object Examples {
         return ExampleSet(
             path, o.string("name", path), group, n, o.string("label", path), o.string("description", path),
             links(o, path), o["source"] as String?, members, properties(o, path),
+            (o["aliases"]?.let { o.list("aliases", path) } ?: emptyList<Any?>()).map { it as? String ?: error("$path: aliases must be strings") },
         )
     }
 
@@ -261,8 +269,8 @@ object Examples {
     /** The groups of [supergroup], in display order. */
     fun groupsIn(supergroup: ExampleSupergroup): List<ExampleGroup> = groups.filter { it.supergroup == supergroup }
 
-    /** The set with the given [name] (its first listing), or null. */
-    fun byName(name: String): ExampleSet? = sets.firstOrNull { it.name == name }
+    /** The set with the given [name] or former name (its first listing), or null. */
+    fun byName(name: String): ExampleSet? = sets.firstOrNull { it.name == name } ?: sets.firstOrNull { name in it.aliases }
 
     /** The sets of [group], in catalog order. */
     fun inGroup(group: ExampleGroup): List<ExampleSet> = listings.filter { it.group == group }

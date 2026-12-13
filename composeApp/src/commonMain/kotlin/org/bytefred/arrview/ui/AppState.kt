@@ -787,7 +787,7 @@ class AppState(
             }
             family != null -> {
                 val typed = url.params[FAMILY_N_PARAM]
-                val n = typed?.toIntOrNull()?.takeIf { it in family.minN..family.maxN }
+                val n = typed?.toIntOrNull()?.takeIf(family::accepts)
                 loadFamily(family, n ?: defaultN(family))
                 if (typed != null && n == null) "${url.name}: no n = $typed, showing n = ${defaultN(family)}" else null
             }

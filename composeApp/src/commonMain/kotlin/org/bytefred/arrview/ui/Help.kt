@@ -90,6 +90,10 @@ internal val FURTHER_READING = listOf(
     // the other sources of the examples and families (behind their "i"), one line each
     "Felsner, Roch, Scheucher: Arrangements of pseudocircles: on digons and triangles" to "https://arxiv.org/abs/2208.12110",
     "Füredi, Palásti: Arrangements of lines with a large number of triangles" to "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
+    "Blanc: The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines" to
+        "https://arxiv.org/abs/0801.2845",
+    "Bartholdi, Blanc, Loisel: On simple arrangements of lines and pseudo-lines in P^2 and R^2 with the maximum number of triangles" to
+        "https://arxiv.org/abs/0706.0723",
     "Ackerman et al.: The maximum number of digons formed by pairwise intersecting pseudocircles" to
         "https://doi.org/10.4230/LIPIcs.SoCG.2025.2",
     "Chiu et al.: Coloring circle arrangements" to "https://arxiv.org/abs/2205.08181",

@@ -249,7 +249,7 @@ class SettingsUiTest {
 
     @Test
     fun svgUsesTheSlots() {
-        val arr = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+        val arr = Examples.byName("n9-great-nonr-ringel")!!.arrangement(0)
         val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
         val slots = listOf(8, 0, 1, 2, 3, 4, 5, 6, 10)
         val svg = drawingSvg(d, ColorScheme.INCREMENTAL, 4.5f, slots = slots)
@@ -264,7 +264,7 @@ class SettingsUiTest {
 
     @Test
     fun svgUsesTheSchemeAndTheLineWidth() {
-        val arr = Examples.byName("n9-great-nonr-pappus")!!.arrangement(0)
+        val arr = Examples.byName("n9-great-nonr-ringel")!!.arrangement(0)
         val d = ArrangementLayout(arr, DrawModel.MODEL2, arr.defaultOuterFace(DrawModel.MODEL2)).layout(LayoutSettings())
         val svg = drawingSvg(d, ColorScheme.RAINBOW2, 4.5f)
         for (c in 0 until arr.n) assertTrue("stroke=\"${ColorScheme.RAINBOW2.color(c, arr.n).toHex()}\" stroke-width=\"4.5\"" in svg, "circle $c")

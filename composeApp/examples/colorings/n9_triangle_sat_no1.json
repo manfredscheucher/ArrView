@@ -1,7 +1,7 @@
 {
   "name": "n9-digonfree-triangle-saturated-1",
   "n": 9,
-  "group": "Triangle-saturated arrangements and colorings",
+  "group": "Triangle-saturated",
   "label": "n = 9, no. 1",
   "properties": ["intersecting", "digon-free"],
   "description": "A triangle-saturated arrangement of 9 pseudocircles.",

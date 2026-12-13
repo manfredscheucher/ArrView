@@ -33,9 +33,10 @@ The web version needs WebGL (hardware acceleration).
 All in the Arrangement menu.
 
 **Examples…** lists the bundled arrangements as a tree. Families are at the top, then Database
-(all arrangements of each class for small n, one group per class), Combinatorial properties, Non-circularizable,
-Circularizability unknown and Triangle-saturated arrangements and colorings. Families generate a construction (e.g. Füredi–Palásti)
-for the n you choose. A group with one set is shown as that set. Every entry shows its properties (great,
+(all arrangements of each class for small n, one group per class), Combinatorial properties, Non-circularizable and
+Circularizability unknown. Combinatorial properties has the minimum number of triangles, triangle-saturated
+arrangements, the maximum number of triangles, the maximum number of digons, digongraphs and colorings. Families generate a construction (e.g. Füredi–Palásti)
+for the n you choose; the triangle families are also listed in their groups. A group with one set is shown as that set. Every entry shows its properties (great,
 intersecting, digon-free) as small tags, except those all entries of its group share. A selected set
 has an "i" (what it is and where it is from) and a number field to choose one of its arrangements.
 Load opens the whole set at the chosen

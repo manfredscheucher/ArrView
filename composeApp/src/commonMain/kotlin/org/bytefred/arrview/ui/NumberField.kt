@@ -46,6 +46,8 @@ internal val FIELD_HEIGHT = 40.dp
  * clamped to [range]. [onValid] gets whether the text is a valid value after every edit (a dialog
  * can then turn its action off). In a narrow row the label wraps; the buttons and the field keep their size.
  *
+ * [allowed] (if given) are the only valid values in [range]; the buttons then step to the next of them.
+ *
  * An empty [label] shows no label (the context says what the number is, e.g. "− 3 + of 8").
  *
  * Test tags: [tag] on the field (default "number-<label>"), "[tag]-minus"/"-plus" on the buttons.
@@ -53,23 +55,27 @@ internal val FIELD_HEIGHT = 40.dp
 @Composable
 fun NumberField(
     state: AppState, label: String, value: Int, range: IntRange, onValue: (Int) -> Unit,
-    modifier: Modifier = Modifier, onValid: (Boolean) -> Unit = {}, tag: String = "number-$label",
+    modifier: Modifier = Modifier, onValid: (Boolean) -> Unit = {}, tag: String = "number-$label", allowed: List<Int>? = null,
 ) {
+    fun ok(n: Int?) = n != null && n in range && (allowed == null || n in allowed)
     var text by remember { mutableStateOf(value.toString()) }
     // a −/+ click or a change from outside: show the new value (typing does not fight itself)
     LaunchedEffect(value) { if (text.toIntOrNull() != value) text = value.toString() }
     val digits = maxOf(range.first.toString().length, range.last.toString().length)
     val parsed = text.toIntOrNull()
-    val valid = parsed != null && parsed in range
+    val valid = ok(parsed)
     fun edit(v: String) {
         text = v.filterIndexed { i, c -> c.isDigit() || (c == '-' && i == 0 && range.first < 0) }.take(digits)
         val n = text.toIntOrNull()
-        val ok = n != null && n in range
-        if (ok) onValue(n!!)
-        onValid(ok)
+        val good = ok(n)
+        if (good) onValue(n!!)
+        onValid(good)
     }
     fun step(by: Int) {
-        val v = ((parsed ?: value).toLong() + by).coerceIn(range.first.toLong(), range.last.toLong()).toInt()
+        val from = parsed ?: value
+        val v = if (allowed != null) {
+            (if (by > 0) allowed.firstOrNull { it > from } else allowed.lastOrNull { it < from }) ?: from
+        } else (from.toLong() + by).coerceIn(range.first.toLong(), range.last.toLong()).toInt()
         text = v.toString()
         onValue(v)
         onValid(true)
@@ -78,9 +84,9 @@ fun NumberField(
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         // the label gives way (wraps) when the row is narrow, not the "+" button
         if (label.isNotEmpty()) Text("$label:", Modifier.weight(1f, fill = false).padding(end = 2.dp), style = MaterialTheme.typography.bodyMedium)
-        StepButton("−", current > range.first, "$tag-minus") { step(-1) }
+        StepButton("−", current > (allowed?.first() ?: range.first), "$tag-minus") { step(-1) }
         NumberBox(state, text, ::edit, digits, invalid = !valid, tag = tag)
-        StepButton("+", current < range.last, "$tag-plus") { step(1) }
+        StepButton("+", current < (allowed?.last() ?: range.last), "$tag-plus") { step(1) }
     }
 }
 

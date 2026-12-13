@@ -1,7 +1,7 @@
 {
   "name": "n10-great-triangle-saturated-1",
   "n": 10,
-  "group": "Triangle-saturated arrangements and colorings",
+  "group": "Triangle-saturated",
   "label": "n = 10, no. 1",
   "properties": ["great", "intersecting", "digon-free"],
   "description": "A triangle-saturated arrangement of 10 great pseudocircles.",

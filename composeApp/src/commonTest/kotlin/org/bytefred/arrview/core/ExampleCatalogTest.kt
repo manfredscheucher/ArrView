@@ -99,7 +99,7 @@ class ExampleCatalogTest {
         val digonFree6 = members("n6-digonfree-all")
         assertEquals(20, digonFree6.maxOf { it.triangleCount })
         // the website's sets ("All" up to n = 7), then the maxima for n = 8, 9, 10 from the computer search
-        val website = Examples.inGroup(Examples.group("max-triangles")).filter { it.page != null }
+        val website = Examples.inGroup(Examples.group("max-triangles")).filter { it.page != null && it.path.startsWith("maxtriangles/") }
         for (s in website) assertTrue(s.description.startsWith(if (s.n <= 7) "All" else "Some"), s.description)
         val max8 = members("n8-intersecting-38-triangles").single()
         assertEquals(38, max8.triangleCount)
@@ -112,7 +112,12 @@ class ExampleCatalogTest {
         assertTrue(max10.isDigonFree)
         // the website's n = 8 set: digon-free, below the maximum 38
         assertTrue(website.filter { it.n == 8 }.all { s -> members(s.name).all { it.isDigonFree && it.triangleCount == 37 } })
-        assertEquals(website.size + 3, Examples.inGroup(Examples.group("max-triangles")).size)
+        // and Simmons' 16 great pseudocircles with 160 triangles (Roudneff's bound 2 n(n - 1)/3, doubled)
+        val simmons = members("n16-great-triangle-saturated-simmons").single()
+        assertEquals(2 * 16 * 15 / 3, simmons.triangleCount)
+        assertEquals(website.size + 4, Examples.inGroup(Examples.group("max-triangles")).size)
+        assertEquals(listOf(FurediPalastiFamily, BlancFamily), Examples.group("max-triangles").families)
+        assertEquals(listOf(MinTrianglesFamily), Examples.group("min-triangles").families)
     }
 
     @Test
@@ -168,7 +173,7 @@ class ExampleCatalogTest {
 
     @Test
     fun triangleSaturatedColoringsAreProper() {
-        val colored = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }
+        val colored = Examples.inGroup(Examples.group("triangle-saturated")).filter { it.hasColors }
         assertEquals(6, colored.size)
         for (s in colored) {
             val arr = s.arrangement(0)

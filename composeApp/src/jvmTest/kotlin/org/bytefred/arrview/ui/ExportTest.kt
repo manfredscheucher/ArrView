@@ -33,7 +33,7 @@ class ExportTest {
 
     @Test
     fun svgShowsTheCrossingColors() {
-        val sets = Examples.inGroup(Examples.group("colorings")).filter { it.hasColors }
+        val sets = Examples.inGroup(Examples.group("triangle-saturated")).filter { it.hasColors }
         assertEquals(6, sets.size)
         for (s in sets) {
             val arr = s.arrangement(0)

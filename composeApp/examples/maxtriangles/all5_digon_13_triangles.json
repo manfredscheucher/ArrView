@@ -2,7 +2,7 @@
   "name": "n5-intersecting-13-triangles",
   "n": 5,
   "group": "Maximum number of triangles",
-  "label": "n = 5, 13 triangles, with digons (maximum)",
+  "label": "n = 5, 13 triangles, with digons",
   "properties": ["intersecting"],
   "description": "All intersecting arrangements of 5 pseudocircles with the maximum of 13 triangles.",
   "links": [

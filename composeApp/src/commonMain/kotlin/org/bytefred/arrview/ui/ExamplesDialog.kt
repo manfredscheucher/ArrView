@@ -38,17 +38,21 @@ import androidx.compose.ui.unit.dp
 import org.bytefred.arrview.core.ArrangementFamily
 import org.bytefred.arrview.core.ExampleGroup
 import org.bytefred.arrview.core.ExampleLink
+import org.bytefred.arrview.core.ExampleProperty
 import org.bytefred.arrview.core.ExampleSet
 import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.exampleTags
 import org.bytefred.arrview.core.sharedProperties
+import org.bytefred.arrview.core.values
+import kotlin.math.abs
 
 /** What is selected in the Examples dialog: a bundled set or a family (generated with n), as PoCoView's. */
 sealed interface ExampleChoice {
     data class Single(val set: ExampleSet) : ExampleChoice
-    data class Family(val family: ArrangementFamily) : ExampleChoice
+    /** [within]: the tree keys of the nodes it is listed in (Families, or a group and its supergroup). */
+    data class Family(val family: ArrangementFamily, val within: List<String> = listOf(FAMILIES_KEY)) : ExampleChoice
 }
 
 /**
@@ -100,12 +104,12 @@ internal const val FAMILIES_KEY = "Families"
 private const val DEFAULT_FAMILY_N = 12
 
 /** The n [family] starts with (in the dialog, and for a link without a valid n). */
-internal fun defaultN(family: ArrangementFamily): Int = DEFAULT_FAMILY_N.coerceIn(family.minN, family.maxN)
+internal fun defaultN(family: ArrangementFamily): Int = family.values.minBy { abs(it - DEFAULT_FAMILY_N) }
 
 /** The keys of the tree nodes that hold [choice] (a set's supergroup and group): collapsing one of them hides it. */
 private fun treeKeys(choice: ExampleChoice): List<String> = when (choice) {
     is ExampleChoice.Single -> listOf(treeKey(choice.set.group.supergroup), treeKey(choice.set.group))
-    is ExampleChoice.Family -> listOf(FAMILIES_KEY)
+    is ExampleChoice.Family -> choice.within
 }
 
 /**
@@ -141,6 +145,21 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             }
         }
     }
+    /** A family's leaf (under Families or in a group) and, selected, its details. */
+    @Composable
+    fun FamilyLeaf(choice: ExampleChoice.Family, shared: Set<ExampleProperty>, depth: Int) {
+        val f = choice.family
+        val selected = ex.selected == choice
+        // the info key tells the two listings of a family apart
+        val infoKey = f.id + "@" + choice.within.first()
+        TreeLeaf(f.name, exampleTags(f.properties, shared), depth, selected, info = if (selected) "family" to infoKey else null, ex = ex) {
+            if (ex.selected != choice) indexError = false
+            ex.selected = choice
+        }
+        if (selected) key(infoKey) {
+            FamilyDetails(state, ex, f, ex.nOf(f), depth, infoKey, onValid = { indexError = !it }) { ex.familyN[f.id] = it }
+        }
+    }
     BigDialog(
         "Examples",
         onDismiss = close,
@@ -157,17 +176,7 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
             HorizontalDivider()
             if (FAMILIES_KEY in open) {
                 val shared = sharedProperties(FAMILIES.map { it.properties })
-                for (f in FAMILIES) {
-                    val choice = ExampleChoice.Family(f)
-                    val selected = ex.selected == choice
-                    TreeLeaf(f.name, exampleTags(f.properties, shared), 1, selected, info = if (selected) "family" to f.id else null, ex = ex) {
-                        if (ex.selected != choice) indexError = false
-                        ex.selected = choice
-                    }
-                    if (selected) key(f.id) {
-                        FamilyDetails(state, ex, f, ex.nOf(f), 1, onValid = { indexError = !it }) { ex.familyN[f.id] = it }
-                    }
-                }
+                for (f in FAMILIES) FamilyLeaf(ExampleChoice.Family(f), shared, 1)
             }
             for (sg in Examples.supergroups) {
                 val groups = Examples.groupsIn(sg)
@@ -183,7 +192,7 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                 val level = if (flat) 0 else 1
                 for (group in groups) {
                     val sets = Examples.inGroup(group)
-                    val single = sets.size == 1
+                    val single = sets.size + group.families.size == 1
                     val gKey = treeKey(group)
                     if (!single) {
                         TreeHeader(group.title, level, gKey in open, top = flat, info = group.description, ex = ex, key = gKey) { ex.toggle(gKey) }
@@ -191,17 +200,22 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         if (gKey !in open) continue
                     }
                     val depth = if (single) level else level + 1
-                    val shared = sharedProperties(sets.map { it.properties })
+                    val shared = sharedProperties(sets.map { it.properties } + group.families.map { it.properties })
+                    // the families of the group first (generated, the most basic), as at the top
+                    val within = listOf(treeKey(group), sgKey)
+                    for (f in group.families) FamilyLeaf(ExampleChoice.Family(f, within), shared, depth)
                     for (set in sets) {
                         val choice = ExampleChoice.Single(set)
                         val selected = ex.selected == choice
-                        TreeLeaf(leafLabel(set), exampleTags(set.properties, shared), depth, selected, info = if (selected) "set" to set.name else null, ex = ex) {
+                        // a file listed in two groups has its own "i" in each
+                        val infoKey = set.name + "@" + gKey
+                        TreeLeaf(leafLabel(set), exampleTags(set.properties, shared), depth, selected, info = if (selected) "set" to infoKey else null, ex = ex) {
                             // the same leaf again keeps its (maybe invalid) number field
                             if (ex.selected != choice) indexError = false
                             ex.selected = choice
                         }
                         if (selected) key(set.name) {
-                            ExampleDetails(state, ex, set, ex.indexOf(set), depth, onValid = { indexError = !it }) { ex.index[set.name] = it }
+                            ExampleDetails(state, ex, set, ex.indexOf(set), depth, infoKey, onValid = { indexError = !it }) { ex.index[set.name] = it }
                         }
                     }
                 }
@@ -317,13 +331,14 @@ private fun sourceTitle(link: ExampleLink) =
  */
 @Composable
 private fun ExampleDetails(
-    state: AppState, ex: ExamplesState, set: ExampleSet, index: Int, depth: Int, onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
+    state: AppState, ex: ExamplesState, set: ExampleSet, index: Int, depth: Int, infoKey: String,
+    onValid: (Boolean) -> Unit, onIndex: (Int) -> Unit,
 ) {
     Column(
         Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("example-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (set.name in ex.info) InfoBox("set", Modifier.padding(end = 8.dp)) {
+        if (infoKey in ex.info) InfoBox("set", Modifier.padding(end = 8.dp)) {
             InfoText(set.description)
             for (link in set.links) LinkText(sourceTitle(link), link.url, MaterialTheme.typography.bodySmall)
             InfoText(set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences")
@@ -342,17 +357,21 @@ private fun ExampleDetails(
  */
 @Composable
 private fun FamilyDetails(
-    state: AppState, ex: ExamplesState, f: ArrangementFamily, n: Int, depth: Int, onValid: (Boolean) -> Unit, onN: (Int) -> Unit,
+    state: AppState, ex: ExamplesState, f: ArrangementFamily, n: Int, depth: Int, infoKey: String,
+    onValid: (Boolean) -> Unit, onN: (Int) -> Unit,
 ) {
     Column(
         Modifier.padding(start = INDENT * depth + 48.dp, bottom = 8.dp).testTag("family-info"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (f.id in ex.info) InfoBox("family", Modifier.padding(end = 8.dp)) {
+        if (infoKey in ex.info) InfoBox("family", Modifier.padding(end = 8.dp)) {
             InfoText(f.description)
             for (link in f.references) LinkText(sourceTitle(link), link.url, MaterialTheme.typography.bodySmall)
         }
-        NumberField(state, "n", n, f.minN..f.maxN, onN, onValid = onValid, tag = "family-n")
+        val values = f.values
+        NumberField(state, "n", n, f.minN..f.maxN, onN, onValid = onValid, tag = "family-n", allowed = if (values.size == f.maxN - f.minN + 1) null else values)
+        // a family that skips values says which n it has
+        if (values.size != f.maxN - f.minN + 1) InfoText("n = " + values.joinToString(", "))
     }
 }
 

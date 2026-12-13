@@ -58,7 +58,7 @@ class FamiliesTest {
 
     @Test
     fun everyGeneratedArrangementHasTheFamilysProperties() {
-        for (f in FAMILIES) for (n in f.minN..f.maxN) {
+        for (f in FAMILIES) for (n in f.values) {
             val arr = f.generate(n)
             assertEquals(f.properties, propertiesOf(listOf(arr)), "${f.id} n = $n")
         }

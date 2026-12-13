@@ -1,7 +1,7 @@
 {
   "name": "n7-connected-koester",
   "n": 7,
-  "group": "Triangle-saturated arrangements and colorings",
+  "group": "Colorings",
   "label": "n = 7, Koester",
   "properties": ["digon-free"],
   "description": "Koester's arrangement of 7 circles: all pairs but one cross, and its crossings need 4 colors.",

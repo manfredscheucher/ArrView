@@ -65,12 +65,15 @@
     {
       "id": "combinatorial",
       "title": "Combinatorial properties",
-      "description": "Arrangements with the fewest or the most triangles, the most digons, or every type of digongraph.",
+      "description": "The fewest and the most triangles, triangle-saturated, the most digons, every digongraph, colorings.",
       "groups": [
         {
           "id": "min-triangles",
           "title": "Minimum number of triangles",
           "description": "Digon-free intersecting arrangements with the fewest triangles; from n = 8 on fewer than Grünbaum's 2n - 4.",
+          "families": [
+            "min-triangles"
+          ],
           "files": [
             "mintriangles/all5_df_8_triangles.json",
             "mintriangles/all6_df_8_triangles.json",
@@ -85,9 +88,26 @@
           ]
         },
         {
+          "id": "triangle-saturated",
+          "title": "Triangle-saturated",
+          "description": "Every edge lies on exactly one triangle; the crossings come 3-colored.",
+          "files": [
+            "colorings/n6_triangle_sat_no1_great.json",
+            "colorings/n6_triangle_sat_no2.json",
+            "colorings/n7_triangle_sat_no1.json",
+            "colorings/n9_triangle_sat_no1.json",
+            "colorings/n10_triangle_sat_no1_great.json",
+            "colorings/n16_triangle_sat_Simmons.json"
+          ]
+        },
+        {
           "id": "max-triangles",
           "title": "Maximum number of triangles",
           "description": "Arrangements with the most triangles, digon-free and with digons.",
+          "families": [
+            "fueredi-palasti",
+            "blanc"
+          ],
           "files": [
             "maxtriangles/all5_df_12_triangles.json",
             "maxtriangles/all5_digon_13_triangles.json",
@@ -96,7 +116,8 @@
             "maxtriangles/some8_df_37_triangles.json",
             "maxtriangles/max8_digon_38_triangles.json",
             "maxtriangles/max9_df_50_triangles.json",
-            "maxtriangles/some10_df_61_triangles.json"
+            "maxtriangles/some10_df_61_triangles.json",
+            "colorings/n16_triangle_sat_Simmons.json"
           ]
         },
         {
@@ -121,6 +142,14 @@
             "digongraphs/n7_all_types_of_digongraphs.json",
             "digongraphs/n7_all_types_of_trianglefree_digongraphs.json",
             "digongraphs/n8_digongraph_trianglefree_nonplanar.json"
+          ]
+        },
+        {
+          "id": "colorings",
+          "title": "Colorings",
+          "description": "Koester's arrangement, whose crossings need 4 colors.",
+          "files": [
+            "colorings/n7_koester.json"
           ]
         }
       ]
@@ -177,7 +206,7 @@
         {
           "id": "nonr-9-great",
           "title": "n = 9, great",
-          "description": "The arrangement of 9 great pseudocircles from the non-Pappus arrangement of pseudolines.",
+          "description": "The arrangement of 9 great pseudocircles from Ringel's arrangement of pseudolines.",
           "files": [
             "named/n9_nonr_pappus.json"
           ]
@@ -195,27 +224,6 @@
           "title": "Circularizability unknown",
           "files": [
             "unknown/n6_intersecting_unknown.json"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "constructions",
-      "title": "Constructions",
-      "description": "Arrangements from known constructions.",
-      "groups": [
-        {
-          "id": "colorings",
-          "title": "Triangle-saturated arrangements and colorings",
-          "description": "Triangle-saturated arrangements with their 3-colored crossings, and Koester's, which needs 4 colors.",
-          "files": [
-            "colorings/n6_triangle_sat_no1_great.json",
-            "colorings/n6_triangle_sat_no2.json",
-            "colorings/n7_triangle_sat_no1.json",
-            "colorings/n7_koester.json",
-            "colorings/n9_triangle_sat_no1.json",
-            "colorings/n10_triangle_sat_no1_great.json",
-            "colorings/n16_triangle_sat_Simmons.json"
           ]
         }
       ]

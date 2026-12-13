@@ -75,7 +75,7 @@ class RenderTest {
 
     @Test
     fun examplesWithDigonsAndLargeN() {
-        for (name in listOf("n4-intersecting-all", "n5-connected-all", "n9-great-nonr-pappus", "n8-intersecting-38-triangles")) {
+        for (name in listOf("n4-intersecting-all", "n5-connected-all", "n9-great-nonr-ringel", "n8-intersecting-38-triangles")) {
             val s = state()
             val set = assertNotNull(Examples.byName(name), name)
             // the member with the most digons
@@ -148,7 +148,7 @@ class RenderTest {
         for (kind in DialogKind.entries - DialogKind.NONE - DialogKind.HELP) {
             val s = state()
             if (kind == DialogKind.EXAMPLES) {
-                s.examples.expanded.addAll(listOf("SG/database", "G/database/intersecting", "SG/constructions", "G/constructions/colorings"))
+                s.examples.expanded.addAll(listOf("SG/database", "G/database/intersecting", "SG/combinatorial", "G/combinatorial/triangle-saturated"))
                 s.examples.selected = ExampleChoice.Single(Examples.byName("n5-intersecting-all")!!)
                 s.examples.index["n5-intersecting-all"] = 16
             }

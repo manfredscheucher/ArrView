@@ -20,6 +20,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import org.bytefred.arrview.core.BlancFamily
 import org.bytefred.arrview.core.ExampleGroup
 import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
@@ -57,7 +58,7 @@ class ExamplesDialogUiTest {
     private fun shown(sg: ExampleSupergroup) = Examples.groupsIn(sg).size > 1
 
     /** Whether the tree shows [group] as a node (a group of one set is that set). */
-    private fun shown(group: ExampleGroup) = Examples.inGroup(group).size > 1
+    private fun shown(group: ExampleGroup) = Examples.inGroup(group).size + group.families.size > 1
 
     /** Opens the supergroup of [group] and then [group] where the tree has them (collapsed before). */
     private fun ComposeUiTest.openGroup(group: ExampleGroup) {
@@ -188,11 +189,11 @@ class ExamplesDialogUiTest {
         val g = Examples.group("intersecting")
         onNodeWithTag("info-node-${treeKey(g)}").performScrollTo().performClick()
         onNodeWithText(g.description!!).assertExists()
-        // a group of one set is that set: the Pappus one directly under Non-circularizable, with its tags
+        // a group of one set is that set: the Ringel one directly under Non-circularizable, with its tags
         assertFalse(shown(Examples.group("nonr-9-great")))
         onNodeWithText(Examples.group("nonr-9-great").title).assertDoesNotExist()
-        click("n = 9, non-Pappus")
-        assertEquals("great · digon-free", onNodeWithTag("tags-n = 9, non-Pappus", useUnmergedTree = true).text())
+        click("n = 9, Ringel")
+        assertEquals("great · digon-free", onNodeWithTag("tags-n = 9, Ringel", useUnmergedTree = true).text())
         // where it is from: behind the "i"
         onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
@@ -266,7 +267,7 @@ class ExamplesDialogUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
-        openGroup(Examples.group("colorings"))
+        openGroup(Examples.group("triangle-saturated"))
         click("n = 6, no. 2")
         onNodeWithText("Load").performClick()
         waitForIdle()
@@ -289,7 +290,7 @@ class ExamplesDialogUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.EXAMPLES) }
         val group = Examples.group("max-digons")
-        val other = Examples.group("colorings")
+        val other = Examples.group("nonr-5")
         val load = onNodeWithText("Load")
         load.assertIsNotEnabled()
         openGroup(group)
@@ -328,6 +329,11 @@ class ExamplesDialogUiTest {
                 field.performTextReplacement(bad)
                 onNodeWithText("Load").assertIsNotEnabled()
             }
+            // in range, but not an n of the construction
+            (f.minN..f.maxN).firstOrNull { !f.accepts(it) }?.let { gap ->
+                field.performTextReplacement("$gap")
+                onNodeWithText("Load").assertIsNotEnabled()
+            }
             field.performTextReplacement("$n")
             onNodeWithText("Load").assertIsEnabled().performClick()
             waitForIdle()
@@ -352,7 +358,7 @@ class ExamplesDialogUiTest {
         assertEquals(13, s.examples.nOf(f))
         load.assertIsEnabled()
         // selecting a set deselects the family
-        val group = Examples.group("colorings")
+        val group = Examples.group("triangle-saturated")
         openGroup(group)
         click(leafLabel(Examples.inGroup(group).first()))
         onNodeWithText(f.name).assertIsNotSelected()
@@ -370,6 +376,37 @@ class ExamplesDialogUiTest {
         assertEquals("n13-digonfree-min-triangles", s.name)
         assertEquals(18, s.arrangement.triangleCount)
         assertEquals(0, s.arrangement.digonCount)
+    }
+
+    @Test
+    fun theTriangleFamiliesAreInTheirGroupsToo() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.EXAMPLES) }
+        val max = Examples.group("max-triangles")
+        openGroup(max)
+        // the families first, then the sets; Simmons' 16 among them
+        val top = { t: String -> onNodeWithText(t).performScrollTo().getBoundsInRoot().top }
+        assertTrue(top("Füredi–Palásti") < top("Blanc"))
+        assertTrue(top("Blanc") < top(leafLabel(Examples.inGroup(max).first())))
+        onNodeWithText("n = 16, Simmons").assertExists()
+        click("Blanc")
+        onNodeWithText("Blanc").assertIsSelected()
+        // Blanc's n jump: − and + go to the next n of the construction
+        assertEquals(10, s.examples.nOf(BlancFamily))
+        onNodeWithTag("family-n-plus").performScrollTo().performClick()
+        assertEquals(16, s.examples.nOf(BlancFamily))
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals("n16-great-blanc", s.name)
+        assertEquals(160, s.arrangement.triangleCount)
+        // min triangles holds its family, and triangle-saturated sits between min and max
+        openExamples()
+        // the tree as left: Combinatorial properties still open
+        val min = Examples.group("min-triangles")
+        click(min.title)
+        onNodeWithText(MinTrianglesFamily.name).assertExists()
+        val sat = Examples.group("triangle-saturated")
+        assertTrue(top(min.title) < top(sat.title) && top(sat.title) < top(max.title))
     }
 
     @Test
