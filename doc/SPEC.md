@@ -2,6 +2,80 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-13: Triangle extremes, Blanc family, Ringel's arrangement, pseudoline view
+
+### Requests (Manfred, via the coordinator, translated)
+
+1. "I thought the Blanc family was in there, but I no longer see it under families." Make sure the
+   triangle-maximal families are in the examples: Blanc, Füredi–Palásti, Simmons' 16 lines.
+2. "These families belong under combinatorial properties too, for min resp. max triangles; and the
+   triangle-saturated arrangements belong there as well, between min and max. You make everything a
+   bit complicated." Group by property, compact labels, no filler.
+3. "Did you finish the feature for threading in new pseudocircles? It is not deployed yet."
+4. "Pseudolines can also be their own mode. In a great-(pseudo)circle arrangement, right-click on a
+   circle and choose 'view arrangement of pseudolines', so that this circle becomes the line at
+   infinity. Only the vertices inside that circle are shown. The 2n - 2 vertices along that great
+   circle form the outer face as a regular (2n - 2)-gon, as needed for a Tutte embedding." (Felsner,
+   Scheucher, Triangles and Drawings; his dissertation.) Example and test case: the non-Pappus
+   arrangement, which is Ringel's (next point).
+5. Correction: "non-Pappus" in the strict sense is degenerate (8 triple points); the simple
+   non-stretchable arrangement of 9 pseudolines is Ringel's. Rename where the arrangement is simple,
+   keep the old id as an alias.
+
+### Findings
+
+- 1: Blanc was never in ArrView: `git log -S Blanc` over main finds nothing (only bytes of a
+  deployed wasm file on gh-pages match). Füredi–Palásti existed as a family (and until 2026-12-07 as
+  bundled files), Simmons' 16 as the triangle-saturated example `n16-great-triangle-saturated-simmons`.
+- 3: The insert feature was finished on 2026-12-04/05 (core, GUI, review fixes) and is in the
+  gh-pages deploy of 2026-12-08 (`12774f5`, built from `ffcea9b`; `composeApp.js` contains "Insert
+  pseudocircle"). Nothing was missing; its tests are green (CircleInsertionTest, CircleEditSessionTest,
+  CircleEditUiTest). It is reached by right-clicking an arc (long press on touch).
+
+### Done
+
+- `BlancFamily` (Families.kt): great pseudocircles with 2n(n - 1)/3 triangles (Roudneff's projective
+  bound n(n - 1)/3, doubled), n = 4, 6, 10, 16, 18, 30, 34. `WiringDiagram.doubled` is Blanc's
+  Lemma 4.0.1 (arXiv 0801.2845): the wire is replaced by a bundle of m wires, each other wire crosses
+  the bundle where it crossed the wire, and in each of the m gaps the bundle does one row of adjacent
+  crossings leaving one wire out, rows alternating in parity. Chains: 3 lines (n = 4 -> 6 -> 10 -> 18
+  -> 34) and the 15 straight lines of Bartholdi, Blanc, Loisel (arXiv 0706.0723, Figure 6; n = 16 ->
+  30). Each doubling tries the replaced wire and the first row's parity until the result is perfect
+  (checked). n = 16 is isomorphic to Simmons' bundled arrangement (test).
+- Families may skip n (`ArrangementFamily.accepts`, `values`); the n field's − / + jump to the next
+  value, the list "n = 4, 6, ..." is shown under the field, a link with another n falls back to the
+  default (10).
+- Examples > Combinatorial properties: Minimum number of triangles (the ⌈4n/3⌉ family first, then the
+  sets), Triangle-saturated (the six from the colorings page), Maximum number of triangles
+  (Füredi–Palásti, Blanc, then the sets, Simmons' 16 at the end), Maximum number of digons,
+  Digongraphs, Colorings (Koester's, a group of one set, shown as its leaf). The supergroup
+  Constructions is gone. Families stay under Families at the top too. Labels in Maximum number of
+  triangles lost "(maximum)" (the group says it).
+- Ringel: `n9-great-nonr-pappus` is now `n9-great-nonr-ringel`, label "n = 9, Ringel", description
+  "... from Ringel's simple non-stretchable pseudolines", group description in the index; old name
+  kept as `"aliases"` (links still open it). The file name `named/n9_nonr_pappus.json` and its data
+  source `computations/results/n9_nonr_pappus.enc` keep the research file's name. No degenerate
+  non-Pappus arrangement is in ArrView (pseudocircle arrangements here are simple).
+- Pseudoline view (`PseudolineView`, `PseudolineCanvas`): circle menu entry "View as pseudolines,
+  circle i at infinity" (grayed out with "needs great pseudocircles"). The other circles are drawn
+  from where they enter the left side of circle i to where they leave it, only the crossings on that
+  side; the 2n - 2 crossings of circle i are the outer face, pinned on a regular polygon by the same
+  `IteratedTutte` as the drawings (straight edges, triangles filled). Bar "Pseudolines: circle i at
+  infinity" with Back to pseudocircles, also Esc; a load, edit, undo or set step ends it.
+
+### Decisions (Claude's, check needed)
+
+- Blanc family: our implementation of the doubling (rows of one parity each, alternating; the
+  paper's choice of the special wire is by geometry, we search the parity). Only the perfect chains
+  (n ≡ 0, 4 mod 6); Blanc's other residues need bases that the papers give only as figures. Name
+  "Blanc" (the paper is arXiv 2008; Manfred said 2011).
+- Koester's arrangement in a group "Colorings" under Combinatorial properties (it needs 4 colors).
+- Pseudoline view: the side drawn is the left of circle i (its orientation); a view only (no
+  clicks, no zoom, straight edges); the polygon is the circle's color, the numbers sit outside both
+  ends of each pseudoline.
+- "Pseudolines as their own mode" read as this view of a great-pseudocircle arrangement; there is no
+  editor or file format for pseudoline arrangements.
+
 ## 2026-12-08: Symmetries in the Properties widget
 
 ### Request (Manfred, same in ArrView, PoCoView, RotSysView)

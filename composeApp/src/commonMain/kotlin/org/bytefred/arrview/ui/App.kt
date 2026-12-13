@@ -146,7 +146,8 @@ fun App(
                             LaunchedEffect(state.openWidgets.toList(), state.fitRequest) {
                                 if (state.textFieldsFocused == 0 && state.openMenu == null) focus.requestFocus()
                             }
-                            ArrangementCanvas(state, view, onInteract = { focus.requestFocus() })
+                            if (state.pseudolineCircle != null) PseudolineCanvas(state)
+                            else ArrangementCanvas(state, view, onInteract = { focus.requestFocus() })
                         }
                     }
                     val column = @Composable { w: Widget, m: Modifier ->
@@ -238,6 +239,8 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
         Key.Escape -> return true.also { state.cancelInsertion() }
         Key.Backspace -> return true.also { state.undoInsertionStep() }
     }
+    // the pseudoline view: Esc goes back to the pseudocircles
+    if (state.pseudolineCircle != null && !cmd && e.key == Key.Escape) return true.also { state.closePseudolines() }
     when {
         cmd && e.key == Key.Z && e.isShiftPressed -> state.redo()
         cmd && e.key == Key.Z -> state.undo()

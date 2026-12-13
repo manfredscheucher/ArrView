@@ -148,6 +148,7 @@
           "id": "colorings",
           "title": "Colorings",
           "description": "Koester's arrangement, whose crossings need 4 colors.",
+          "checkNeeded": true,
           "files": [
             "colorings/n7_koester.json"
           ]

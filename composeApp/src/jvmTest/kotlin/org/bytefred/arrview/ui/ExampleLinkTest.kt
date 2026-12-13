@@ -44,6 +44,20 @@ class ExampleLinkTest {
     private val single = Examples.sets.first { it.size == 1 }
 
     @Test
+    fun aFormerNameStillOpensItsExampleAndABlancNNotOfTheConstructionFallsBack() {
+        val s = state()
+        // Ringel's arrangement was "n9-great-nonr-pappus" until 2026-12-13
+        assertTrue(s.openExampleUrl(ExampleUrl("n9-great-nonr-pappus")))
+        assertEquals("n9-great-nonr-ringel", s.name)
+        assertEquals(ExampleUrl("n9-great-nonr-ringel"), s.exampleUrl)
+        // Blanc has n = 4, 6, 10, 16, 18, 30, 34: 12 is in the range but not one of them
+        assertTrue(s.openExampleUrl(ExampleUrl("blanc", mapOf("n" to "12"))))
+        assertEquals("n10-great-blanc", s.name)
+        assertTrue(s.openExampleUrl(ExampleUrl("blanc", mapOf("n" to "16"))))
+        assertEquals("n16-great-blanc", s.name)
+    }
+
+    @Test
     fun theUrlShowsTheLoadedExampleWhileItIsUnedited() {
         val s = state()
         // the start example leaves the URL clean

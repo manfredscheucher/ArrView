@@ -40,6 +40,7 @@ import org.bytefred.arrview.core.InvalidArrangementException
 import org.bytefred.arrview.core.IteratedTutte
 import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.NamedArrangement
+import org.bytefred.arrview.core.PseudolineView
 import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.arrangementsFile
 import org.bytefred.arrview.core.canBeOuter
@@ -50,6 +51,7 @@ import org.bytefred.arrview.core.faceKey
 import org.bytefred.arrview.core.faceWithKey
 import org.bytefred.arrview.core.hasModel1
 import org.bytefred.arrview.core.initialSlots
+import org.bytefred.arrview.core.isGreat
 import org.bytefred.arrview.core.readArrangementFile
 import org.bytefred.arrview.core.removeCircle
 import org.bytefred.arrview.core.slotsAfterAdd
@@ -642,6 +644,7 @@ class AppState(
         edits = e.edits
         editSlots = e.editSlots
         endInsertion()
+        endPseudolines()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -747,6 +750,7 @@ class AppState(
         arrangement = next
         outerKey = null
         endInsertion()
+        endPseudolines()
         hoverFace = null
         menuHighlight = null
         graphHighlight = null
@@ -1076,6 +1080,63 @@ class AppState(
         if (insertion == null) return
         endInsertion()
         showInfo("Canceled the new pseudocircle")
+    }
+
+    // ---- pseudolines: a great circle at infinity --------------------------------------
+
+    /**
+     * The pseudoline view of a great-pseudocircle arrangement (Felsner, Scheucher): circle [circle] is
+     * the line at infinity, the hemisphere on its left is drawn as a Tutte embedding with the 2n - 2
+     * crossings on the circle as a regular polygon ([PseudolineView]); null while it is computed.
+     */
+    class PseudolinePicture(val view: PseudolineView, val positions: DoubleArray)
+
+    /** The circle at infinity of the pseudoline view, or null (the usual drawing). */
+    var pseudolineCircle by mutableStateOf<Int?>(null)
+        private set
+
+    /** The pseudoline view's drawing once computed. */
+    var pseudolines by mutableStateOf<PseudolinePicture?>(null)
+        private set
+
+    private var pseudolineJob: Job? = null
+
+    /** Why the arrangement has no pseudoline view (the arc menu shows it), or null. */
+    fun pseudolineReason(): String? = if (arrangement.isGreat) null else "needs great pseudocircles"
+
+    /** Shows the arrangement as pseudolines with circle [c] at infinity (only for great arrangements). */
+    fun showPseudolines(c: Int) {
+        val arr = arrangement
+        if (pseudolineReason() != null || c !in 0 until arr.n || blockedByInsertion()) return
+        pseudolineJob?.cancel()
+        pseudolineCircle = c
+        pseudolines = null
+        val settings = layoutSettings
+        pseudolineJob = scope.launch {
+            val picture = withContext(layoutContext) {
+                val view = PseudolineView(arr, c)
+                val tutte = IteratedTutte(view.problem, settings)
+                while (!tutte.step()) yield()
+                PseudolinePicture(view, tutte.positions.copyOf())
+            }
+            if (arrangement == arr && pseudolineCircle == c) pseudolines = picture
+        }
+        showInfo("Circle ${c + 1} at infinity")
+    }
+
+    /** Back to the usual drawing. */
+    fun closePseudolines() = endPseudolines()
+
+    private fun endPseudolines() {
+        pseudolineJob?.cancel()
+        pseudolineJob = null
+        pseudolineCircle = null
+        pseudolines = null
+    }
+
+    /** Waits until the pseudoline view is computed (tests). */
+    suspend fun awaitPseudolines() {
+        pseudolineJob?.join()
     }
 
     /** True (with a note) while a pseudocircle is threaded in: other edits wait until it is done or canceled. */

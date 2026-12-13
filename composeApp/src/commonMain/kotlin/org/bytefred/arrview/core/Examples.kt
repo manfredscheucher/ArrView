@@ -60,6 +60,8 @@ class ExampleGroup(
     val description: String?,
     /** Generated families that belong here too (`"families"`: ids of [FAMILIES]), listed before the sets. */
     val families: List<ArrangementFamily> = emptyList(),
+    /** Not yet approved by Manfred (`"checkNeeded": true`): its heading (or its lone leaf) carries the tag. */
+    val checkNeeded: Boolean = false,
 ) {
     override fun toString() = "${supergroup.id}/$id"
 }
@@ -182,7 +184,7 @@ object Examples {
                 val families = (go["families"]?.let { go.list("families", INDEX) } ?: emptyList<Any?>()).map { id ->
                     FAMILIES.firstOrNull { it.id == id } ?: error("$INDEX: no family '$id'")
                 }
-                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), families)
+                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), families, go.flag("checkNeeded", INDEX))
                 groups += group
                 val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
                 require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }

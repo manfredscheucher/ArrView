@@ -20,3 +20,14 @@ removes the line (and any marker).
   (2026-12-08). Why unsure: Claude counts the map automorphisms of the arrangement on the sphere, so a
   symmetry that keeps every circle counts too (Krupp: 48, while only 6 circle relabelings occur);
   the spec spoke of relabelings of the circles. Wording "1 rotation" (singular) chosen by Claude.
+- Blanc family (2026-12-13): the doubling as implemented (alternating rows, parity searched), the n
+  values 4, 6, 10, 16, 18, 30, 34, the name "Blanc" and its (i) text. Why unsure: the paper shows the
+  construction in figures; the year (arXiv 2008, Manfred said 2011).
+- Examples (2026-12-13): Koester's arrangement in a group "Colorings" under Combinatorial properties,
+  "(maximum)" dropped from the labels in Maximum number of triangles, Simmons' 16 listed both under
+  Triangle-saturated and Maximum number of triangles.
+- Ringel rename (2026-12-13): label "n = 9, Ringel" and description "from Ringel's simple
+  non-stretchable pseudolines". Why unsure: wording; that the file's arrangement is Ringel's and not
+  another simple non-Pappus one was not checked against a reference.
+- Pseudoline view (2026-12-13): the drawn side (left of the circle), the menu text "View as
+  pseudolines, circle i at infinity", the bar text, view only (no clicks, no zoom).

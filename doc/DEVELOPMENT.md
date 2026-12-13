@@ -38,7 +38,8 @@ signed crossings, as in rusty-arrangements and Linhart–Ortner. Everything else
 | `CircleEdit.kt`, `CircleInsertion.kt` | remove a circle; thread in a new circle (planar map of the partial curve, exact lookahead), see SPEC 2026-12-04 "Remove and insert a circle" | |
 | `CellActions.kt` | what can be flipped / collapsed / created per face, pair and triple; cell descriptions for menus | |
 | `Examples.kt` | the bundled examples: reads `composeApp/examples/index.json` and the JSON files | PoCoView `core/Examples.kt` |
-| `Families.kt` | generated families (`ArrangementFamily`): Füredi–Palásti (lines L((2i+1)π/n) as great circles), digon-free with ⌈4n/3⌉ triangles (dart model, insertion walks) | PoCoView `core/Families.kt` (pattern); Füredi–Palásti 1984 Example 1; lean-proofs `Pca/TriMin/` (`two`, `Dbl.t`, `InsWalk.ins`, `t2N`/`t3N`/`t4N`, `realizable_ceil`) |
+| `Families.kt` | generated families (`ArrangementFamily`): Füredi–Palásti (lines L((2i+1)π/n) as great circles), Blanc (perfect, 2n(n - 1)/3 triangles, n = 4, 6, 10, 16, 18, 30, 34, by `WiringDiagram.doubled`), digon-free with ⌈4n/3⌉ triangles (dart model, insertion walks) | PoCoView `core/Families.kt` (pattern); Füredi–Palásti 1984 Example 1; lean-proofs `Pca/TriMin/` (`two`, `Dbl.t`, `InsWalk.ins`, `t2N`/`t3N`/`t4N`, `realizable_ceil`) |
+| `Pseudolines.kt` | `WiringDiagram` (affine pseudolines; to great pseudocircles with the line at infinity; from straight lines; Blanc's doubling), `PseudolineView` (a great-pseudocircle arrangement with one circle at infinity: one hemisphere, the Tutte problem with a regular (2n - 2)-gon), see SPEC 2026-12-13 | Blanc, arXiv 0801.2845, Lemma 4.0.1; Bartholdi, Blanc, Loisel, arXiv 0706.0723, Fig. 6 |
 | `Formats.kt` | text forms (sequences, model 1 / 2 sparse6), file formats (JSON objects, sets, lines, text), reading with format detection | |
 | `Json.kt` | small strict JSON reader | PoCoView `core/Json.kt` |
 | `Tutte.kt` | iterated weighted Tutte embedding (`IteratedTutte`, one embedding per `step()`), literal port | `program_py3/draw7.sage`, `model2_program/draw3.sage` |
@@ -93,6 +94,12 @@ the maxima of triangles for n = 8, 9, 10 from the computer search) has no websit
 is parsed once, each listing is its own leaf. A new group (e.g. Maximum number of digons) is one more
 entry in `groups` plus its files. A file's `"group"` is the title of a group or supergroup that lists
 it (Database files say `Database`).
+
+Optional extras: a group's `"families"` (ids of `FAMILIES`) lists generated families in that group too,
+before its sets (Minimum / Maximum number of triangles); a supergroup's or group's `"checkNeeded": true`
+puts the "check needed" tag on its heading (on the leaf when a group of one set is shown as that set);
+a file's `"aliases"` (after the metadata) keeps former names working in example links
+(`Examples.byName`, e.g. `n9-great-nonr-pappus` for Ringel's arrangement).
 
 A file is the metadata, then the data:
 
@@ -184,6 +191,7 @@ user guide against the code.
 |---|---|
 | Core combinatorics | `ArrangementTest`, `OperationsTest`, `LinhartOrtnerTest` (every rejection reason), `SymmetryTest` (symmetry counts: known values, brute force over all relabelings for n <= 5), `FormatsTest`, `FilesTest`, `DataFilesTest` |
 | Examples | `ExamplesTest` (sizes, valid, distinct, class), `ExampleUrlTest`, `ExampleLinkTest` (example links in the page URL), `ExampleCatalogTest` (every member through sequences, JSON, text, model 1 / 2 sparse6; group claims: Krupp triples, digon-free, min / max triangles, max digons, Füredi–Palásti, named ones) |
+| Pseudolines | `PseudolinesTest` (lines vs great circles of their normals, Blanc's family perfect and its n = 16 isomorphic to Simmons', the view: boundary 2n - 2, every two pseudolines cross once inside, ends opposite, Euler, half the faces, wiring diagram round trip, the Tutte drawing planar), `PseudolineUiTest` (circle menu, bar, Esc, load ends it, disabled for non-great), `RenderTest.pseudolineViews` |
 | Families | `FamiliesTest` (every n of every family: n curves, intersecting, digon-free, the claimed number of triangles; Füredi–Palásti against the bundled files; range checks), `RenderTest.familiesAtTheirSmallestAndLargestN` |
 | Drawing | `LayoutTest` (every example with n <= 5, both models; control points, weights, B-spline as in sage), `TutteSolveTest`, `SymmetryTest`, `ExampleDrawingTest` (n >= 6, long lists sampled, both models, SVG), `DrawingSweepTest` (flips of n <= 5, geometry checked by `CurveCheck`) |
 | Remove / insert a circle | `CircleInsertionTest` (insertions into all arrangements of 2, 3, 4 circles give exactly all of 3, 4, 5; lookahead equals brute force; random walks up to n = 12, timed walks up to n = 42) |

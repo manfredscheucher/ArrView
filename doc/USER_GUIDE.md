@@ -103,6 +103,15 @@ here and Remove circle i.
 - **Undo step** in the bar, Backspace or Ctrl+Z take back the last crossing; **Cancel** or Esc leave
   insert mode without a change.
 
+### Pseudolines
+
+For an arrangement of great pseudocircles the circle menu also has **View as pseudolines, circle i at
+infinity**. Circle i becomes the line at infinity: the other circles are drawn as pseudolines on one side
+of it (only the crossings there), and the 2n - 2 crossings on circle i form a regular polygon, the outer
+face of a Tutte embedding; the two ends of a pseudoline are opposite corners. It is only a view: **Back to
+pseudocircles** in the bar or Esc returns, and loading or editing ends it. Otherwise the entry is grayed out
+("needs great pseudocircles"). Example: Non-circularizable > n = 9, Ringel.
+
 ## Widgets
 
 The toolbar buttons and the View menu show and hide the widgets. View > Layout: auto (by window

@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.bytefred.arrview.core.Arrangement
+import org.bytefred.arrview.core.BlancFamily
 import org.bytefred.arrview.core.DrawModel
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
@@ -56,6 +57,19 @@ class RenderTest {
     }
 
     @Test
+    fun pseudolineViews() {
+        val s = state()
+        for ((name, c) in listOf("n9-great-nonr-ringel" to 0, "n16-great-triangle-saturated-simmons" to 15)) {
+            s.load(name, Examples.byName(name)!!.arrangement(0))
+            s.showPseudolines(c)
+            runBlocking { s.awaitPseudolines() }
+            assertNotNull(s.pseudolines)
+            render(s, file = "pseudolines-$name.png")
+        }
+        render(s, w = 420, h = 860, file = "pseudolines-portrait.png")
+    }
+
+    @Test
     fun insertModeInBothModels() {
         val s = state()
         s.changeModel(DrawModel.MODEL2)
@@ -100,6 +114,12 @@ class RenderTest {
         s.examples.expanded.add(FAMILIES_KEY)
         s.examples.selected = ExampleChoice.Family(FAMILIES.last())
         render(s, file = "dialog-examples-families.png", dialog = DialogKind.EXAMPLES)
+        // the triangle families in their groups: Combinatorial properties > Maximum number of triangles, Blanc selected
+        val g = state()
+        val within = listOf("G/combinatorial/max-triangles", "SG/combinatorial")
+        g.examples.expanded.addAll(within.reversed())
+        g.examples.selected = ExampleChoice.Family(BlancFamily, within)
+        render(g, w = 900, h = 1100, file = "dialog-examples-max-triangles.png", dialog = DialogKind.EXAMPLES)
     }
 
     @Test

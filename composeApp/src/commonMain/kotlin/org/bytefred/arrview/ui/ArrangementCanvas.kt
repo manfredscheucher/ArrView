@@ -464,7 +464,7 @@ fun ArrangementCanvas(state: AppState, view: ViewTransform, modifier: Modifier =
 private const val LABEL_OFFSET = 14.0
 
 /** The circle numbers on the canvas. */
-private val LABEL_STYLE = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold)
+internal val LABEL_STYLE = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
 /** The insert mode chords keep out of the labels as seen at a scale; a zoom by this factor renews that. */
 private const val LABEL_SCALE_STEP = 1.25
@@ -497,7 +497,8 @@ private fun FaceMenu(state: AppState, f: Int, at: Offset, close: () -> Unit) {
 /**
  * The context menu of arc [k] (from crossing k along its circle) at [at]: "Insert pseudocircle
  * here" starts insert mode on it, at [fraction] of the arc (where the menu was opened), "Remove
- * circle i" removes its circle (disabled with the reason when the rest would not be an arrangement).
+ * circle i" removes its circle (disabled with the reason when the rest would not be an arrangement),
+ * "View as pseudolines, circle i at infinity" opens the pseudoline view (great arrangements only).
  */
 @Composable
 private fun ArcMenu(state: AppState, k: Int, at: Offset, fraction: Double?, close: () -> Unit) {
@@ -506,10 +507,14 @@ private fun ArcMenu(state: AppState, k: Int, at: Offset, fraction: Double?, clos
     val c = arr.circleOfCrossing(k)
     val entries = remember(arr, k, fraction) {
         val reason = state.removeCircleReason(c)
+        val lines = state.pseudolineReason()
         val circle = (arr.offset(c) until arr.offset(c + 1)).map { 2 * it }.toSet()
         listOf(
             MenuNode("Insert pseudocircle here", Highlight(emptySet(), setOf(2 * k))) { state.startInsertion(2 * k, fraction) },
             MenuNode("Remove circle ${c + 1}", Highlight(emptySet(), circle), enabled = reason == null, detail = reason) { state.removeCircle(c) },
+            MenuNode("View as pseudolines, circle ${c + 1} at infinity", Highlight(emptySet(), circle), enabled = lines == null, detail = lines) {
+                state.showPseudolines(c)
+            },
         )
     }
     ActionMenu(state, at, "Circle ${c + 1}", entries, close)

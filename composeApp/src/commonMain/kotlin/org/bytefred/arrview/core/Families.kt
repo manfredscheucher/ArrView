@@ -24,6 +24,9 @@ interface ArrangementFamily {
     /** What every generated arrangement is (the tags in the Examples dialog; `FamiliesTest` checks them). */
     val properties: Set<ExampleProperty>
 
+    /** Not yet approved by Manfred (doc/CHECK_NEEDED.md): its leaf carries the "check needed" tag. */
+    val checkNeeded: Boolean get() = false
+
     /** Smallest n of the construction. */
     val minN: Int
 
@@ -114,6 +117,7 @@ object BlancFamily : ArrangementFamily {
         ),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
+    override val checkNeeded = true
     override val minN = 4
     override val maxN = 34
 

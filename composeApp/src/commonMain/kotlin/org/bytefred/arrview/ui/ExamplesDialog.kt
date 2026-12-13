@@ -152,7 +152,10 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
         val selected = ex.selected == choice
         // the info key tells the two listings of a family apart
         val infoKey = f.id + "@" + choice.within.first()
-        TreeLeaf(f.name, exampleTags(f.properties, shared), depth, selected, info = if (selected) "family" to infoKey else null, ex = ex) {
+        TreeLeaf(
+            f.name, exampleTags(f.properties, shared), depth, selected,
+            info = if (selected) "family" to infoKey else null, ex = ex, checkNeeded = f.checkNeeded,
+        ) {
             if (ex.selected != choice) indexError = false
             ex.selected = choice
         }
@@ -195,7 +198,9 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                     val single = sets.size + group.families.size == 1
                     val gKey = treeKey(group)
                     if (!single) {
-                        TreeHeader(group.title, level, gKey in open, top = flat, info = group.description, ex = ex, key = gKey) { ex.toggle(gKey) }
+                        TreeHeader(
+                            group.title, level, gKey in open, top = flat, info = group.description, ex = ex, key = gKey, checkNeeded = group.checkNeeded,
+                        ) { ex.toggle(gKey) }
                         HorizontalDivider(Modifier.padding(start = INDENT * level))
                         if (gKey !in open) continue
                     }
@@ -209,7 +214,10 @@ fun ExamplesDialog(state: AppState, close: () -> Unit) {
                         val selected = ex.selected == choice
                         // a file listed in two groups has its own "i" in each
                         val infoKey = set.name + "@" + gKey
-                        TreeLeaf(leafLabel(set), exampleTags(set.properties, shared), depth, selected, info = if (selected) "set" to infoKey else null, ex = ex) {
+                        TreeLeaf(
+                            leafLabel(set), exampleTags(set.properties, shared), depth, selected,
+                            info = if (selected) "set" to infoKey else null, ex = ex, checkNeeded = single && group.checkNeeded,
+                        ) {
                             // the same leaf again keeps its (maybe invalid) number field
                             if (ex.selected != choice) indexError = false
                             ex.selected = choice
@@ -288,13 +296,14 @@ private fun TreeArrow(open: Boolean) {
 }
 
 /**
- * An example leaf: a radio button, its name and its property [tags] (RotSysView's); a click selects it.
+ * An example leaf: a radio button, its name (with [checkNeeded] the [CheckNeeded] tag) and its property
+ * [tags] (RotSysView's); a click selects it.
  * [info] (the selected leaf: test tag and [ExamplesState.info] key) adds the "i" at the end of the row.
  */
 @Composable
 private fun TreeLeaf(
     name: String, tags: List<String>, depth: Int, selected: Boolean,
-    info: Pair<String, String>? = null, ex: ExamplesState? = null, onSelect: () -> Unit,
+    info: Pair<String, String>? = null, ex: ExamplesState? = null, checkNeeded: Boolean = false, onSelect: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth()
@@ -306,7 +315,10 @@ private fun TreeLeaf(
         RadioButton(selected = selected, onClick = null)
         // name and tags share a narrow row (phones): neither squeezes the other
         NameAndTags(Modifier.weight(1f, fill = false), {
-            TightText(name, Modifier.padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TightText(name, Modifier.weight(1f, fill = false).padding(start = 8.dp), MaterialTheme.typography.bodyLarge)
+                if (checkNeeded) CheckNeeded()
+            }
         }) {
             if (tags.isNotEmpty()) Text(
                 tags.joinToString(" · "),
