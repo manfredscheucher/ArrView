@@ -17,7 +17,7 @@ class NetProbe {
             if (bad.isNotEmpty()) { caught++; if (names.size < 5) names += "${set.memberName(i)}: ${bad.first()}" }
         }
         println("NET intersecting total=$total caught=$caught $names")
-        for (name in listOf("n24-great-fueredi-palasti", "n42-great-fueredi-palasti", "n8-intersecting-38-triangles", "n9-great-nonr-pappus")) {
+        for (name in listOf("n24-great-fueredi-palasti", "n42-great-fueredi-palasti", "n8-intersecting-38-triangles", "n9-great-nonr-ringel")) {
             val set = Examples.byName(name) ?: Examples.sets.firstOrNull { it.name.startsWith(name.substringBefore("-")) && "fueredi" in it.name } ?: continue
             val arr = set.arrangement(0)
             val d = ArrangementLayout(arr, DrawModel.MODEL1, arr.defaultOuterFace(DrawModel.MODEL1)).layout(LayoutSettings())

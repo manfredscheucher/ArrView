@@ -4,7 +4,7 @@ package org.bytefred.arrview.core
 fun limitMain() {
     val cases = listOf(
         Examples.start.arrangement() to DrawModel.MODEL1, Examples.start.arrangement() to DrawModel.MODEL2,
-        Examples.byName("n9-great-nonr-pappus")!!.arrangement(0) to DrawModel.MODEL2,
+        Examples.byName("n9-great-nonr-ringel")!!.arrangement(0) to DrawModel.MODEL2,
         Examples.byName("n5-intersecting-all")!!.arrangement(0) to DrawModel.MODEL2,
         Examples.byName("n5-connected-all")!!.arrangement(0) to DrawModel.MODEL1,
     )
