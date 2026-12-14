@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -306,7 +308,9 @@ private fun DrawScope.drawSphere(g: SphereGeometry, view: SphereProjection, stat
     val w = state.lineWidth
     val dashed = Stroke(BACK_WIDTH * w, cap = StrokeCap.Butt, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH * w, GAP * w)))
     for ((c, points) in circles.withIndex()) drawPath(curvePath(points, front = false, view), circleColor(c).copy(alpha = BACK_CURVE_ALPHA), style = dashed)
-    for (x in crossings) if (!x.on(front = true)) drawCircle(BACK_DOT, BACK_DOT_RADIUS, view.screen(x))
+    // many crossings: smaller dots (else they speckle the sphere)
+    val dot = if (crossings.size > MANY_CROSSINGS) SMALL_BACK_DOT_RADIUS else BACK_DOT_RADIUS
+    for (x in crossings) if (!x.on(front = true)) drawCircle(BACK_DOT, dot, view.screen(x))
     // a veil over the back side: the glass of the sphere, darker towards the rim
     drawCircle(Brush.radialGradient(listOf(surface.copy(alpha = 0.35f), BODY.copy(alpha = 0.45f), BODY_RIM.copy(alpha = 0.6f)), center = lit, radius = 1.55f * r), r, view.center)
     // the front side
@@ -328,19 +332,25 @@ private fun DrawScope.drawSphere(g: SphereGeometry, view: SphereProjection, stat
 }
 
 /**
- * The number of every circle on its front part, at the point nearest to the viewer that keeps
- * [LABEL_SPACING] from the numbers placed before (else none), if it is well on the front.
+ * The number of every circle on its front part, at the point nearest to the viewer where its text
+ * (with [LABEL_MARGIN]) does not overlap the numbers placed before; none if there is no such point
+ * or the circle is not well on the front ([LABEL_MIN_Z]).
  */
 private fun DrawScope.drawLabels(circles: List<List<Vec3>>, view: SphereProjection, state: AppState, textMeasurer: TextMeasurer) {
-    val placed = ArrayList<Offset>()
+    val placed = ArrayList<Rect>()
     for ((c, points) in circles.withIndex()) {
-        val candidates = points.filter { it.z > LABEL_MIN_Z }.sortedByDescending { it.z }
-        val at = candidates.asSequence().map(view::screen).firstOrNull { s -> placed.all { (it - s).getDistance() >= LABEL_SPACING } } ?: continue
-        placed += at
-        val out = (at - view.center).let { o -> o.getDistance().takeIf { it > 1f }?.let { o / it } } ?: Offset(0f, -1f)
         val layout = textMeasurer.measure("${c + 1}", LABEL_STYLE.copy(color = state.colorScheme.color(c, circles.size, state.circleSlots)))
-        val s = at + out * LABEL_OFFSET.toFloat()
-        drawText(layout, topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f))
+        val box = Size(layout.size.width.toFloat(), layout.size.height.toFloat())
+        fun rectAt(p: Vec3): Rect {
+            val at = view.screen(p)
+            val out = (at - view.center).let { o -> o.getDistance().takeIf { it > 1f }?.let { o / it } } ?: Offset(0f, -1f)
+            val middle = at + out * LABEL_OFFSET.toFloat()
+            return Rect(middle - Offset(box.width / 2, box.height / 2), box)
+        }
+        val rect = points.filter { it.z > LABEL_MIN_Z }.sortedByDescending { it.z }.asSequence().map(::rectAt)
+            .firstOrNull { r -> placed.none { it.inflate(LABEL_MARGIN).overlaps(r) } } ?: continue
+        placed += rect
+        drawText(layout, topLeft = rect.topLeft)
     }
 }
 
@@ -542,8 +552,12 @@ private val BACK_DOT = Color(0xCC4A5562)
 /** The shadow's height over its width. */
 private const val SHADOW_FLATNESS = 0.09f
 
-/** Pixels between the numbers of two circles. */
-private const val LABEL_SPACING = 26f
+/** Pixels kept free around a circle's number. */
+private const val LABEL_MARGIN = 3f
+
+/** From this many crossings on, the back dots are [SMALL_BACK_DOT_RADIUS]. */
+private const val MANY_CROSSINGS = 300
+private const val SMALL_BACK_DOT_RADIUS = 1.4f
 
 /** The sphere body: light, a darker rim; its shadow. */
 private val BODY = Color(0xFFE6ECF3)

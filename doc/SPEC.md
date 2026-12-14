@@ -56,8 +56,9 @@ example; web build clean.
   kinks, `SphereCheck.largestKink` below 0.05 rad for every example with n <= 16); in the dense
   families (n = 34, 42) a few short arcs keep their own tangents to stay inside their faces (a kink of
   up to 0.3 rad on an arc of about 0.06 rad). The
-  circle numbers at each circle's point nearest to the viewer that keeps 26 px from the numbers
-  placed before. Mouse and touch drag rotate by an
+  circle numbers at each circle's point nearest to the viewer where the text does not overlap the
+  numbers placed before (3 px margin); a circle without such a point gets no number. More than 300
+  crossings: smaller back dots. Mouse and touch drag rotate by an
   arcball (the point under the pointer stays under it), wheel and pinch zoom (0.5 to 6), arrow keys
   turn by 10 degrees, + / - zoom, 0 / Home reset; a press takes the keyboard focus. The view stays on
   through loads, set steps, undo / redo (computed in the background, "Computing…" over the previous
@@ -68,7 +69,10 @@ example; web build clean.
   Krupp 1.0 / 0 (an octahedron) both; start example 1.18 / 0.135 -> 1.57 / 0.109; Simmons 1.19 / 0.074
   -> 2.45 / 0.034; Ringel 1.38 / 0.107 -> 2.23 / 0.073; Koester 1.31 / 0.068 -> 1.62 / 0.041
   (planarity of the drawn curve points);
-  min-triangles n = 42 ratio 7.2. So the rounding trades evenness for rounder circles. JVM times:
+  min-triangles n = 42 ratio 7.2. So the rounding trades evenness for rounder circles. They are not
+  real circles: non-great arrangements with many digons (n7-intersecting-12-digons) keep ovals and
+  S-shapes, and in the large families (Füredi–Palásti n = 42) the rounding phase stops early, so
+  some circles still wobble. JVM times:
   n <= 16 under 60 ms, n = 42 0.8 to 1.1 s (each step does about 20 000 vertex updates, then yields).
 
 ### Feedback (Manfred, 2026-12-14, via the coordinator, on the first renders)
