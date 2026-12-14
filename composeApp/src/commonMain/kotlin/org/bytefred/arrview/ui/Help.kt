@@ -146,6 +146,9 @@ private val GENERAL_TEXT = listOf(
     "For great pseudocircles the arc menu of circle i also has View arrangement of pseudolines: circle i becomes " +
         "the line at infinity, the other circles are drawn as pseudolines on one side of it, its 2n - 2 crossings " +
         "form a regular polygon. Back to pseudocircles or Esc returns.",
+    "View > Sphere (3D) shows any arrangement on a sphere, the back side faint. Drag to rotate, wheel or pinch " +
+        "to zoom, arrow keys turn it, 0 resets. It stays on while you load or step through examples; Back to " +
+        "plane or Esc returns.",
     "Insert pseudocircle here starts insert mode. Click a pulsing orange arc piece to cross it. When an orange " +
         "ring pulses at the start point, click it to close the new circle. Undo step, Backspace or Ctrl+Z take " +
         "back a step; Cancel or Esc leave without a change.",
@@ -223,7 +226,7 @@ private val FORMATS_TEXT = listOf(
 
 /** The keyboard shortcuts page: key and action (doc/USER_GUIDE.md has the same list). */
 private val SHORTCUTS = listOf(
-    "Esc" to "close the open menu; in insert mode cancel the new circle",
+    "Esc" to "close the open menu; in insert mode cancel the new circle; leave the sphere or pseudoline view",
     "Ctrl+O" to "open a file",
     "Ctrl+S" to "save to a file",
     "Ctrl+Z" to "undo",
@@ -231,10 +234,11 @@ private val SHORTCUTS = listOf(
     "Ctrl+Shift+Z or Ctrl+Y" to "redo",
     "+ / -" to "zoom in / out",
     "Home or 0" to "fit",
+    "Arrow keys" to "turn the sphere",
     "PageUp or ," to "previous arrangement of a file or example entry",
     "PageDown or ." to "next arrangement of a file or example entry",
     "Mouse" to "click a face to flip, collapse or create; right-click or long press a face or arc for its menu; " +
-        "drag to pan; wheel or pinch to zoom",
+        "drag to pan (on the sphere: to rotate); wheel or pinch to zoom",
 )
 
 private const val SHORTCUTS_NOTE = "On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. While you " +

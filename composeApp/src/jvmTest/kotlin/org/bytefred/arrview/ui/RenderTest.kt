@@ -13,6 +13,7 @@ import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.InsertionMove
 import org.bytefred.arrview.core.TextFormat
+import org.bytefred.arrview.core.values
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.BeforeTest
@@ -67,6 +68,29 @@ class RenderTest {
             render(s, file = "pseudolines-$name.png")
         }
         render(s, w = 420, h = 860, file = "pseudolines-portrait.png")
+    }
+
+    @Test
+    fun sphereViews() {
+        val s = state()
+        s.showSphere()
+        for (name in listOf("n6-digonfree-nonr-8-triangles", "n16-great-triangle-saturated-simmons", "n9-great-nonr-ringel", "n2-intersecting-all", "n7-intersecting-12-digons", "n7-connected-koester")) {
+            s.load(name, Examples.byName(name)!!.arrangement(0))
+            runBlocking { s.awaitSphere() }
+            assertEquals(s.arrangement, s.sphere?.arrangement)
+            render(s, file = "sphere-$name.png")
+        }
+        for (f in FAMILIES) {
+            val n = f.values.last()
+            s.load(f.arrangementName(n), f.generate(n))
+            runBlocking { s.awaitSphere() }
+            render(s, file = "sphere-${f.id}-$n.png")
+        }
+        // turned and zoomed, and in portrait
+        s.sphereTransform.drag(300.0, 120.0, 350.0)
+        s.sphereTransform.zoomBy(2.5)
+        render(s, file = "sphere-zoomed.png")
+        render(s, w = 420, h = 860, file = "sphere-portrait.png")
     }
 
     @Test

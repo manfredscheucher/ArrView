@@ -187,9 +187,12 @@ fun MenuBar(state: AppState, view: ViewTransform, openFile: () -> Unit, openDial
                 MenuItem(state, withReason("Redo", state.canRedo && inserting == null, redoReason), enabled = state.canRedo && inserting == null, shortcut = "Ctrl+Shift+Z") { state.redo() }
             }
             MenuButton(state, "View") {
-                MenuItem(state, "Fit", shortcut = "0") { state.requestFit() }
-                MenuItem(state, "Zoom in", shortcut = "+") { view.zoomCenter(ZOOM_STEP) }
-                MenuItem(state, "Zoom out", shortcut = "−") { view.zoomCenter(1 / ZOOM_STEP) }
+                // in the sphere view they act on the sphere (Fit: Reset view)
+                val sphere = state.sphereTransform.takeIf { state.sphereView }
+                MenuItem(state, "Fit", shortcut = "0") { if (sphere != null) sphere.reset() else state.requestFit() }
+                MenuItem(state, "Zoom in", shortcut = "+") { if (sphere != null) sphere.zoomBy(ZOOM_STEP) else view.zoomCenter(ZOOM_STEP) }
+                MenuItem(state, "Zoom out", shortcut = "−") { if (sphere != null) sphere.zoomBy(1 / ZOOM_STEP) else view.zoomCenter(1 / ZOOM_STEP) }
+                CheckMenuItem("Sphere (3D)", state.sphereView) { state.toggleSphere() }
                 HorizontalDivider()
                 for (w in Widget.entries) CheckMenuItem(w.label, w in state.openWidgets) { state.toggleWidget(w) }
                 HorizontalDivider()

@@ -147,7 +147,7 @@ class HelpClaimsTest {
     fun shortcutsAreTheHandledKeysAndTheUserGuideHasTheSame() {
         // the keys themselves: CanvasInteractionUiTest (undoRedoShortcuts, zoomAndFitKeys, shortcutsAreOff...)
         val lines = helpText(HelpPage.SHORTCUTS)
-        for (line in listOf("Esc: close the open menu; in insert mode cancel the new circle", "Ctrl+Z: undo", "Backspace: in insert mode undo the last step", "Ctrl+Shift+Z or Ctrl+Y: redo", "+ / -: zoom in / out", "Home or 0: fit")) {
+        for (line in listOf("Esc: close the open menu; in insert mode cancel the new circle; leave the sphere or pseudoline view", "Ctrl+Z: undo", "Backspace: in insert mode undo the last step", "Ctrl+Shift+Z or Ctrl+Y: redo", "+ / -: zoom in / out", "Home or 0: fit")) {
             assertTrue(line in lines, line)
             val (key, action) = line.split(": ")
             assertTrue("| $key | $action |" in guide, "USER_GUIDE.md: $line")
@@ -157,6 +157,9 @@ class HelpClaimsTest {
         assertTrue("| PageUp or , | previous arrangement" in guide && "| PageDown or . | next arrangement" in guide, "USER_GUIDE.md: PageUp / PageDown")
         assertSays(HelpPage.SHORTCUTS, "On a Mac, Cmd works like Ctrl")
         assertTrue("On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click." in flatGuide)
+        // the sphere view (keys: SphereUiTest)
+        assertSays(HelpPage.GENERAL, "View > Sphere (3D) shows any arrangement on a sphere")
+        assertTrue("**View > Sphere (3D)** shows any arrangement on a sphere" in flatGuide, "USER_GUIDE.md: sphere view")
         // the key rows of the guide's table (before the mouse rows) are exactly the Help's keys
         val guideKeys = guide.substringAfter("## Keyboard and mouse").lines().filter { it.startsWith("| ") }
             .map { it.split(" | ").first().removePrefix("| ") }.drop(1).takeWhile { !it.startsWith("Click") }

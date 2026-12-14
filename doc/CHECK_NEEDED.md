@@ -35,3 +35,7 @@ removes the line (and any marker).
   triangle; the crossings come 3-colored.", Maximum number of triangles "Arrangements with the most
   triangles, and constructions with many.", Simmons "160 triangles, the maximum, and triangle-saturated",
   Colorings "Koester's arrangement, whose crossings need 4 colors.".
+- Sphere view (2026-12-14): entry View > Sphere (3D), the bar "Sphere: drag to rotate" (tagged) with
+  its (i) text, Reset view, Back to plane; a view only (no clicks, Export SVG exports the plane);
+  uniform weights and centering on the crossings in the spherical iteration (how even it is, see
+  SPEC); no crossing colors on the sphere.

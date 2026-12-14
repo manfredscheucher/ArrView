@@ -41,6 +41,8 @@ import org.bytefred.arrview.core.IteratedTutte
 import org.bytefred.arrview.core.LayoutSettings
 import org.bytefred.arrview.core.NamedArrangement
 import org.bytefred.arrview.core.PseudolineView
+import org.bytefred.arrview.core.SphereDrawing
+import org.bytefred.arrview.core.SphereLayout
 import org.bytefred.arrview.core.TextFormat
 import org.bytefred.arrview.core.arrangementsFile
 import org.bytefred.arrview.core.canBeOuter
@@ -436,6 +438,76 @@ class AppState(
     private val cache = LinkedHashMap<LayoutKey, Drawing>()
     private var layoutJob: Job? = null
 
+    // ---- sphere view: the arrangement on a rotatable sphere ------------------------------
+    // (before the init below, whose relayout() reads [sphereView])
+
+    /** Whether the canvas shows the arrangement on the sphere ([SphereCanvas], spec 2026-12-14 "Sphere view"). */
+    var sphereView by mutableStateOf(false)
+        private set
+
+    /** The sphere drawing of [arrangement], null while it is computed. */
+    var sphere by mutableStateOf<SphereDrawing?>(null)
+        private set
+
+    /** The rotation and zoom of the sphere view (kept while the arrangement changes, reset on entering). */
+    val sphereTransform = SphereTransform()
+
+    private var sphereJob: Job? = null
+
+    private data class SphereKey(val arrangement: Arrangement, val settings: LayoutSettings)
+
+    private val sphereCache = LinkedHashMap<SphereKey, SphereDrawing>()
+
+    /** View menu "Sphere (3D)": on or off. */
+    fun toggleSphere() = if (sphereView) closeSphere() else showSphere()
+
+    /** Shows the arrangement on the sphere (any arrangement; not while a pseudocircle is threaded in). */
+    fun showSphere() {
+        if (sphereView || blockedByInsertion()) return
+        closePseudolines()
+        hoverFace = null
+        menuHighlight = null
+        sphereTransform.reset()
+        sphereView = true
+        relayoutSphere()
+    }
+
+    /** Back to the plane drawing. */
+    fun closeSphere() {
+        sphereJob?.cancel()
+        sphereJob = null
+        sphereView = false
+        sphere = null
+    }
+
+    /** Computes the sphere drawing of the current arrangement in the background (the previous one stays until then). */
+    private fun relayoutSphere() {
+        sphereJob?.cancel()
+        val key = SphereKey(arrangement, layoutSettings)
+        sphereCache[key]?.let { sphere = it; return }
+        if (sphere?.arrangement != key.arrangement) sphere = null
+        sphereJob = scope.launch {
+            val result = try {
+                withContext(layoutContext) {
+                    val layout = SphereLayout(key.arrangement, key.settings)
+                    while (!layout.step()) yield()
+                    layout.drawing()
+                }
+            } catch (e: IllegalArgumentException) {
+                showNote("Cannot draw on the sphere: ${e.message}")
+                return@launch
+            }
+            sphereCache[key] = result
+            while (sphereCache.size > SPHERE_CACHE_SIZE) sphereCache.remove(sphereCache.keys.first())
+            if (sphereView && arrangement == key.arrangement) sphere = result
+        }
+    }
+
+    /** Waits until the sphere drawing is computed (tests). */
+    suspend fun awaitSphere() {
+        sphereJob?.join()
+    }
+
     init {
         loadDisplayPrefs()
         relayout()
@@ -583,6 +655,7 @@ class AppState(
      * from the cache. The previous drawing stays until the new one is done.
      */
     private fun relayout() {
+        if (sphereView) relayoutSphere()
         layoutJob?.cancel()
         val key = LayoutKey(arrangement, model, outerKey, layoutSettings)
         cache[key]?.let { drawing = it; return }
@@ -1109,6 +1182,7 @@ class AppState(
     fun showPseudolines(c: Int) {
         val arr = arrangement
         if (pseudolineReason() != null || c !in 0 until arr.n || blockedByInsertion()) return
+        closeSphere()
         pseudolineJob?.cancel()
         pseudolineCircle = c
         pseudolines = null
@@ -1199,6 +1273,9 @@ class AppState(
 
         /** Drawings kept for undo / redo and switching back and forth. */
         private const val CACHE_SIZE = 32
+
+        /** Sphere drawings kept (undo / redo and set steps are instant). */
+        private const val SPHERE_CACHE_SIZE = 8
 
         /** The model 1 safety net checks an intersecting arrangement up to this many circles (n = 12: well under 0.1 s). */
         private const val CHECK_MAX_N = 12

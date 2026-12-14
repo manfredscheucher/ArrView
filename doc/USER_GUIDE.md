@@ -65,6 +65,10 @@ were loaded. Edits are kept when you switch; switching clears the undo history.
 
 - Zoom: mouse wheel, pinch, `+`/`-`. Pan: drag, or two fingers. Fit: View > Fit, Home or `0`.
 - Until you zoom or pan, the drawing refits when the canvas changes size.
+- **View > Sphere (3D)** shows any arrangement on a sphere, where no face is the outer one. The front
+  side is solid, the back side faint. Drag to rotate, wheel or pinch to zoom, arrow keys turn it, `0`
+  or **Reset view** resets. It stays on while you load or step through examples (edits happen in the
+  plane). **Back to plane** or Esc returns.
 
 ## Change the arrangement
 
@@ -185,7 +189,7 @@ reading) and About ArrView (source code, literature, version, licenses, feedback
 
 | Key or gesture | Action |
 |---|---|
-| Esc | close the open menu; in insert mode cancel the new circle |
+| Esc | close the open menu; in insert mode cancel the new circle; leave the sphere or pseudoline view |
 | Ctrl+O | open a file |
 | Ctrl+S | save to a file |
 | Ctrl+Z | undo |
@@ -193,11 +197,12 @@ reading) and About ArrView (source code, literature, version, licenses, feedback
 | Ctrl+Shift+Z or Ctrl+Y | redo |
 | + / - | zoom in / out |
 | Home or 0 | fit |
+| Arrow keys | turn the sphere |
 | PageUp or , | previous arrangement of a file or example entry |
 | PageDown or . | next arrangement of a file or example entry |
 | Click a face | flip, collapse or create a digon |
 | Right-click or long press | the menu of a face or an arc |
-| Drag / wheel or pinch | pan / zoom |
+| Drag / wheel or pinch | pan / zoom (on the sphere: rotate / zoom) |
 
 On a Mac, Cmd works like Ctrl and Ctrl+click like a right-click. While you type in a field or a menu
 is open, only Esc, Ctrl+O and Ctrl+S work.

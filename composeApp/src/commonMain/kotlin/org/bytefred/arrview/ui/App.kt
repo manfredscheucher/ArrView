@@ -39,8 +39,15 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import org.bytefred.arrview.core.Vec3
 import org.bytefred.arrview.core.exampleSearch
 import org.bytefred.arrview.core.parseExampleUrl
+
+/** The arrow keys turn the sphere view by this angle (radians, 10 degrees). */
+private const val ARROW_TURN = 0.1745
+
+private val X_AXIS = Vec3(1.0, 0.0, 0.0)
+private val Y_AXIS = Vec3(0.0, 1.0, 0.0)
 
 /** Landscape (side panel) needs at least this width in AUTO layout mode. */
 private val WIDE_MIN = 760.dp
@@ -147,6 +154,7 @@ fun App(
                                 if (state.textFieldsFocused == 0 && state.openMenu == null) focus.requestFocus()
                             }
                             if (state.pseudolineCircle != null) PseudolineCanvas(state)
+                            else if (state.sphereView) SphereCanvas(state)
                             else ArrangementCanvas(state, view, onInteract = { focus.requestFocus() })
                         }
                     }
@@ -241,6 +249,7 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
     }
     // the pseudoline view: Esc goes back to the pseudocircles
     if (state.pseudolineCircle != null && !cmd && e.key == Key.Escape) return true.also { state.closePseudolines() }
+    if (state.sphereView && !cmd && handleSphereKey(e.key, state)) return true
     when {
         cmd && e.key == Key.Z && e.isShiftPressed -> state.redo()
         cmd && e.key == Key.Z -> state.undo()
@@ -251,6 +260,23 @@ private fun handleKey(e: KeyEvent, state: AppState, view: ViewTransform): Boolea
         e.key == Key.MoveHome || e.key == Key.Zero -> state.requestFit()
         e.key == Key.PageUp || e.key == Key.Comma -> state.showSet(state.setIndex - 1)
         e.key == Key.PageDown || e.key == Key.Period -> state.showSet(state.setIndex + 1)
+        else -> return false
+    }
+    return true
+}
+
+/** The sphere view's keys: Esc back to the plane, + / - zoom, 0 / Home reset, the arrows turn it. */
+private fun handleSphereKey(key: Key, state: AppState): Boolean {
+    val t = state.sphereTransform
+    when (key) {
+        Key.Escape -> state.closeSphere()
+        Key.Plus, Key.Equals, Key.NumPadAdd -> t.zoomBy(ZOOM_STEP)
+        Key.Minus, Key.NumPadSubtract -> t.zoomBy(1 / ZOOM_STEP)
+        Key.MoveHome, Key.Zero -> t.reset()
+        Key.DirectionLeft -> t.rotate(Y_AXIS, -ARROW_TURN)
+        Key.DirectionRight -> t.rotate(Y_AXIS, ARROW_TURN)
+        Key.DirectionUp -> t.rotate(X_AXIS, -ARROW_TURN)
+        Key.DirectionDown -> t.rotate(X_AXIS, ARROW_TURN)
         else -> return false
     }
     return true
