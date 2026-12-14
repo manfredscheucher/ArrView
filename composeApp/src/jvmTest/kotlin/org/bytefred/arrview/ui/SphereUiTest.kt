@@ -77,7 +77,13 @@ class SphereUiTest {
         onNodeWithTag("sphere-canvas").performMouseInput { scroll(-2f) }
         waitForIdle()
         assertTrue(s.sphereTransform.zoom > 1.0)
-        onNodeWithTag("sphere-canvas").performKeyInput { pressKey(Key.DirectionLeft); pressKey(Key.Plus); pressKey(Key.Zero) }
+        val beforeArrow = s.sphereTransform.rotation.toList()
+        val zoomBefore = s.sphereTransform.zoom
+        onNodeWithTag("sphere-canvas").performKeyInput { pressKey(Key.DirectionLeft); pressKey(Key.Plus) }
+        waitForIdle()
+        assertNotEquals(beforeArrow, s.sphereTransform.rotation.toList())
+        assertTrue(s.sphereTransform.zoom > zoomBefore)
+        onNodeWithTag("sphere-canvas").performKeyInput { pressKey(Key.Zero) }
         waitForIdle()
         assertEquals(SphereTransform.START.toList(), s.sphereTransform.rotation.toList())
         assertEquals(1.0, s.sphereTransform.zoom)
