@@ -458,6 +458,9 @@ class AppState(
 
     private val sphereCache = LinkedHashMap<SphereKey, SphereDrawing>()
 
+    /** Why the sphere view cannot be entered now (the View menu shows it), or null. */
+    fun sphereReason(): String? = if (insertion != null && !sphereView) "not while inserting" else null
+
     /** View menu "Sphere (3D)": on or off. */
     fun toggleSphere() = if (sphereView) closeSphere() else showSphere()
 
@@ -476,16 +479,28 @@ class AppState(
     fun closeSphere() {
         sphereJob?.cancel()
         sphereJob = null
+        sphereJobKey = null
         sphereView = false
+        sphereComputing = false
         sphere = null
     }
 
+    /** Whether the sphere drawing of the shown arrangement is being computed (the previous one may still show). */
+    var sphereComputing by mutableStateOf(false)
+        private set
+
+    /** The key of the running sphere job. */
+    private var sphereJobKey: SphereKey? = null
+
     /** Computes the sphere drawing of the current arrangement in the background (the previous one stays until then). */
     private fun relayoutSphere() {
-        sphereJob?.cancel()
         val key = SphereKey(arrangement, layoutSettings)
-        sphereCache[key]?.let { sphere = it; return }
-        if (sphere?.arrangement != key.arrangement) sphere = null
+        // already being computed (a model switch or an outer face change calls this too)
+        if (key == sphereJobKey && sphereJob?.isActive == true) return
+        sphereJob?.cancel()
+        sphereCache[key]?.let { sphere = it; sphereComputing = false; return }
+        sphereComputing = true
+        sphereJobKey = key
         sphereJob = scope.launch {
             val result = try {
                 withContext(layoutContext) {
@@ -495,11 +510,15 @@ class AppState(
                 }
             } catch (e: IllegalArgumentException) {
                 showNote("Cannot draw on the sphere: ${e.message}")
+                if (sphereJobKey == key) sphereComputing = false
                 return@launch
             }
             sphereCache[key] = result
             while (sphereCache.size > SPHERE_CACHE_SIZE) sphereCache.remove(sphereCache.keys.first())
-            if (sphereView && arrangement == key.arrangement) sphere = result
+            if (sphereView && arrangement == key.arrangement && layoutSettings == key.settings) {
+                sphere = result
+                sphereComputing = false
+            }
         }
     }
 

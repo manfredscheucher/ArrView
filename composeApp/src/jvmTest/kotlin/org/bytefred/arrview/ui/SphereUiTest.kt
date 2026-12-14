@@ -20,6 +20,8 @@ import kotlinx.coroutines.runBlocking
 import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FurediPalastiFamily
+import org.bytefred.arrview.core.Vec3
+import kotlin.math.sqrt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -138,14 +140,14 @@ class SphereUiTest {
     fun theTransformIgnoresDegenerateInputAndStaysARotation() {
         val t = SphereTransform()
         val start = t.rotation.toList()
-        t.drag(Double.NaN, 1.0, 100.0)
-        t.drag(1.0, 1.0, 0.0)
-        t.drag(0.0, 0.0, 100.0)
+        t.arcball(Double.NaN, 1.0, 5.0, 5.0, 100.0)
+        t.arcball(1.0, 1.0, 8.0, 3.0, 0.0)
+        t.arcball(7.0, 7.0, 7.0, 7.0, 100.0)
         t.zoomBy(Double.POSITIVE_INFINITY)
         t.zoomBy(-1.0)
         assertEquals(start, t.rotation.toList())
         assertEquals(1.0, t.zoom)
-        repeat(5000) { t.drag(13.0 * (it % 7), -5.0 * (it % 3), 200.0) }
+        repeat(5000) { t.arcball(0.0, 0.0, 13.0 * (it % 7), -5.0 * (it % 3), 200.0) }
         val m = t.rotation
         for (i in 0..2) for (j in 0..2) {
             val dot = (0..2).sumOf { m[3 * i + it] * m[3 * j + it] }
@@ -153,5 +155,23 @@ class SphereUiTest {
         }
         t.zoomBy(1e9)
         assertEquals(SphereTransform.MAX_ZOOM, t.zoom)
+    }
+
+    @Test
+    fun arcballKeepsThePointUnderThePointer() {
+        val t = SphereTransform()
+        val r = 200.0
+        // the sphere point seen at (-50, 30) px from the center (y down) goes to (40, -20)
+        fun lifted(x: Double, y: Double) = Vec3(x / r, -y / r, sqrt(1 - (x * x + y * y) / (r * r)))
+        val seen = lifted(-50.0, 30.0)
+        val m = t.rotation
+        // the world point under the pointer: the transposed rotation of the view point
+        val world = Vec3(m[0] * seen.x + m[3] * seen.y + m[6] * seen.z, m[1] * seen.x + m[4] * seen.y + m[7] * seen.z, m[2] * seen.x + m[5] * seen.y + m[8] * seen.z)
+        t.arcball(-50.0, 30.0, 40.0, -20.0, r)
+        val now = t.apply(world)
+        val target = lifted(40.0, -20.0)
+        assertEquals(target.x, now.x, 1e-9)
+        assertEquals(target.y, now.y, 1e-9)
+        assertEquals(target.z, now.z, 1e-9)
     }
 }

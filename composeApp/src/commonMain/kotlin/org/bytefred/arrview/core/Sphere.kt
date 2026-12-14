@@ -21,7 +21,8 @@ data class Vec3(val x: Double, val y: Double, val z: Double) {
     fun normalizedOrNull(): Vec3? = length.let { if (it > 0.0 && it.isFinite()) times(1 / it) else null }
 
     companion object {
-        val NORTH = Vec3(0.0, 0.0, 1.0)
+        val X_AXIS = Vec3(1.0, 0.0, 0.0)
+        val Y_AXIS = Vec3(0.0, 1.0, 0.0)
     }
 }
 
@@ -48,6 +49,55 @@ private fun greatArc(a: Vec3, b: Vec3, count: Int): List<Vec3> {
         }
     }
 }
+
+/**
+ * The plane closest to [points] (least squares): its unit normal `n` and offset `d` (the plane is
+ * `n·x = d`), by the eigenvector of the smallest eigenvalue of the points' covariance (Jacobi
+ * rotations). On the sphere the plane cuts out the real circle closest to the points. Null for fewer
+ * than 3 points or non-finite ones.
+ */
+fun bestFitPlane(points: List<Vec3>): Pair<Vec3, Double>? {
+    if (points.size < 3 || points.any { !it.isFinite }) return null
+    val c = points.fold(Vec3(0.0, 0.0, 0.0)) { acc, q -> acc + q } * (1.0 / points.size)
+    val a = Array(3) { DoubleArray(3) }
+    for (q in points) {
+        val d = doubleArrayOf(q.x - c.x, q.y - c.y, q.z - c.z)
+        for (i in 0..2) for (j in 0..2) a[i][j] += d[i] * d[j]
+    }
+    val v = Array(3) { i -> DoubleArray(3) { j -> if (i == j) 1.0 else 0.0 } }
+    repeat(JACOBI_SWEEPS) {
+        for ((p, q) in listOf(0 to 1, 0 to 2, 1 to 2)) {
+            if (abs(a[p][q]) < 1e-300) continue
+            val theta = (a[q][q] - a[p][p]) / (2 * a[p][q])
+            val t = (if (theta >= 0) 1.0 else -1.0) / (abs(theta) + sqrt(theta * theta + 1))
+            val cs = 1 / sqrt(t * t + 1)
+            val sn = t * cs
+            for (k in 0..2) {
+                val akp = a[k][p]
+                val akq = a[k][q]
+                a[k][p] = cs * akp - sn * akq
+                a[k][q] = sn * akp + cs * akq
+            }
+            for (k in 0..2) {
+                val apk = a[p][k]
+                val aqk = a[q][k]
+                a[p][k] = cs * apk - sn * aqk
+                a[q][k] = sn * apk + cs * aqk
+            }
+            for (k in 0..2) {
+                val vkp = v[k][p]
+                val vkq = v[k][q]
+                v[k][p] = cs * vkp - sn * vkq
+                v[k][q] = sn * vkp + cs * vkq
+            }
+        }
+    }
+    val smallest = (0..2).minBy { a[it][it] }
+    val n = Vec3(v[0][smallest], v[1][smallest], v[2][smallest]).normalizedOrNull() ?: return null
+    return n to n.dot(c)
+}
+
+private const val JACOBI_SWEEPS = 8
 
 /**
  * The arrangement drawn on the unit sphere (spec 2026-12-14 "Sphere view"): every arc from crossing
@@ -87,12 +137,15 @@ class SphereDrawing(
  * 1. Start: the planar model 2 drawing ([ArrangementLayout] with [IteratedTutte] and the given
  *    settings, default outer face), mapped to the sphere by the inverse stereographic projection,
  *    scaled so that the vertices are centered in height; the outer face's vertex is the north pole.
- * 2. Spread: a spherical Tutte iteration. Every vertex moves halfway towards the normalized sum of
- *    its neighbors, then all are moved by minus their centroid (scaled like the step) and normalized again (the centering
- *    keeps them from collapsing to one point). A sweep is kept only if the drawing stays an
- *    embedding ([certify]); otherwise the step is halved (and doubled again, up to one half, after a
- *    kept sweep). It stops when nothing moves any more or
- *    after [maxSweeps] sweeps.
+ * 2. Spread: a spherical Tutte iteration (uniform weights). Every vertex moves halfway towards the
+ *    normalized sum of its neighbors, then all are moved by minus the crossings' centroid (scaled
+ *    like the step) and normalized again (the centering keeps them from collapsing to one point). A
+ *    sweep is kept only if the drawing stays an embedding ([certify]); otherwise the step is halved
+ *    (and doubled again, up to one half, after a kept sweep). The phase ends when nothing moves any
+ *    more, after [maxSweeps] sweeps, or when the step has become tiny (ten rejected sweeps in a row).
+ * 2b. Rounding: the same sweeps once more, now every vertex on a circle is also pulled (by
+ *    [circlePull]) to the circle's best-fit plane ([bestFitPlane]), so the circles come out closer to
+ *    real circles on the sphere. Again only certified sweeps are kept.
  * 3. Curves: every arc is a smooth curve through its two crossings (cubic Hermite pieces in space,
  *    tangents along the circle, projected to the sphere). If that curve leaves the triangle fans of
  *    its two faces, the curve also passes through its arc vertex; if that one leaves them too, the
@@ -104,6 +157,8 @@ class SphereLayout(
     val arrangement: Arrangement,
     settings: LayoutSettings = LayoutSettings(),
     private val maxSweeps: Int = MAX_SWEEPS,
+    /** The pull towards real circles in the second phase (0: only the Tutte phase). */
+    private val circlePull: Double = CIRCLE_PULL,
 ) {
     private val arr = arrangement
     private val primal = PrimalGraph(arr)
@@ -118,6 +173,18 @@ class SphereLayout(
 
     /** The head crossing (entry) of dart [a]: the tail of the next dart along its face. */
     private fun headCrossing(a: Int) = arr.faceSuccessors[a] / 2
+
+    /** The vertices along every circle: its crossings and arc vertices alternately. */
+    private val circleVertices: List<IntArray> = (0 until arr.n).map { c ->
+        (arr.offset(c) until arr.offset(c + 1)).flatMap { k -> listOf(crossingVertex(k), arcVertex(k)) }.toIntArray()
+    }
+
+    /** The circles through every vertex (two at a crossing, one at an arc vertex, none at a face vertex). */
+    private val circlesOf: List<IntArray> = run {
+        val lists = List(vertexCount) { ArrayList<Int>(2) }
+        for ((c, vs) in circleVertices.withIndex()) for (v in vs) if (c !in lists[v]) lists[v] += c
+        lists.map { it.toIntArray() }
+    }
 
     private val neighbors: List<IntArray> = run {
         val adj = List(vertexCount) { ArrayList<Int>(4) }
@@ -157,6 +224,14 @@ class SphereLayout(
     /** The current sweep's step (a fraction of the way to the neighbors' direction). */
     private var lambda = START_STEP
 
+    /** Sweeps per [step]: about the same work per step for every size (the web has one thread). */
+    private val sweepsPerStep = (WORK_PER_STEP / vertexCount).coerceIn(1, 10)
+
+    /** Whether the second phase runs, which pulls the circles towards real circles. */
+    private var rounding = false
+
+    private var phaseSweeps = 0
+
     /** Number of sweeps done (kept or not). */
     var sweeps = 0
         private set
@@ -177,10 +252,11 @@ class SphereLayout(
             valid = certify(positions)
             return false
         }
-        repeat(SWEEPS_PER_STEP) {
-            if (sweeps >= maxSweeps || lambda < MIN_STEP) { done = true; return true }
+        repeat(sweepsPerStep) {
+            if (phaseSweeps >= maxSweeps || lambda < MIN_STEP) return endPhase()
             sweeps++
-            val next = sweep(positions, lambda)
+            phaseSweeps++
+            val next = sweep(positions, lambda, if (rounding) circlePull else 0.0)
             val ok = next != null && certify(next)
             when {
                 ok -> {
@@ -189,13 +265,25 @@ class SphereLayout(
                     positions = next
                     valid = true
                     lambda = minOf(START_STEP, lambda * 2)
-                    if (moved < CONVERGED) { done = true; return true }
+                    if (moved < CONVERGED) return endPhase()
                 }
                 // a start that is no embedding (not seen so far): spread anyway
                 !valid && next != null -> positions = next
                 else -> lambda /= 2
             }
         }
+        return false
+    }
+
+    /** After the Tutte phase the rounding phase (if [circlePull] > 0), after that the end. */
+    private fun endPhase(): Boolean {
+        if (rounding || circlePull <= 0.0) {
+            done = true
+            return true
+        }
+        rounding = true
+        phaseSweeps = 0
+        lambda = START_STEP
         return false
     }
 
@@ -288,8 +376,13 @@ class SphereLayout(
         return abs(total - 4 * PI) < AREA_TOLERANCE
     }
 
-    /** One sweep with step [lambda] and the centering; null if a point degenerates. */
-    private fun sweep(p: DoubleArray, lambda: Double): DoubleArray? {
+    /**
+     * One sweep with step [lambda] and the centering; null if a point degenerates. The target of a
+     * vertex is the direction of its neighbors' sum; on a circle it is mixed (by [pull]) with
+     * the vertex projected to the circle's best-fit plane, which rounds the circles towards real ones.
+     */
+    private fun sweep(p: DoubleArray, lambda: Double, pull: Double): DoubleArray? {
+        val planes = if (pull > 0) circleVertices.map { vs -> bestFitPlane(vs.map { at(p, it) }) } else emptyList()
         val next = DoubleArray(p.size)
         var cx = 0.0
         var cy = 0.0
@@ -299,8 +392,19 @@ class SphereLayout(
             var sy = 0.0
             var sz = 0.0
             for (u in neighbors[v]) { sx += p[3 * u]; sy += p[3 * u + 1]; sz += p[3 * u + 2] }
-            val target = Vec3(sx, sy, sz).normalizedOrNull() ?: return null
             val here = at(p, v)
+            var target = Vec3(sx, sy, sz).normalizedOrNull() ?: return null
+            // the vertex projected to the planes of its circles, back on the sphere
+            var rx = 0.0
+            var ry = 0.0
+            var rz = 0.0
+            if (pull > 0) for (c in circlesOf[v]) {
+                val (n, d) = planes[c] ?: continue
+                val q = (here - n * (n.dot(here) - d)).normalizedOrNull() ?: continue
+                rx += q.x; ry += q.y; rz += q.z
+            }
+            val round = Vec3(rx, ry, rz).normalizedOrNull()
+            if (round != null) target = (target * (1 - pull) + round * pull).normalizedOrNull() ?: target
             val moved = (here + (target - here) * lambda).normalizedOrNull() ?: return null
             next[3 * v] = moved.x; next[3 * v + 1] = moved.y; next[3 * v + 2] = moved.z
             if (v < crossingCount) { cx += moved.x; cy += moved.y; cz += moved.z }
@@ -350,11 +454,9 @@ class SphereLayout(
             if (fits(k, viaArc)) viaArc else bent[k]
         }
         val smoothCount = arcs.indices.count { arcs[it] !== bent[it] }
-        val drawing = SphereDrawing(arr, arcs, faceCenters, valid = false, smoothArcs = smoothCount)
-        if (valid && certifyDrawing(drawing)) return SphereDrawing(arr, arcs, faceCenters, valid = true, smoothArcs = smoothCount)
+        if (valid && certifyArcs(arr, arcs, faceCenters)) return SphereDrawing(arr, arcs, faceCenters, valid = true, smoothArcs = smoothCount)
         // the smooth arcs together do not cover the sphere once (not seen so far): all bent
-        val all = SphereDrawing(arr, bent, faceCenters, valid = false, smoothArcs = 0)
-        return SphereDrawing(arr, bent, faceCenters, valid = valid && certifyDrawing(all), smoothArcs = 0)
+        return SphereDrawing(arr, bent, faceCenters, valid = valid && certifyArcs(arr, bent, faceCenters), smoothArcs = 0)
     }
 
     /**
@@ -370,15 +472,23 @@ class SphereLayout(
             val len = (b - a).length
             val ta = tangent(window[i - 1], a, b) * len
             val tb = tangent(a, b, window[i + 2]) * len
-            val count = pieces(a, b)
-            for (j in 1..count) {
-                if (j == count) { out += b; continue }
-                val t = j.toDouble() / count
+            fun at(t: Double): Vec3 {
                 val t2 = t * t
                 val t3 = t2 * t
                 val q = a * (2 * t3 - 3 * t2 + 1) + ta * (t3 - 2 * t2 + t) + b * (-2 * t3 + 3 * t2) + tb * (t3 - t2)
-                out += q.normalizedOrNull() ?: Vec3(Double.NaN, Double.NaN, Double.NaN)
+                return q.normalizedOrNull() ?: Vec3(Double.NaN, Double.NaN, Double.NaN)
             }
+            // halves a piece until it is at most MAX_PIECE long on the sphere (the projection
+            // spreads uniform parameters unevenly when the chord passes near the center)
+            fun sample(t0: Double, p0: Vec3, t1: Double, p1: Vec3, depth: Int) {
+                if (depth < MAX_DEPTH && !(angleBetween(p0, p1) <= MAX_PIECE)) {
+                    val tm = (t0 + t1) / 2
+                    val pm = at(tm)
+                    sample(t0, p0, tm, pm, depth + 1)
+                    sample(tm, pm, t1, p1, depth + 1)
+                } else out += p1
+            }
+            sample(0.0, a, 1.0, b, 0)
         }
         return out
     }
@@ -389,15 +499,18 @@ class SphereLayout(
         return (d - b * d.dot(b)).normalizedOrNull() ?: Vec3(0.0, 0.0, 0.0)
     }
 
-    /** Number of pieces for a curve from [a] to [b]: at most [MAX_PIECE] radians each. */
+    /** Number of great-circle pieces from [a] to [b]: at most [MAX_PIECE] radians each. */
     private fun pieces(a: Vec3, b: Vec3): Int = ceil(angleBetween(a, b) / MAX_PIECE).toInt().coerceIn(1, 64)
 
     companion object {
-        /** At most this many spreading sweeps. */
+        /** How strongly a vertex on a circle is pulled to the circle's best-fit plane in the rounding phase. */
+        const val CIRCLE_PULL = 0.3
+
+        /** At most this many sweeps per phase. */
         const val MAX_SWEEPS = 400
 
-        /** Sweeps per [step]. */
-        private const val SWEEPS_PER_STEP = 10
+        /** Vertex updates per [step] (a sweep updates every vertex once). */
+        private const val WORK_PER_STEP = 20_000
 
         /** The first sweep goes halfway (the graph is bipartite: full steps would oscillate). */
         private const val START_STEP = 0.5
@@ -420,18 +533,24 @@ class SphereLayout(
         /** Longest piece of a drawn curve, in radians (about 2.3 degrees). */
         private const val MAX_PIECE = 0.04
 
+        /** At most 2^10 pieces per half of a smooth curve. */
+        private const val MAX_DEPTH = 10
+
         /**
          * Whether [d] is an embedding with the arrangement's rotation system: every face is covered
          * by the triangles from its center to the pieces of its boundary, all counterclockwise, and
          * together they cover the sphere once (see [certify]).
          */
-        fun certifyDrawing(d: SphereDrawing): Boolean {
-            val arr = d.arrangement
+        fun certifyDrawing(d: SphereDrawing): Boolean = certifyArcs(d.arrangement, d.arcs, d.faceCenters)
+
+        /** [certifyDrawing] for the [arcs] (per crossing entry) and [faceCenters] of [arr]. */
+        private fun certifyArcs(arr: Arrangement, arcs: List<List<Vec3>>, faceCenters: List<Vec3>): Boolean {
             var total = 0.0
             for (f in arr.faces.indices) {
-                val c = d.faceCenters[f]
+                val c = faceCenters[f]
                 for (a in arr.faces[f]) {
-                    for ((p, q) in d.side(a).zipWithNext()) {
+                    val arc = arcs[arr.arcOfDart(a)]
+                    for ((p, q) in (if (a % 2 == 0) arc else arc.asReversed()).zipWithNext()) {
                         if (!p.isFinite || !q.isFinite || c.dot(q.cross(p)) <= MIN_DET) return false
                         total += sphericalTriangleArea(c, q, p)
                     }
@@ -439,75 +558,5 @@ class SphereLayout(
             }
             return abs(total - 4 * PI) < AREA_TOLERANCE
         }
-    }
-}
-
-/** Independent checks of a [SphereDrawing] (tests): crossing pieces and the order of the arcs at every crossing. */
-object SphereCheck {
-    /** Points that are not on the unit sphere (up to [tolerance]). */
-    fun offSphere(d: SphereDrawing, tolerance: Double = 1e-9): Int =
-        d.arcs.sumOf { arc -> arc.count { abs(it.length - 1) > tolerance } } + d.faceCenters.count { abs(it.length - 1) > tolerance }
-
-    /**
-     * Pairs of pieces (great-circle segments of the arcs) that meet anywhere but at a common end
-     * (brute force over all pairs with overlapping caps): 0 for an embedding.
-     */
-    fun crossingPieces(d: SphereDrawing): Int {
-        class Piece(val a: Vec3, val b: Vec3) {
-            val center = (a + b).normalizedOrNull() ?: a
-            val radius = angleBetween(a, b) / 2 + 1e-9
-            val normal = a.cross(b)
-        }
-        val pieces = d.arcs.flatMap { arc -> arc.zipWithNext().map { (a, b) -> Piece(a, b) } }
-        fun same(p: Vec3, q: Vec3) = (p - q).length < 1e-12
-        fun within(x: Vec3, s: Piece) = s.a.cross(x).dot(s.normal) >= 0 && x.cross(s.b).dot(s.normal) >= 0
-        var count = 0
-        for (i in pieces.indices) for (j in i + 1 until pieces.size) {
-            val s = pieces[i]
-            val t = pieces[j]
-            if (angleBetween(s.center, t.center) > s.radius + t.radius) continue
-            if (same(s.a, t.a) || same(s.a, t.b) || same(s.b, t.a) || same(s.b, t.b)) continue
-            val line = s.normal.cross(t.normal).normalizedOrNull() ?: continue
-            if (listOf(line, line * -1.0).any { within(it, s) && within(it, t) }) count++
-        }
-        return count
-    }
-
-    /**
-     * Crossings where the four arcs do not leave in the arrangement's counterclockwise order
-     * ([Arrangement.sigma]) seen from outside the sphere: 0 if the drawing keeps the rotation system.
-     */
-    fun wrongRotations(d: SphereDrawing): Int {
-        val arr = d.arrangement
-        var wrong = 0
-        for (k in 0 until arr.size) {
-            if (arr.partners[k] < k) continue
-            val x = d.crossing(k)
-            val e1 = (d.side(2 * k)[1] - x).let { it - x * it.dot(x) }.normalizedOrNull() ?: return -1
-            val e2 = x.cross(e1)
-            val angles = ArrayList<Double>()
-            var a = 2 * k
-            repeat(4) {
-                val dir = d.side(a)[1] - x
-                angles += atan2(dir.dot(e2), dir.dot(e1)).let { if (it < -1e-12) it + 2 * PI else maxOf(it, 0.0) }
-                a = arr.sigma(a)
-            }
-            if (!(angles[0] < angles[1] && angles[1] < angles[2] && angles[2] < angles[3])) wrong++
-        }
-        return wrong
-    }
-
-    /** The ratio of the longest to the shortest arc (crossing to crossing, along the curve): how even the drawing is. */
-    fun arcLengthRatio(d: SphereDrawing): Double {
-        val lengths = d.arcs.map { arc -> arc.zipWithNext().sumOf { (a, b) -> angleBetween(a, b) } }
-        return lengths.max() / lengths.min()
-    }
-
-    /** The smallest angle between two crossings, in radians. */
-    fun closestCrossings(d: SphereDrawing): Double {
-        val pts = (0 until d.arrangement.size).filter { d.arrangement.partners[it] > it }.map { d.crossing(it) }
-        var best = PI
-        for (i in pts.indices) for (j in i + 1 until pts.size) best = minOf(best, angleBetween(pts[i], pts[j]))
-        return best
     }
 }

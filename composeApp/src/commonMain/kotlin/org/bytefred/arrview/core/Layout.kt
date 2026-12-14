@@ -299,9 +299,7 @@ class ArrangementLayout(val arrangement: Arrangement, val model: DrawModel, val 
     /** The [problem]'s vertex of crossing entry [k] (both models). */
     internal fun vertexOfCrossing(k: Int) = primal.vertexOfCrossing[k]
 
-    // model 2 vertex numbering: crossings, then arcs, then the faces without the outer one
-
-    /** Model 2: the [problem]'s vertex of arc [k] (from crossing [k] to the next one on its circle). */
+    /** Model 2 (vertices: crossings, then arcs, then the faces without the outer one): the [problem]'s vertex of arc [k] (from crossing [k] to the next one on its circle). */
     internal fun arcVertex(k: Int) = crossings + k
 
     /** Model 2: the [problem]'s vertex of face [f] (not the outer face, which has none). */

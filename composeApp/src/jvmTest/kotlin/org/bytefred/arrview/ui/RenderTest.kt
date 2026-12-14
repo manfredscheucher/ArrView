@@ -13,6 +13,7 @@ import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
 import org.bytefred.arrview.core.InsertionMove
 import org.bytefred.arrview.core.TextFormat
+import org.bytefred.arrview.core.Vec3
 import org.bytefred.arrview.core.values
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
@@ -78,8 +79,15 @@ class RenderTest {
             s.load(name, Examples.byName(name)!!.arrangement(0))
             runBlocking { s.awaitSphere() }
             assertEquals(s.arrangement, s.sphere?.arrangement)
+            s.sphereTransform.reset()
             render(s, file = "sphere-$name.png")
+            // two more angles: turned sideways, and seen from below
+            s.sphereTransform.rotate(Vec3(0.0, 1.0, 0.0), 2.0)
+            render(s, file = "sphere-$name-side.png")
+            s.sphereTransform.rotate(Vec3(1.0, 0.0, 0.0), -1.6)
+            render(s, file = "sphere-$name-below.png")
         }
+        s.sphereTransform.reset()
         for (f in FAMILIES) {
             val n = f.values.last()
             s.load(f.arrangementName(n), f.generate(n))
@@ -87,7 +95,7 @@ class RenderTest {
             render(s, file = "sphere-${f.id}-$n.png")
         }
         // turned and zoomed, and in portrait
-        s.sphereTransform.drag(300.0, 120.0, 350.0)
+        s.sphereTransform.arcball(0.0, 0.0, 300.0, 120.0, 350.0)
         s.sphereTransform.zoomBy(2.5)
         render(s, file = "sphere-zoomed.png")
         render(s, w = 420, h = 860, file = "sphere-portrait.png")

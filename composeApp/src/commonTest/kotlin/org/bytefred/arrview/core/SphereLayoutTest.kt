@@ -30,8 +30,10 @@ class SphereLayoutTest {
     private fun check(label: String, arr: Arrangement): SphereDrawing {
         val layout = SphereLayout(arr)
         val d = layout.run()
+        val flat = SphereLayout(arr, circlePull = 0.0).run()
+        println("  without rounding: arcRatio=${SphereCheck.arcLengthRatio(flat)} planarity=${SphereCheck.planarity(flat)}")
         println("$label: n=${arr.n} sweeps=${layout.sweeps} valid=${d.valid} smooth=${d.smoothArcs}/${arr.size} " +
-            "arcRatio=${SphereCheck.arcLengthRatio(d)} closest=${SphereCheck.closestCrossings(d)}")
+            "arcRatio=${SphereCheck.arcLengthRatio(d)} closest=${SphereCheck.closestCrossings(d)} planarity=${SphereCheck.planarity(d)}")
         assertTrue(d.valid, "$label: certified embedding")
         assertEquals(0, SphereCheck.offSphere(d), "$label: on the unit sphere")
         assertEquals(0, SphereCheck.wrongRotations(d), "$label: rotation system at the crossings")
@@ -52,7 +54,8 @@ class SphereLayoutTest {
             val t = TimeSource.Monotonic.markNow()
             val layout = SphereLayout(arr)
             val d = layout.run()
-            println("$label: n=${arr.n} sweeps=${layout.sweeps} valid=${d.valid} smooth=${d.smoothArcs}/${arr.size} ratio=${SphereCheck.arcLengthRatio(d)} ${t.elapsedNow()}")
+            assertEquals(0, SphereCheck.wrongRotations(d), label)
+            println("$label: n=${arr.n} sweeps=${layout.sweeps} valid=${d.valid} smooth=${d.smoothArcs}/${arr.size} ratio=${SphereCheck.arcLengthRatio(d)} planarity=${SphereCheck.planarity(d)} ${t.elapsedNow()}")
             assertTrue(d.valid, label)
         }
     }
@@ -97,5 +100,65 @@ class SphereLayoutTest {
         // an octant: 4π / 8, counterclockwise seen from outside
         assertEquals(PI / 2, sphericalTriangleArea(x, y, z), 1e-12)
         assertEquals(-PI / 2, sphericalTriangleArea(x, z, y), 1e-12)
+    }
+
+    @Test
+    fun theChecksFindCrossingsOverlapsAndPointsOffTheSphere() {
+        fun v(x: Double, y: Double, z: Double) = Vec3(x, y, z).normalizedOrNull()!!
+        val far = listOf(v(0.0, -1.0, 0.1), v(0.1, -1.0, 0.2))
+        val farther = listOf(v(-1.0, -0.2, 0.0), v(-1.0, -0.3, 0.1))
+        fun drawing(arcs: List<List<Vec3>>) = SphereDrawing(Arrangement.two(), arcs, emptyList(), valid = false, smoothArcs = 0)
+        val quarter = listOf(v(1.0, 0.0, 0.0), v(0.0, 1.0, 0.0))
+        // a piece through the quarter circle
+        assertEquals(1, SphereCheck.crossingPieces(drawing(listOf(quarter, listOf(v(0.5, 0.5, -0.7), v(0.5, 0.5, 0.7)), far, farther))))
+        // a piece lying on it (same great circle, overlapping)
+        assertEquals(1, SphereCheck.crossingPieces(drawing(listOf(quarter, listOf(v(0.9, 0.2, 0.0), v(0.3, 0.7, 0.0)), far, farther))))
+        assertEquals(0, SphereCheck.crossingPieces(drawing(listOf(quarter, listOf(v(0.5, 0.5, 0.3), v(0.5, 0.5, 0.7)), far, farther))))
+        assertEquals(2, SphereCheck.offSphere(drawing(listOf(quarter, listOf(Vec3(0.5, 0.5, 0.3), Vec3(0.0, 0.0, 2.0)), far, farther))))
+    }
+
+    @Test
+    fun aBrokenDrawingFailsTheCertificateAndTheIndependentChecks() {
+        val d = SphereLayout(Examples.start.arrangement()).run()
+        val arr = d.arrangement
+        // move one crossing (on both its arcs and the arcs ending there) to the other side of the sphere
+        val k = 0
+        val moved = d.crossing(k) * -1.0
+        val ends = setOf(k, arr.partners[k])
+        val arcs = d.arcs.mapIndexed { i, arc ->
+            when {
+                i in ends -> listOf(moved) + arc.drop(1)
+                arr.nextOnCircle(i) in ends -> arc.dropLast(1) + moved
+                else -> arc
+            }
+        }
+        val broken = SphereDrawing(arr, arcs, d.faceCenters, valid = false, smoothArcs = 0)
+        assertTrue(!SphereLayout.certifyDrawing(broken))
+        assertTrue(SphereCheck.crossingPieces(broken) > 0)
+    }
+
+    @Test
+    fun theRoundingPhaseMakesTheCirclesFlatter() {
+        for (name in listOf("n16-great-triangle-saturated-simmons", "n9-great-nonr-ringel", "n7-connected-koester")) {
+            val round = SphereLayout(example(name)).run()
+            val flat = SphereLayout(example(name), circlePull = 0.0).run()
+            assertTrue(SphereCheck.planarity(round) < SphereCheck.planarity(flat), name)
+        }
+    }
+
+    @Test
+    fun sampledMembersOfEverySet() {
+        for (set in Examples.sets) {
+            val step = maxOf(1, set.size / 3)
+            for (i in 0 until set.size step step) {
+                val d = SphereLayout(set.arrangement(i)).run()
+                val label = "${set.name} #${i + 1}"
+                assertTrue(d.valid, label)
+                if (d.arrangement.n <= 8) {
+                    assertEquals(0, SphereCheck.wrongRotations(d), label)
+                    assertEquals(0, SphereCheck.crossingPieces(d), label)
+                }
+            }
+        }
     }
 }

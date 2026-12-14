@@ -42,12 +42,10 @@ import androidx.compose.ui.unit.dp
 import org.bytefred.arrview.core.Vec3
 import org.bytefred.arrview.core.exampleSearch
 import org.bytefred.arrview.core.parseExampleUrl
+import kotlin.math.PI
 
-/** The arrow keys turn the sphere view by this angle (radians, 10 degrees). */
-private const val ARROW_TURN = 0.1745
-
-private val X_AXIS = Vec3(1.0, 0.0, 0.0)
-private val Y_AXIS = Vec3(0.0, 1.0, 0.0)
+/** The arrow keys turn the sphere view by this angle (10 degrees). */
+private const val ARROW_TURN = PI / 18
 
 /** Landscape (side panel) needs at least this width in AUTO layout mode. */
 private val WIDE_MIN = 760.dp
@@ -154,7 +152,7 @@ fun App(
                                 if (state.textFieldsFocused == 0 && state.openMenu == null) focus.requestFocus()
                             }
                             if (state.pseudolineCircle != null) PseudolineCanvas(state)
-                            else if (state.sphereView) SphereCanvas(state)
+                            else if (state.sphereView) SphereCanvas(state, onInteract = { focus.requestFocus() })
                             else ArrangementCanvas(state, view, onInteract = { focus.requestFocus() })
                         }
                     }
@@ -273,10 +271,10 @@ private fun handleSphereKey(key: Key, state: AppState): Boolean {
         Key.Plus, Key.Equals, Key.NumPadAdd -> t.zoomBy(ZOOM_STEP)
         Key.Minus, Key.NumPadSubtract -> t.zoomBy(1 / ZOOM_STEP)
         Key.MoveHome, Key.Zero -> t.reset()
-        Key.DirectionLeft -> t.rotate(Y_AXIS, -ARROW_TURN)
-        Key.DirectionRight -> t.rotate(Y_AXIS, ARROW_TURN)
-        Key.DirectionUp -> t.rotate(X_AXIS, -ARROW_TURN)
-        Key.DirectionDown -> t.rotate(X_AXIS, ARROW_TURN)
+        Key.DirectionLeft -> t.rotate(Vec3.Y_AXIS, -ARROW_TURN)
+        Key.DirectionRight -> t.rotate(Vec3.Y_AXIS, ARROW_TURN)
+        Key.DirectionUp -> t.rotate(Vec3.X_AXIS, -ARROW_TURN)
+        Key.DirectionDown -> t.rotate(Vec3.X_AXIS, ARROW_TURN)
         else -> return false
     }
     return true

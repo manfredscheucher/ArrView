@@ -26,9 +26,13 @@ example; web build clean.
   rotation system is counterclockwise seen from outside. (2) Spread: spherical Tutte sweeps, every
   vertex moves halfway to the normalized sum of its neighbors (uniform weights), then the crossings'
   centroid is subtracted and all are normalized; a sweep is kept only if the drawing is still a
-  certified embedding, else the step is halved (doubled again after a kept sweep); at most 400 sweeps
-  or until it does not move. (3) Curves: each arc is a smooth curve through its two crossings
-  (Hermite pieces, tangents along the circle, projected to the sphere, pieces at most 0.04 rad); if it
+  certified embedding, else the step is halved (doubled again after a kept sweep); at most 400 sweeps,
+  until it does not move, or until ten sweeps in a row were refused. (2b) Rounding (after Manfred's
+  feedback below): the same sweeps once more, each vertex on a circle also pulled (weight 0.3) to the
+  projection onto its circle's least-squares plane, so the circles come out closer to real circles;
+  again only certified sweeps are kept. (3) Curves: each arc is a smooth curve through its two crossings
+  (Hermite pieces, tangents along the circle, projected to the sphere, halved until every piece is at
+  most 0.04 rad on the sphere); if it
   leaves the fans of its two faces, through its arc vertex too; else two great-circle pieces through
   the arc vertex.
 - Certificate (`SphereLayout.certify`, `certifyDrawing`): per face, the triangles from its vertex to
@@ -36,31 +40,48 @@ example; web build clean.
   4π. Then the drawing is a degree-1 branched covering, i.e. an embedding, with the arrangement's
   rotation system. Independent test checks (`SphereCheck`): brute-force no two pieces meet except at
   common ends, the four arcs leave every crossing in `sigma`'s counterclockwise order, all points on the
-  unit sphere.
-- View (`ui/SphereCanvas.kt`): View > Sphere (3D) (a check item; in the sphere view Fit / Zoom act on
-  the sphere). The canvas is replaced, as by the pseudoline view, with a bar "Sphere: drag to rotate"
-  (i) (check needed), Reset view, Back to plane (also Esc). Orthographic projection; the back side is
-  drawn first and dimmed by a translucent shaded disc, then the front; triangles and digons filled as on
-  the canvas (faces on the rim: their fan triangles subdivided and clipped at the rim); the circle
-  numbers at each circle's point nearest to the viewer. Mouse drag and touch drag rotate (axis in the
-  view plane perpendicular to the drag, angle drag length / radius), wheel and pinch zoom (0.5 to 6),
-  arrow keys turn by 10 degrees, + / - zoom, 0 / Home reset. The view stays on through loads, set steps,
-  undo / redo (the drawing is recomputed in the background, 8 cached); entering the pseudoline view
-  leaves it; entering is refused during insert mode.
-- Results on every bundled set (first member) and every family at its smallest and largest n: all
-  certified, all arcs smooth. Times on the JVM: n <= 16 under 60 ms, Füredi–Palásti n = 42 0.8 s,
-  min-triangles n = 42 1.1 s.
+  unit sphere (in `commonTest`, with tests that they do find crossings, overlaps and broken drawings).
+  If the certificate ever fails, the bar says "not verified: curves may cross".
+- View (`ui/SphereCanvas.kt`): View > Sphere (3D) (a check item, grayed out "not while inserting"; in
+  the sphere view the View menu's Reset view / Zoom act on the sphere). The canvas is replaced, as by
+  the pseudoline view, with a bar "Sphere: drag to rotate" (i) (check needed), Reset view, Back to
+  plane (also Esc). Slight perspective (eye at 5 radii). Depth cues: a lit, translucent sphere body
+  (radial gradient from the upper left, darker rim), a highlight, a soft shadow below; front triangles
+  and digons shaded by the light (alpha 0.82, so the back shows through a little), front curves
+  thinner towards the rim (4 width bands); the back side through the body: faces tinted, curves
+  dashed and thinner, its crossings as small dots. Faces cut by the outline follow the outline. The
+  circle numbers at each circle's point nearest to the viewer. Mouse and touch drag rotate by an
+  arcball (the point under the pointer stays under it), wheel and pinch zoom (0.5 to 6), arrow keys
+  turn by 10 degrees, + / - zoom, 0 / Home reset; a press takes the keyboard focus. The view stays on
+  through loads, set steps, undo / redo (computed in the background, "Computing…" over the previous
+  drawing, 8 cached); entering the pseudoline view leaves it.
+- Results (SphereLayoutTest): every bundled set (a few members each) and every family at its smallest
+  and largest n are certified, all arcs smooth. Arc length ratio (longest / shortest) and planarity
+  (largest RMS distance of a circle's crossings from its best-fit plane), without -> with rounding:
+  Krupp 1.0 / 0 (an octahedron) both; start example 1.18 / 0.151 -> 1.57 / 0.125; Simmons 1.19 / 0.075
+  -> 2.45 / 0.034; Ringel 1.38 / 0.109 -> 2.23 / 0.078; Koester 1.31 / 0.070 -> 1.62 / 0.039;
+  min-triangles n = 42 ratio 7.2. So the rounding trades evenness for rounder circles. JVM times:
+  n <= 16 under 60 ms, n = 42 0.8 to 1.1 s (each step does about 20 000 vertex updates, then yields).
+
+### Feedback (Manfred, 2026-12-14, via the coordinator, on the first renders)
+
+It must look really 3D and natural: shading of the sphere body, front and back clearly distinguished,
+maybe slight perspective, smooth curves. Pseudocircles should curve like real circles where possible
+(e.g. an energy term pulling each circle towards its best-fit plane), finely subdivided. Back faces and
+crossings readable (tinted, dashed or lighter curves, crossings marked), not a ghost image. Rotate by
+arcball drag, touch drag, smooth. Done as described above (rounding phase, perspective, shading, back
+side, arcball).
 
 ### Decisions (Claude's, check needed)
 
 - Sphere view is a view only: no clicks on faces, no Export of the 3D picture (Export SVG still exports
   the plane drawing).
-- Uniform weights in the spherical iteration (not the area weights of the plane iteration): with them
-  great arrangements come out nearly regular (Krupp an exact octahedron, arc length ratio 1.0; Simmons
-  1.19; the hardest example, min-triangles n = 42, 6.2).
+- Uniform weights in the spherical iteration (not the area weights of the plane iteration), then the
+  rounding phase with pull 0.3: a trade-off between evenness and round circles (numbers above).
 - Centering by the crossings' centroid (with all vertices, n = 2 stayed lopsided).
 - Entry in the View menu (not the toolbar), the bar wording "Sphere: drag to rotate", its (i) text,
-  "Back to plane", the start tilt, the faint back side by a translucent disc.
+  "Back to plane", "not verified: curves may cross", the start tilt, the look (light from the upper
+  left, perspective 5 radii, alphas, dashes, width bands, shadow).
 - No crossing colors (the colored crossing discs of the canvas) on the sphere.
 
 ## 2026-12-13: Triangle extremes, Blanc family, Ringel's arrangement, pseudoline view
