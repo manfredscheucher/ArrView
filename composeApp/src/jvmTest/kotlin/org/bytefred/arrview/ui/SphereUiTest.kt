@@ -21,7 +21,6 @@ import org.bytefred.arrview.core.Arrangement
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FurediPalastiFamily
 import org.bytefred.arrview.core.Vec3
-import kotlin.math.sqrt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,17 +166,19 @@ class SphereUiTest {
     fun arcballKeepsThePointUnderThePointer() {
         val t = SphereTransform()
         val r = 200.0
-        // the sphere point seen at (-50, 30) px from the center (y down) goes to (40, -20)
-        fun lifted(x: Double, y: Double) = Vec3(x / r, -y / r, sqrt(1 - (x * x + y * y) / (r * r)))
-        val seen = lifted(-50.0, 30.0)
+        val seen = lift(-50.0, 30.0, r)!!
+        // lifting inverts the drawing's perspective projection
+        val shown = SphereProjection(t, Offset.Zero, r.toFloat()).screen(seen)
+        assertEquals(-50f, shown.x, 1e-3f)
+        assertEquals(30f, shown.y, 1e-3f)
+        // the world point under the pointer (transposed rotation) is under it after the drag
         val m = t.rotation
-        // the world point under the pointer: the transposed rotation of the view point
         val world = Vec3(m[0] * seen.x + m[3] * seen.y + m[6] * seen.z, m[1] * seen.x + m[4] * seen.y + m[7] * seen.z, m[2] * seen.x + m[5] * seen.y + m[8] * seen.z)
         t.arcball(-50.0, 30.0, 40.0, -20.0, r)
-        val now = t.apply(world)
-        val target = lifted(40.0, -20.0)
-        assertEquals(target.x, now.x, 1e-9)
-        assertEquals(target.y, now.y, 1e-9)
-        assertEquals(target.z, now.z, 1e-9)
+        val now = SphereProjection(t, Offset.Zero, r.toFloat()).screen(t.apply(world))
+        assertEquals(40f, now.x, 1e-3f)
+        assertEquals(-20f, now.y, 1e-3f)
+        // outside the outline: a point of the horizon
+        assertEquals(HORIZON, lift(500.0, 0.0, r)!!.z, 1e-12)
     }
 }

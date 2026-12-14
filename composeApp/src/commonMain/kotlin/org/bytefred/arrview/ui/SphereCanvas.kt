@@ -3,9 +3,13 @@ package org.bytefred.arrview.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,15 +29,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -74,23 +79,15 @@ class SphereTransform {
 
     /**
      * Arcball (Shoemake): a drag from ([x0], [y0]) to ([x1], [y1]), screen pixels relative to the
-     * sphere's center (y down), on a sphere of [radius] pixels. Both points are lifted onto the
-     * sphere (outside it: onto its rim) and the sphere turns the first onto the second, so the point
-     * under the pointer stays under it.
+     * sphere's center (y down), on a sphere whose outline has [radius] pixels. Both points are lifted
+     * onto the sphere as seen in the view ([lift]) and the sphere turns the first onto the second, so
+     * the point under the pointer stays under it.
      */
     fun arcball(x0: Double, y0: Double, x1: Double, y1: Double, radius: Double) {
-        if (!(radius > 0.0) || !radius.isFinite()) return
-        val a = lift(x0 / radius, -y0 / radius) ?: return
-        val b = lift(x1 / radius, -y1 / radius) ?: return
+        val a = lift(x0, y0, radius) ?: return
+        val b = lift(x1, y1, radius) ?: return
         val axis = a.cross(b).normalizedOrNull() ?: return
         rotate(axis, angleBetween(a, b))
-    }
-
-    /** The point of the unit sphere (front side) over ([x], [y]), or of its rim outside of it. */
-    private fun lift(x: Double, y: Double): Vec3? {
-        if (!x.isFinite() || !y.isFinite()) return null
-        val r2 = x * x + y * y
-        return if (r2 <= 1.0) Vec3(x, y, sqrt(1 - r2)) else Vec3(x, y, 0.0).normalizedOrNull()
     }
 
     /** Turns the sphere by [angle] about the view [axis] (a unit vector). */
@@ -149,6 +146,7 @@ class SphereTransform {
  * curves dashed and its crossings marked. Drag (mouse or finger) turns the sphere (arcball), the wheel
  * or a pinch zooms. Only a view: no clicks on faces.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SphereCanvas(state: AppState, modifier: Modifier = Modifier, onInteract: () -> Unit = {}) {
     val d = state.sphere
@@ -156,13 +154,15 @@ fun SphereCanvas(state: AppState, modifier: Modifier = Modifier, onInteract: () 
     val textMeasurer = rememberTextMeasurer()
     Column(modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxWidth().testTag("sphere-bar"), color = MaterialTheme.colorScheme.secondaryContainer) {
-            Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            // wraps on narrow screens (the tag must not be squeezed)
+            FlowRow(Modifier.padding(start = 12.dp, end = 4.dp), verticalArrangement = Arrangement.Center) {
+                Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
                     InfoLabel("Sphere: drag to rotate", SPHERE_INFO, "sphere", MaterialTheme.typography.bodyMedium)
                     CheckNeeded()
                     // the certificate failed (not seen so far): say so instead of showing it as checked
                     if (d != null && !d.valid) Text(NOT_VERIFIED, Modifier.padding(start = 8.dp).testTag("sphere-not-verified"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
+                Spacer(Modifier.weight(1f))
                 TextButton(onClick = transform::reset, modifier = Modifier.testTag("sphere-reset")) { Text("Reset view") }
                 TextButton(onClick = state::closeSphere, modifier = Modifier.testTag("sphere-close")) { Text("Back to plane") }
             }
@@ -203,17 +203,7 @@ fun SphereCanvas(state: AppState, modifier: Modifier = Modifier, onInteract: () 
                 val r = sphereRadius(size.width, size.height, transform.zoom).toFloat()
                 val center = Offset(size.width / 2, size.height / 2)
                 val view = SphereProjection(transform, center, r)
-                drawSphere(geometry, view, state, surface)
-                // the number of every circle at its point nearest to the viewer, if that is well on the front
-                for ((c, points) in geometry.circles.withIndex()) {
-                    val nearest = points.map(transform::apply).maxByOrNull { it.z } ?: continue
-                    if (!(nearest.z > LABEL_MIN_Z)) continue
-                    val at = view.screen(nearest)
-                    val out = (at - center).let { o -> o.getDistance().takeIf { it > 1f }?.let { o / it } } ?: Offset(0f, -1f)
-                    val layout = textMeasurer.measure("${c + 1}", LABEL_STYLE.copy(color = state.colorScheme.color(c, geometry.arrangement.n, state.circleSlots)))
-                    val s = at + out * LABEL_OFFSET.toFloat()
-                    drawText(layout, topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f))
-                }
+                drawSphere(geometry, view, state, surface, textMeasurer)
             }
             // over the canvas: while the drawing of the shown arrangement is computed (the previous one stays)
             if (state.sphereComputing) Text("Computing…", Modifier.align(Alignment.TopCenter).padding(top = 8.dp).testTag("sphere-computing"), style = MaterialTheme.typography.bodyMedium)
@@ -241,16 +231,40 @@ private fun sphereRadius(width: Float, height: Float, zoom: Double): Double =
     ((min(width, height) / 2 - SPHERE_MARGIN).coerceAtLeast(1f) * zoom).takeIf { it.isFinite() } ?: 1.0
 
 /** The eye's distance from the sphere's center, in sphere radii: a slight perspective. */
-private const val EYE = 5.0
+internal const val EYE = 5.0
 
 /** Points with z above this are seen (the eye's horizon on the unit sphere), the rest is the back side. */
-private const val HORIZON = 1 / EYE
+internal const val HORIZON = 1 / EYE
+
+/**
+ * The point of the unit sphere (view coordinates) seen at ([px], [py]) screen pixels from the center
+ * (y down) when the outline has [radius] pixels: where the ray from the eye through that pixel first
+ * meets the sphere ([SphereProjection]); outside the outline the horizon point in that direction.
+ * Null for degenerate input.
+ */
+internal fun lift(px: Double, py: Double, radius: Double): Vec3? {
+    if (!px.isFinite() || !py.isFinite() || !(radius > 0.0) || !radius.isFinite()) return null
+    // image coordinates: a point (x, y, z) shows at (x, y) * EYE / (EYE - z) * scale
+    val scale = radius * sqrt(EYE * EYE - 1) / EYE
+    val u = px / scale
+    val v = -py / scale
+    // (x, y) = (u, v) (EYE - z) / EYE on the unit sphere: (1 + a) z^2 - 2 a EYE z + a EYE^2 - 1 = 0
+    val a = (u * u + v * v) / (EYE * EYE)
+    val disc = 1 - a * (EYE * EYE - 1)
+    if (disc < 0) {
+        val len = sqrt(u * u + v * v)
+        val rho = sqrt(1 - HORIZON * HORIZON)
+        return Vec3(u / len * rho, v / len * rho, HORIZON)
+    }
+    val z = (a * EYE + sqrt(disc)) / (1 + a)
+    return Vec3(u * (EYE - z) / EYE, v * (EYE - z) / EYE, z)
+}
 
 /**
  * Perspective from the eye at (0, 0, [EYE]) (view coordinates after [transform]) to the screen, scaled
  * so that the sphere's outline has [radius] pixels.
  */
-private class SphereProjection(val transform: SphereTransform, val center: Offset, val radius: Float) {
+internal class SphereProjection(val transform: SphereTransform, val center: Offset, val radius: Float) {
     // the outline (the horizon circle) appears at radius EYE / sqrt(EYE^2 - 1) without scaling
     private val scale = radius * sqrt(EYE * EYE - 1) / EYE
 
@@ -268,7 +282,7 @@ private val LIGHT = Vec3(-0.45, 0.55, 0.7).normalizedOrNull()!!
  * lit translucent sphere body over it, the front side (shaded faces, curves thinner towards the rim),
  * a highlight and the outline.
  */
-private fun DrawScope.drawSphere(g: SphereGeometry, view: SphereProjection, state: AppState, surface: Color) {
+private fun DrawScope.drawSphere(g: SphereGeometry, view: SphereProjection, state: AppState, surface: Color, textMeasurer: TextMeasurer) {
     val arr = g.arrangement
     val t = view.transform
     val boundaries = g.boundaries.map { it.map(t::apply) }
@@ -277,37 +291,57 @@ private fun DrawScope.drawSphere(g: SphereGeometry, view: SphereProjection, stat
     val crossings = g.crossings.map(t::apply)
     fun circleColor(c: Int) = state.colorScheme.color(c, arr.n, state.circleSlots)
     val r = view.radius
-    // a soft shadow under the sphere
-    drawOval(
-        Brush.radialGradient(listOf(SHADOW, Color.Transparent), center = view.center + Offset(0f, 0.97f * r), radius = 0.85f * r),
-        topLeft = view.center + Offset(-0.85f * r, 0.9f * r), size = Size(1.7f * r, 0.14f * r),
-    )
-    // the back side, seen through the body
+    // a soft shadow just under the sphere (a radial gradient squeezed to an ellipse)
+    scale(1f, SHADOW_FLATNESS, pivot = view.center + Offset(0f, 1.06f * r)) {
+        drawCircle(Brush.radialGradient(listOf(SHADOW, Color.Transparent), center = view.center + Offset(0f, 1.06f * r), radius = 0.8f * r), 0.8f * r, view.center + Offset(0f, 1.06f * r))
+    }
+    // the body behind everything (light only tints the back side, which stays readable)
+    val lit = view.center + Offset(-0.38f * r, -0.42f * r)
+    drawCircle(Brush.radialGradient(listOf(surface, BODY, BODY_RIM), center = lit, radius = 1.55f * r), r, view.center)
+    // the back side, seen through: tinted faces, dashed curves, its crossings as small dots
     for (f in arr.faces.indices) {
         val fill = faceFill(arr.faces[f].size) ?: continue
         drawPath(facePath(boundaries[f], centers[f], front = false, view), fill.copy(alpha = BACK_FILL_ALPHA))
     }
-    val dashed = Stroke(BACK_WIDTH * state.lineWidth, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f)))
+    val w = state.lineWidth
+    val dashed = Stroke(BACK_WIDTH * w, cap = StrokeCap.Butt, pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH * w, GAP * w)))
     for ((c, points) in circles.withIndex()) drawPath(curvePath(points, front = false, view), circleColor(c).copy(alpha = BACK_CURVE_ALPHA), style = dashed)
     for (x in crossings) if (!x.on(front = true)) drawCircle(BACK_DOT, BACK_DOT_RADIUS, view.screen(x))
-    // the body: translucent, lit from the upper left, darker towards the rim
-    val lit = view.center + Offset(-0.38f * r, -0.42f * r)
-    drawCircle(Brush.radialGradient(listOf(surface.copy(alpha = 0.55f), BODY.copy(alpha = 0.72f), BODY_RIM.copy(alpha = 0.85f)), center = lit, radius = 1.55f * r), r, view.center)
+    // a veil over the back side: the glass of the sphere, darker towards the rim
+    drawCircle(Brush.radialGradient(listOf(surface.copy(alpha = 0.35f), BODY.copy(alpha = 0.45f), BODY_RIM.copy(alpha = 0.6f)), center = lit, radius = 1.55f * r), r, view.center)
     // the front side
     for (f in arr.faces.indices) {
         val fill = faceFill(arr.faces[f].size) ?: continue
         drawPath(facePath(boundaries[f], centers[f], front = true, view), shaded(fill, centers[f]).copy(alpha = FRONT_FILL_ALPHA))
     }
     for ((c, points) in circles.withIndex()) {
-        // thinner towards the rim (depth), in a few bands
+        // thinner towards the rim (depth), in bands
         for ((band, path) in frontBands(points, view)) {
-            val w = state.lineWidth * (FRONT_MIN_WIDTH + (1 - FRONT_MIN_WIDTH) * (band + 1) / WIDTH_BANDS)
-            drawPath(path, circleColor(c), style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val width = w * (FRONT_MIN_WIDTH + (1 - FRONT_MIN_WIDTH) * (band + 1) / WIDTH_BANDS)
+            drawPath(path, circleColor(c), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
     // a soft highlight and the outline
     drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.32f), Color.Transparent), center = lit, radius = 0.55f * r), r, view.center)
     drawCircle(OUTLINE, r, view.center, style = Stroke(1.5f))
+    drawLabels(circles, view, state, textMeasurer)
+}
+
+/**
+ * The number of every circle on its front part, at the point nearest to the viewer that keeps
+ * [LABEL_SPACING] from the numbers placed before (else none), if it is well on the front.
+ */
+private fun DrawScope.drawLabels(circles: List<List<Vec3>>, view: SphereProjection, state: AppState, textMeasurer: TextMeasurer) {
+    val placed = ArrayList<Offset>()
+    for ((c, points) in circles.withIndex()) {
+        val candidates = points.filter { it.z > LABEL_MIN_Z }.sortedByDescending { it.z }
+        val at = candidates.asSequence().map(view::screen).firstOrNull { s -> placed.all { (it - s).getDistance() >= LABEL_SPACING } } ?: continue
+        placed += at
+        val out = (at - view.center).let { o -> o.getDistance().takeIf { it > 1f }?.let { o / it } } ?: Offset(0f, -1f)
+        val layout = textMeasurer.measure("${c + 1}", LABEL_STYLE.copy(color = state.colorScheme.color(c, circles.size, state.circleSlots)))
+        val s = at + out * LABEL_OFFSET.toFloat()
+        drawText(layout, topLeft = s - Offset(layout.size.width / 2f, layout.size.height / 2f))
+    }
 }
 
 /** The fill of a face with [sides] sides as on the canvas: triangles and digons, null for the others. */
@@ -342,7 +376,9 @@ private fun facePath(boundary: List<Vec3>, center: Vec3, front: Boolean, view: S
     if (boundary.size < 2 || !center.isFinite || boundary.any { !it.isFinite }) return path
     val on = boundary.map { it.on(front) }
     if (on.all { it } && center.on(front)) return path.also { polygon(it, boundary, view) }
-    if (on.any { it } && !on.all { it }) return path.also { polygon(it, cutAtHorizon(boundary, on, front), view) }
+    // one piece on this side (the boundary leaves it once): cut along the outline; several pieces: the fans
+    val exits = on.indices.count { on[it] && !on[(it + 1) % on.size] }
+    if (exits == 1) return path.also { polygon(it, cutAtHorizon(boundary, on, front), view) }
     fun triangle(a: Vec3, b: Vec3, c: Vec3, depth: Int) {
         val sides = listOf(a, b, c).count { it.on(front) }
         val long = maxOf(angleBetween(a, b), angleBetween(b, c), angleBetween(c, a)) > MAX_FILL_SIDE
@@ -483,26 +519,36 @@ private const val MAX_FILL_DEPTH = 5
 private const val HORIZON_STEP = 0.03
 
 /** The front faces let the back side show through a little. */
-private const val FRONT_FILL_ALPHA = 0.82f
+private const val FRONT_FILL_ALPHA = 0.78f
 
 /** The front curves are drawn in this many widths, from [FRONT_MIN_WIDTH] times the line width at the rim to the full one. */
-private const val WIDTH_BANDS = 4
+private const val WIDTH_BANDS = 8
 
 private const val FRONT_MIN_WIDTH = 0.55f
 
 /** The back side: curves dashed at this fraction of the line width and alpha, faces at this alpha. */
-private const val BACK_WIDTH = 0.5f
-private const val BACK_CURVE_ALPHA = 0.75f
-private const val BACK_FILL_ALPHA = 0.6f
+private const val BACK_WIDTH = 0.55f
+private const val BACK_CURVE_ALPHA = 0.85f
+private const val BACK_FILL_ALPHA = 0.7f
+
+/** The back curves' dashes and gaps, in line widths. */
+private const val DASH = 1.6f
+private const val GAP = 1.2f
 
 /** The back side's crossings: small dark dots. */
-private const val BACK_DOT_RADIUS = 2.6f
-private val BACK_DOT = Color(0xB3505A66)
+private const val BACK_DOT_RADIUS = 2.8f
+private val BACK_DOT = Color(0xCC4A5562)
+
+/** The shadow's height over its width. */
+private const val SHADOW_FLATNESS = 0.09f
+
+/** Pixels between the numbers of two circles. */
+private const val LABEL_SPACING = 26f
 
 /** The sphere body: light, a darker rim; its shadow. */
 private val BODY = Color(0xFFE6ECF3)
 private val BODY_RIM = Color(0xFFB9C4D1)
-private val SHADOW = Color(0x40303A46)
+private val SHADOW = Color(0x55303A46)
 
 private val OUTLINE = Color(0xFF8C98A6)
 

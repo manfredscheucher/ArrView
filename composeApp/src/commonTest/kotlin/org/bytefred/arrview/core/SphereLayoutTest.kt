@@ -8,6 +8,9 @@ import kotlin.test.assertTrue
 
 /** The layout on the sphere (spec 2026-12-14 "Sphere view"): an embedding with the rotation system, on every kind of arrangement. */
 class SphereLayoutTest {
+    /** The largest kink of a curve at a crossing (radians, about 3 degrees more than next to it). */
+    private val MAX_KINK = 0.05
+
     private fun example(name: String, index: Int = 0) = Examples.byName(name)!!.arrangement(index)
 
     /** The cases of the spec: Simmons' 16, Ringel's 9, non-great intersecting, digons, connected, the smallest. */
@@ -33,11 +36,12 @@ class SphereLayoutTest {
         val flat = SphereLayout(arr, circlePull = 0.0).run()
         println("  without rounding: arcRatio=${SphereCheck.arcLengthRatio(flat)} planarity=${SphereCheck.planarity(flat)}")
         println("$label: n=${arr.n} sweeps=${layout.sweeps} valid=${d.valid} smooth=${d.smoothArcs}/${arr.size} " +
-            "arcRatio=${SphereCheck.arcLengthRatio(d)} closest=${SphereCheck.closestCrossings(d)} planarity=${SphereCheck.planarity(d)}")
+            "arcRatio=${SphereCheck.arcLengthRatio(d)} closest=${SphereCheck.closestCrossings(d)} planarity=${SphereCheck.planarity(d)} kink=${SphereCheck.largestKink(d)}")
         assertTrue(d.valid, "$label: certified embedding")
         assertEquals(0, SphereCheck.offSphere(d), "$label: on the unit sphere")
         assertEquals(0, SphereCheck.wrongRotations(d), "$label: rotation system at the crossings")
         assertEquals(0, SphereCheck.crossingPieces(d), "$label: no pieces cross")
+        assertTrue(SphereCheck.largestKink(d) < MAX_KINK, "$label: smooth at the crossings, kink ${SphereCheck.largestKink(d)}")
         return d
     }
 
@@ -55,6 +59,9 @@ class SphereLayoutTest {
             val layout = SphereLayout(arr)
             val d = layout.run()
             assertEquals(0, SphereCheck.wrongRotations(d), label)
+            // dense ones (n = 34, 42) have a few short arcs whose shared tangents leave their fans:
+            // they keep their own (a kink of up to about 0.3 rad on an arc of 0.06 rad)
+            if (arr.n <= 16) assertTrue(SphereCheck.largestKink(d) < MAX_KINK, "$label: kink ${SphereCheck.largestKink(d)}")
             println("$label: n=${arr.n} sweeps=${layout.sweeps} valid=${d.valid} smooth=${d.smoothArcs}/${arr.size} ratio=${SphereCheck.arcLengthRatio(d)} planarity=${SphereCheck.planarity(d)} ${t.elapsedNow()}")
             assertTrue(d.valid, label)
         }
@@ -162,3 +169,4 @@ class SphereLayoutTest {
         }
     }
 }
+

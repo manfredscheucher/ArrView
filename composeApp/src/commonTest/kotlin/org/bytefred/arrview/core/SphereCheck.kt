@@ -69,9 +69,9 @@ object SphereCheck {
         return lengths.max() / lengths.min()
     }
 
-    /** How far the circles are from real circles: the largest RMS distance of a circle's crossings from its best-fit plane. */
+    /** How far the drawn circles are from real circles: the largest RMS distance of a circle's curve points from its best-fit plane. */
     fun planarity(d: SphereDrawing): Double = (0 until d.arrangement.n).maxOf { c ->
-        val pts = (d.arrangement.offset(c) until d.arrangement.offset(c + 1)).map { d.crossing(it) }
+        val pts = d.circle(c)
         val (n, off) = bestFitPlane(pts) ?: return@maxOf 0.0
         sqrt(pts.sumOf { (n.dot(it) - off).let { e -> e * e } } / pts.size)
     }
@@ -82,5 +82,31 @@ object SphereCheck {
         var best = PI
         for (i in pts.indices) for (j in i + 1 until pts.size) best = minOf(best, angleBetween(pts[i], pts[j]))
         return best
+    }
+
+    /**
+     * The largest kink of a curve at a crossing: how much more the curve turns there than at the
+     * sample points next to it (0 for a smooth curve; a polyline turns a little everywhere).
+     */
+    fun largestKink(d: SphereDrawing): Double {
+        val arr = d.arrangement
+        // the turn at b between the directions a -> b and b -> c, in the tangent plane at b
+        fun turn(a: Vec3, b: Vec3, c: Vec3): Double {
+            fun dir(v: Vec3) = (v - b).let { it - b * it.dot(b) }.normalizedOrNull()
+            val back = dir(a) ?: return PI
+            val ahead = dir(c) ?: return PI
+            return angleBetween(back * -1.0, ahead)
+        }
+        return (0 until arr.size).maxOf { k ->
+            val before = d.arcs[arr.previousOnCircle(k)]
+            val after = d.arcs[k]
+            val x = after[0]
+            val atCrossing = turn(before[before.size - 2], x, after[1])
+            val nextTo = maxOf(
+                if (before.size >= 3) turn(before[before.size - 3], before[before.size - 2], x) else 0.0,
+                if (after.size >= 3) turn(x, after[1], after[2]) else 0.0,
+            )
+            atCrossing - nextTo
+        }
     }
 }

@@ -47,10 +47,17 @@ example; web build clean.
   the pseudoline view, with a bar "Sphere: drag to rotate" (i) (check needed), Reset view, Back to
   plane (also Esc). Slight perspective (eye at 5 radii). Depth cues: a lit, translucent sphere body
   (radial gradient from the upper left, darker rim), a highlight, a soft shadow below; front triangles
-  and digons shaded by the light (alpha 0.82, so the back shows through a little), front curves
-  thinner towards the rim (4 width bands); the back side through the body: faces tinted, curves
-  dashed and thinner, its crossings as small dots. Faces cut by the outline follow the outline. The
-  circle numbers at each circle's point nearest to the viewer. Mouse and touch drag rotate by an
+  and digons shaded by the light (alpha 0.78, so the back shows through a little), front curves
+  thinner towards the rim (8 width bands); the back side between the body and a translucent veil:
+  faces tinted, curves dashed (dashes scaled with the line width) and thinner, its crossings as dots.
+  Faces cut by the outline follow the outline (one piece; several pieces: clipped fan triangles).
+  The arcball lifts the pointer through the same perspective, so the point under it stays under it.
+  The bar wraps on narrow screens. A curve has the same tangent at a crossing on both sides (no
+  kinks, `SphereCheck.largestKink` below 0.05 rad for every example with n <= 16); in the dense
+  families (n = 34, 42) a few short arcs keep their own tangents to stay inside their faces (a kink of
+  up to 0.3 rad on an arc of about 0.06 rad). The
+  circle numbers at each circle's point nearest to the viewer that keeps 26 px from the numbers
+  placed before. Mouse and touch drag rotate by an
   arcball (the point under the pointer stays under it), wheel and pinch zoom (0.5 to 6), arrow keys
   turn by 10 degrees, + / - zoom, 0 / Home reset; a press takes the keyboard focus. The view stays on
   through loads, set steps, undo / redo (computed in the background, "Computing…" over the previous
@@ -58,8 +65,9 @@ example; web build clean.
 - Results (SphereLayoutTest): every bundled set (a few members each) and every family at its smallest
   and largest n are certified, all arcs smooth. Arc length ratio (longest / shortest) and planarity
   (largest RMS distance of a circle's crossings from its best-fit plane), without -> with rounding:
-  Krupp 1.0 / 0 (an octahedron) both; start example 1.18 / 0.151 -> 1.57 / 0.125; Simmons 1.19 / 0.075
-  -> 2.45 / 0.034; Ringel 1.38 / 0.109 -> 2.23 / 0.078; Koester 1.31 / 0.070 -> 1.62 / 0.039;
+  Krupp 1.0 / 0 (an octahedron) both; start example 1.18 / 0.135 -> 1.57 / 0.109; Simmons 1.19 / 0.074
+  -> 2.45 / 0.034; Ringel 1.38 / 0.107 -> 2.23 / 0.073; Koester 1.31 / 0.068 -> 1.62 / 0.041
+  (planarity of the drawn curve points);
   min-triangles n = 42 ratio 7.2. So the rounding trades evenness for rounder circles. JVM times:
   n <= 16 under 60 ms, n = 42 0.8 to 1.1 s (each step does about 20 000 vertex updates, then yields).
 

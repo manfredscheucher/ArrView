@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -445,7 +446,7 @@ class AppState(
     var sphereView by mutableStateOf(false)
         private set
 
-    /** The sphere drawing of [arrangement], null while it is computed. */
+    /** The sphere drawing shown: of [arrangement], or of the previous one while [sphereComputing]; null before the first. */
     var sphere by mutableStateOf<SphereDrawing?>(null)
         private set
 
@@ -498,7 +499,13 @@ class AppState(
         // already being computed (a model switch or an outer face change calls this too)
         if (key == sphereJobKey && sphereJob?.isActive == true) return
         sphereJob?.cancel()
-        sphereCache[key]?.let { sphere = it; sphereComputing = false; return }
+        sphereCache.remove(key)?.let {
+            // most recently used last
+            sphereCache[key] = it
+            sphere = it
+            sphereComputing = false
+            return
+        }
         sphereComputing = true
         sphereJobKey = key
         sphereJob = scope.launch {
@@ -508,9 +515,15 @@ class AppState(
                     while (!layout.step()) yield()
                     layout.drawing()
                 }
-            } catch (e: IllegalArgumentException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // not seen so far: a note instead of a crash, no stale drawing of another arrangement
                 showNote("Cannot draw on the sphere: ${e.message}")
-                if (sphereJobKey == key) sphereComputing = false
+                if (sphereJobKey == key) {
+                    sphereComputing = false
+                    if (sphere?.arrangement != arrangement) sphere = null
+                }
                 return@launch
             }
             sphereCache[key] = result

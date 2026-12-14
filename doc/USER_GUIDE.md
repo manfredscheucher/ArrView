@@ -65,8 +65,8 @@ were loaded. Edits are kept when you switch; switching clears the undo history.
 
 - Zoom: mouse wheel, pinch, `+`/`-`. Pan: drag, or two fingers. Fit: View > Fit, Home or `0`.
 - Until you zoom or pan, the drawing refits when the canvas changes size.
-- **View > Sphere (3D)** shows any arrangement on a sphere, where no face is the outer one. The front
-  side is solid, the back side faint. Drag to rotate, wheel or pinch to zoom, arrow keys turn it, `0`
+- **View > Sphere (3D)** shows any arrangement on a sphere, where no face is the outer one. The back
+  side shows through the sphere, its curves dashed and its crossings as dots. Drag to rotate, wheel or pinch to zoom, arrow keys turn it, `0`
   or **Reset view** resets. It stays on while you load or step through examples (edits happen in the
   plane). **Back to plane** or Esc returns.
 

@@ -148,8 +148,9 @@ class SphereDrawing(
  *    real circles on the sphere. Again only certified sweeps are kept.
  * 3. Curves: every arc is a smooth curve through its two crossings (cubic Hermite pieces in space,
  *    tangents along the circle, projected to the sphere). If that curve leaves the triangle fans of
- *    its two faces, the curve also passes through its arc vertex; if that one leaves them too, the
- *    arc is two great-circle pieces through its arc vertex.
+ *    its two faces, the curve also passes through its arc vertex (same tangents at the crossings);
+ *    then with its own tangents there; if all leave them, the arc is two great-circle pieces through
+ *    its arc vertex.
  *
  * One [step] does a part of the work, so a caller can stop in between (cancellation).
  */
@@ -448,10 +449,19 @@ class SphereLayout(
         val arcs = (0 until arr.size).map { k ->
             val prev = arr.previousOnCircle(k)
             val next = arr.nextOnCircle(k)
-            val viaCrossings = smoothCurve(listOf(crossingVertex(prev), crossingVertex(k), crossingVertex(next), crossingVertex(arr.nextOnCircle(next))).map { at(p, it) })
-            if (fits(k, viaCrossings)) return@map viaCrossings
-            val viaArc = smoothCurve(listOf(arcVertex(prev), crossingVertex(k), arcVertex(k), crossingVertex(next), arcVertex(next)).map { at(p, it) })
-            if (fits(k, viaArc)) viaArc else bent[k]
+            // the tangent at a crossing: from its neighbor crossings ([tangent]), the same for both
+            // curves through it, so tier changes do not kink (a circle with two crossings has none: prev = next)
+            val atStart = if (prev != next) tangent(at(p, crossingVertex(prev)), at(p, crossingVertex(k)), at(p, crossingVertex(next))) else null
+            val atEnd = if (prev != next) tangent(at(p, crossingVertex(k)), at(p, crossingVertex(next)), at(p, crossingVertex(arr.nextOnCircle(next)))) else null
+            if (prev != next) {
+                val viaCrossings = smoothCurve(listOf(crossingVertex(prev), crossingVertex(k), crossingVertex(next), crossingVertex(arr.nextOnCircle(next))).map { at(p, it) })
+                if (fits(k, viaCrossings)) return@map viaCrossings
+            }
+            val viaArc = smoothCurve(listOf(arcVertex(prev), crossingVertex(k), arcVertex(k), crossingVertex(next), arcVertex(next)).map { at(p, it) }, atStart, atEnd)
+            if (fits(k, viaArc)) return@map viaArc
+            // its own tangents (a small kink at the crossings rather than at the arc vertex)
+            val free = smoothCurve(listOf(arcVertex(prev), crossingVertex(k), arcVertex(k), crossingVertex(next), arcVertex(next)).map { at(p, it) })
+            if (fits(k, free)) free else bent[k]
         }
         val smoothCount = arcs.indices.count { arcs[it] !== bent[it] }
         if (valid && certifyArcs(arr, arcs, faceCenters)) return SphereDrawing(arr, arcs, faceCenters, valid = true, smoothArcs = smoothCount)
@@ -461,17 +471,18 @@ class SphereLayout(
 
     /**
      * A smooth curve from `window[1]` through the inner points to `window[size - 2]`: cubic Hermite
-     * pieces in space, the tangent at every point parallel to the chord of its two neighbors and as
-     * long as the piece's chord (as the plane drawing's curves), projected to the sphere.
+     * pieces in space, the tangent at every point along the bisector of the directions from and to its
+     * neighbors ([tangent]) and as long as the piece's chord (as the plane drawing's curves), projected to the sphere. [startTangent]
+     * and [endTangent] (unit vectors), if given, replace the directions at the two ends.
      */
-    private fun smoothCurve(window: List<Vec3>): List<Vec3> {
+    private fun smoothCurve(window: List<Vec3>, startTangent: Vec3? = null, endTangent: Vec3? = null): List<Vec3> {
         val out = arrayListOf(window[1])
         for (i in 1 until window.size - 2) {
             val a = window[i]
             val b = window[i + 1]
             val len = (b - a).length
-            val ta = tangent(window[i - 1], a, b) * len
-            val tb = tangent(a, b, window[i + 2]) * len
+            val ta = (startTangent?.takeIf { i == 1 } ?: tangent(window[i - 1], a, b)) * len
+            val tb = (endTangent?.takeIf { i == window.size - 3 } ?: tangent(a, b, window[i + 2])) * len
             fun at(t: Double): Vec3 {
                 val t2 = t * t
                 val t3 = t2 * t
@@ -479,9 +490,10 @@ class SphereLayout(
                 return q.normalizedOrNull() ?: Vec3(Double.NaN, Double.NaN, Double.NaN)
             }
             // halves a piece until it is at most MAX_PIECE long on the sphere (the projection
-            // spreads uniform parameters unevenly when the chord passes near the center)
+            // spreads uniform parameters unevenly when the chord passes near the center), and at
+            // least MIN_DEPTH times (short arcs may still bend)
             fun sample(t0: Double, p0: Vec3, t1: Double, p1: Vec3, depth: Int) {
-                if (depth < MAX_DEPTH && !(angleBetween(p0, p1) <= MAX_PIECE)) {
+                if (depth < MIN_DEPTH || depth < MAX_DEPTH && !(angleBetween(p0, p1) <= MAX_PIECE)) {
                     val tm = (t0 + t1) / 2
                     val pm = at(tm)
                     sample(t0, p0, tm, pm, depth + 1)
@@ -493,9 +505,13 @@ class SphereLayout(
         return out
     }
 
-    /** The unit tangent at [b] parallel to the chord from [a] to [c], in the tangent plane at [b]. */
+    /**
+     * The unit tangent at [b] between [a] and [c]: along the sum of the unit directions from [a] to
+     * [b] and from [b] to [c] (the bisector, which does not lean towards the longer side as the chord
+     * from [a] to [c] does), in the tangent plane at [b].
+     */
     private fun tangent(a: Vec3, b: Vec3, c: Vec3): Vec3 {
-        val d = c - a
+        val d = ((c - b).normalizedOrNull() ?: Vec3(0.0, 0.0, 0.0)) + ((b - a).normalizedOrNull() ?: Vec3(0.0, 0.0, 0.0))
         return (d - b * d.dot(b)).normalizedOrNull() ?: Vec3(0.0, 0.0, 0.0)
     }
 
@@ -533,8 +549,9 @@ class SphereLayout(
         /** Longest piece of a drawn curve, in radians (about 2.3 degrees). */
         private const val MAX_PIECE = 0.04
 
-        /** At most 2^10 pieces per half of a smooth curve. */
+        /** At most 2^10 pieces per Hermite piece of a smooth curve, at least 2^3. */
         private const val MAX_DEPTH = 10
+        private const val MIN_DEPTH = 3
 
         /**
          * Whether [d] is an embedding with the arrangement's rotation system: every face is covered
