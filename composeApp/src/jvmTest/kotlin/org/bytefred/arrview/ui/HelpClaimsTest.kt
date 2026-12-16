@@ -208,7 +208,7 @@ class HelpClaimsTest {
         assertSays(HelpPage.GENERAL, "Families, at the top, generates a construction for the n you choose.")
         // Blanc's covered n as the family offers them, in Help, the user guide and the family's (i)
         val blanc = "n = ${BlancFamily.values.joinToString()}"
-        assertSays(HelpPage.GENERAL, "Blanc's family exists for $blanc only")
+        assertSays(HelpPage.GENERAL, "Blanc's family is offered for $blanc (his construction up to the cap ${BlancFamily.maxN})")
         assertTrue(blanc in guide.replace(Regex("\\s+"), " "), "user guide: $blanc")
         assertTrue(blanc in BlancFamily.description, "description: $blanc")
         assertEquals(FAMILIES_KEY, "Families")

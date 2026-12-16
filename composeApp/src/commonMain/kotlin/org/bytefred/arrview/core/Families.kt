@@ -93,7 +93,7 @@ object FurediPalastiFamily : ArrangementFamily {
 
 /**
  * Perfect arrangements of n great pseudocircles, `2n(n - 1)/3` triangles: twice the `n(n - 1)/3` of a
- * projective pseudoline arrangement (Roudneff's bound, reached only for n ≡ 0, 4 mod 6), as in Blanc,
+ * projective pseudoline arrangement (the bound of Blanc's Theorem 2 for n ≡ 0, 4 mod 6), as in Blanc,
  * "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines"
  * (arXiv 0801.2845). Seeds: the affine arrangements of 3, 15, 21, 23 and 27 pseudolines of his
  * Figure 7 (with a line far away the projective n = 4, 16, 22, 24, 28 of Proposition 5.1), read from
@@ -107,7 +107,7 @@ object BlancFamily : ArrangementFamily {
     override val name = "Blanc"
     override val description =
         "Great pseudocircles with 2n(n - 1)/3 triangles, the maximum: Blanc's Figure 7 (n = 4, 16, 22, 24, 28) and his " +
-            "doubling n -> 2n - 2, so n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42."
+            "doubling n -> 2n - 2; offered for n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42 (up to the cap 42)."
     override val references = listOf(
         ExampleLink(
             "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines",
@@ -141,13 +141,12 @@ object BlancFamily : ArrangementFamily {
 
     internal fun seed(m: Int): WiringDiagram = WiringDiagram(m, SEEDS.getValue(m).map { it.digitToInt(36) }.toIntArray())
 
-    /** The affine wiring diagrams (n - 1 wires) by n, only the perfect ones. */
+    /** The affine wiring diagrams (n - 1 wires) by n, only the perfect ones (a seed or doubling that fails or throws ends its chain). */
     private val diagrams: Map<Int, WiringDiagram> by lazy {
         val result = HashMap<Int, WiringDiagram>()
         for (m in SEEDS.keys) {
-            var d: WiringDiagram? = seed(m)
+            var d: WiringDiagram? = runCatching { seed(m) }.getOrNull()?.takeIf(::isPerfect)
             while (d != null && d.n + 1 <= maxN) {
-                if (!isPerfect(d)) break
                 result[d.n + 1] = d
                 d = if (2 * d.n <= maxN) double(d) else null
             }
@@ -167,16 +166,22 @@ object BlancFamily : ArrangementFamily {
     /** The great pseudocircles of [n] pseudolines plus infinity have [target] triangles when perfect. */
     internal fun target(n: Int) = 2 * n * (n - 1) / 3
 
-    /** Great (every triple a Krupp) with `2n(n - 1)/3` triangles; simple by the wiring diagram. */
-    internal fun isPerfect(d: WiringDiagram): Boolean = d.toGreat().let { it.isGreat && it.triangleCount == target(d.n + 1) }
+    /**
+     * Great (intersecting, every triple a Krupp), simple (n(n - 1) + 2 faces; a wiring diagram has one
+     * swap per crossing anyway) and `2n(n - 1)/3` triangles.
+     */
+    internal fun isPerfect(d: WiringDiagram): Boolean = d.toGreat().let {
+        val n = d.n + 1
+        it.isGreat && it.faceCount == n * (n - 1) + 2 && it.triangleCount == target(n)
+    }
 
     /**
      * Lemma 4.1 on wire 0 (in a perfect arrangement every pseudoline touches n - 1 triangles, as the
      * lemma needs). The parity of the first row is the paper's choice by the side where s_1 and s_2
-     * meet; we take the parity that reaches the bound (the other does not), null if neither does.
+     * meet; we take the parity that gives a perfect arrangement (the other does not), null if neither does.
      */
     private fun double(d: WiringDiagram): WiringDiagram? =
-        (0..1).map { d.doubled(0, it) }.firstOrNull { it.toGreat().triangleCount == target(2 * d.n) }
+        (0..1).firstNotNullOfOrNull { p -> runCatching { d.doubled(0, p) }.getOrNull()?.takeIf(::isPerfect) }
 }
 
 /**

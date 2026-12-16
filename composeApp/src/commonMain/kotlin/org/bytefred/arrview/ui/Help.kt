@@ -156,7 +156,8 @@ private val GENERAL_TEXT = listOf(
     "Arrangement menu: Examples… lists the bundled arrangements by property. Families, at the top, generates " +
         "a construction for the n you choose. Load opens the selected entry at its first arrangement; < and > in the " +
         "toolbar or PageUp and PageDown step through its arrangements, and for a family the toolbar's n field changes n. " +
-        "Blanc's family exists for n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42 only, the n field skips the others " +
+        "Blanc's family is offered for n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42 (his construction up to the cap 42), " +
+        "the n field skips the others " +
         "(Literature: Blanc 2011, The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines). " +
         "The (i) of an entry says what it is and lists its literature. Import… reads pasted text, Export… gives text to copy. " +
         "Open file… and Save file… read and write files, Export SVG… saves the picture.",

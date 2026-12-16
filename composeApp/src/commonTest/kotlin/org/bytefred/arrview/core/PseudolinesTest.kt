@@ -67,7 +67,7 @@ class PseudolinesTest {
     fun blancsDoublingWorksOnEveryWireWithOneParity() {
         // Lemma 4.1: any pseudoline touching n - 1 triangles (all of them here); the paper's geometry
         // fixes the parity of the rows, exactly one of the two reaches the bound
-        for (m in listOf(3, 15, 21)) {
+        for (m in BlancFamily.SEEDS.keys) {
             val d = BlancFamily.seed(m)
             for (w in 0 until m) {
                 val perfect = (0..1).count { BlancFamily.isPerfect(d.doubled(w, it)) }

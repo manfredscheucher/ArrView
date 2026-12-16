@@ -11,7 +11,7 @@ Blanc's construction covers (Blanc, "The best polynomial bounds for the number o
 simple arrangement of n pseudo-lines", Geombinatorics 21 (2011), https://arxiv.org/abs/0801.2845),
 exactly the paper's seeds and operations, as great pseudocircles with 2n(n - 1)/3 triangles; every
 member verified in code (simple, great, triangle count), a failing member not offered; keep the
-skipping stepper; n = 16 isomorphic to Simmons'; under a second for n <= 40; cap documented.
+skipping stepper; n = 16 isomorphic to Simmons'; generating n <= 40 under a second; cap documented.
 
 ### What the paper covers (read in the local PDF of the paper)
 
@@ -41,18 +41,19 @@ skipping stepper; n = 16 isomorphic to Simmons'; under a second for n <= 40; cap
   the ends in the projective order a_1..a_m, b_1..b_m, then a sweep). The Bartholdi–Blanc–Loisel
   straight lines (arXiv 0706.0723, Figure 6) are no longer the n = 16 seed: Figure 7's 15 is Simmons'
   (the existing test `blancSixteenIsSimmons` holds for the new seed), so BBL left the references and
-  Help > Further reading.
+  Help > Further reading. Remark 5.2: the Figure 7 drawings come from Simmons, Harborth, Bokowski et
+  al. and BBL; the family cites Blanc's paper, where they are drawn.
 - Each seed doubled by Lemma 4.1 (`WiringDiagram.doubled`) while 2n - 2 <= maxN. Every member is
-  checked when the family is built (great: every triple a Krupp, intersecting; 2n(n - 1)/3 triangles;
-  simple by the wiring diagram, one swap per crossing); a failing one is not added to the values, and
+  checked when the family is built (great: every triple a Krupp, intersecting; simple: n(n - 1) + 2
+  faces; 2n(n - 1)/3 triangles); a failing or throwing one ends its chain and is not offered, and
   `PseudolinesTest.blancFamilyIsPerfect` compares the values with the list below, so it fails too.
 - Cap maxN = 42, as the other families ("the app still draws it"). Offered: n = 4, 6, 10, 16, 18, 22,
-  24, 28, 30, 34, 42 (family description, Help > General, user guide; `HelpClaimsTest` ties all three
+  24, 28, 30, 34, 42, "up to the cap 42" said with it (family description, Help > General, user guide; `HelpClaimsTest` ties all three
   to `BlancFamily.values`). Next ones above the cap: 46, 54, 58, 66.
 - Timing (JVM, probe `scripts/probe/ProbeBlancTimingTest.kt.txt`): building and checking all eleven
   members 125 ms in all; generating n = 42 4 ms (layout of the drawing 1.35 s, as Füredi–Palásti's).
-- Tests (`PseudolinesTest`): the values, the seeds perfect, Lemma 4.1 on every wire of the seeds 3,
-  15, 21 with exactly one of the two row parities perfect, n = 16 isomorphic to Simmons'.
+- Tests (`PseudolinesTest`): the values, the seeds perfect, Lemma 4.1 on every wire of every seed with
+  exactly one of the two row parities perfect, n = 16 isomorphic to Simmons'.
 
 ### Decisions (Claude's, check needed)
 

@@ -23,7 +23,7 @@ removes the line (and any marker).
   (3, 15, 21, 23, 27 pseudolines; each checked perfect), the doubling as implemented (alternating
   rows, wire 0, the parity that reaches the bound), the cap n <= 42 (n = 4, 6, 10, 16, 18, 22, 24,
   28, 30, 34, 42), the name "Blanc" and its (i) text. Why unsure: the paper gives the seeds only as
-  pictures and fixes the parity by geometry; the year (arXiv 2008, Manfred said 2011).
+  pictures and fixes the parity by geometry.
 - Examples (2026-12-13): Simmons' 16 listed both under Triangle-saturated and Maximum number of
   triangles.
 - Ringel rename (2026-12-13): label "n = 9, Ringel" and description "from Ringel's simple

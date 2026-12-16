@@ -9,7 +9,7 @@ import org.bytefred.arrview.core.values
 import java.io.File
 import kotlin.test.Test
 
-/** Probe (not committed): Blanc family build, generate and layout time. */
+/** Probe (copy into jvmTest to run): Blanc family build, generate and layout time. */
 class ProbeBlancTimingTest {
     @Test
     fun timing() {
