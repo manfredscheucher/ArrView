@@ -6,7 +6,7 @@
   "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 6 pseudocircles with the maximum of 20 triangles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "website/arrangements/triangles/digonfree_maximal_triangles/all6_df_20_triangles.enc",
   "arrangements": [

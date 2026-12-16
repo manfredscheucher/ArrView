@@ -3,8 +3,6 @@
 Content and decisions Claude made that Manfred has not approved yet. He approves an item, Claude
 removes the line (and any marker).
 
-- Examples dialog: set and family descriptions only behind the "i" of the selected leaf, none in
-  front (2026-12-07). Why unsure: RotSysView shows informative descriptions in front.
 - Examples: Füredi–Palásti no longer bundled, only the generated family (files kept as test data,
   2026-12-07). Why unsure: an earlier spec said duplicates with bundled examples are fine.
 - Examples: new supergroup "In progress" > "Circularizability unknown" with the 79 open intersecting
@@ -43,7 +41,7 @@ removes the line (and any marker).
   text (tagged nowhere: labels have no tag); the labels without a paper name "n = 6, symmetry 2"
   (the second every-triangle-Krupp arrangement), "n = 7" / "n = 7, triangle-free" in Digongraphs,
   "with digons" dropped in Maximum number of triangles, "n = 6, no. 1" / "no. 2" kept in
-  Triangle-saturated; the n = 6 minimum of triangles shown as N₆^Δ (loses "8 triangles"); the n = 3
+  Triangle-saturated; the n = 6 minimum of triangles shown as N₆^tri (loses "8 triangles"); the n = 3
   database sets that are just the Krupp stay "n = 3"; "symmetry group has order k" added to the
   descriptions of N₆^c.. and N₆^i6:k. Why unsure: chosen by Claude; the paper has no name for the first.
 - Example links (2026-12-16): links still use the internal names (`?example=n6-digonfree-nonr-8-triangles`),
@@ -51,13 +49,28 @@ removes the line (and any marker).
 - Status line names (2026-12-16): the paper's name, else "<group title>, <rest of the label>" (e.g.
   "Minimum number of triangles, 10 triangles", "Intersecting · set 3/8"), a family's name. Why
   unsure: wording and pattern chosen by Claude.
-- Literature lines (2026-12-16): "First et al." for more than three authors, the years (Triangles and
-  drawings 2021, Chiu et al. 2024, Blanc 2011), arXiv abs page before DOI, the sources chosen per set
-  (Edelsbrunner–Ramos for N₆^ER, Ringel 1956 for Ringel's; Linhart–Ortner not listed for N₅²), the
-  heading "Literature:". Why unsure: chosen by Claude; Chiu et al.'s journal year not checked online.
+- Literature lines (2026-12-16): "First et al." for more than three authors, arXiv abs page before DOI,
+  the sources chosen per set (Edelsbrunner–Ramos for N₆^ER, Ringel 1956 for Ringel's; Linhart–Ortner
+  not listed for N₅²), the heading "Literature:". Why unsure: chosen by Claude.
+- Name N₆^tri (2026-12-16, written `N_{6}^{tri}`, plain text "N6tri"): the paper's N₆^Δ without the
+  Greek letter (no Greek letters in the UI). Why unsure: "tri" chosen by Claude; "triangle" would be
+  the other reading.
+- Literature years without an arXiv version (2026-12-16, rule: the year of the first arXiv version,
+  else the publication year): Ringel 1956, Koester 1985, Edelsbrunner, Ramos 1997, Füredi, Palásti
+  1984 (publication years; no arXiv version found by an arXiv title / author search). Why unsure: an
+  arXiv or preprint version could have been missed.
+- Ackerman et al. (2026-12-16): now cited by its arXiv version (2412.10023, 2024) with the arXiv title
+  "The maximum number of digons formed by pairwise crossing pseudocircles" (the SoCG 2025 version says
+  "intersecting"), also in Help > Further reading. Why unsure: the arXiv title and link follow the
+  arXiv-first rule; the SoCG title was shown before.
 - Misc and Circularizability unknown shown as nodes with one entry (`"showHeader"`, 2026-12-16); no
   property tags in the Examples tree at all (also not at the families). Why unsure: other apps show a
   group of one entry as that entry, and RotSysView shows tags.
 - Family n in the toolbar (2026-12-16): "n:" with − / + and the field after the < > of a set, each
   valid value loads after standing 400 ms; the planned "Parameters" button
   for several parameters is not built (no such family). Why unsure: layout and wording chosen by Claude.
+- About > Literature (`ui/Dialogs.kt` PAPERS) and the Layout (i) text (`ui/Widgets.kt` LAYOUT_INFO),
+  2026-12-16: keep full references with journal years (Triangles and drawings DCG 2021, On
+  circularizability DCG 2020), while the Examples' "Literature:"
+  lines use the arXiv year (2017). Why unsure: Claude read the arXiv-year rule as covering the
+  examples' lines, not full references with the journal; the rule says "always".

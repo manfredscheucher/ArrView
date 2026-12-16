@@ -6,7 +6,7 @@
   "properties": ["intersecting"],
   "description": "The other arrangement of 6 pseudocircles where every triangle is a Krupp (with digons), hence non-circularizable.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/n6_nonr_all_triangles_krupp_number2.enc",
   "mod1s6": ":_bAeBaiCdmLkijijfReQgMShNTkOQVlPRU`CGMO_DHNP`KMO_LNP[aCEGQSbDFHRT"

@@ -6,7 +6,7 @@
   "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 6 pseudocircles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/abstract/all6_digonfree.enc",
   "arrangements": [

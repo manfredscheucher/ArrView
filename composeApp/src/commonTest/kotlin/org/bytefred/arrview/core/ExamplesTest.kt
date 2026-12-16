@@ -8,7 +8,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The circularizability paper (Felsner, Scheucher 2020), cited by the database and the non-circularizable ones. */
+/** The circularizability paper (Felsner, Scheucher 2017), cited by the database and the non-circularizable ones. */
 private const val CIRCULARIZABILITY = "https://arxiv.org/abs/1712.02149"
 
 /** The bundled examples against the counts and properties known from the research data. */
@@ -178,7 +178,7 @@ class ExamplesTest {
         for (s in Examples.inGroup(Examples.group("triangle-saturated"))) assertEquals(listOf("https://arxiv.org/abs/2205.08181"), s.links.map { it.url }, s.name)
         assertEquals(listOf("https://arxiv.org/abs/2205.08181", "https://doi.org/10.1007/BF02579365"), urls("n7-connected-koester"))
         assertEquals(
-            "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability",
+            "Felsner, Scheucher 2017, Arrangements of pseudocircles: on circularizability",
             set("n5-intersecting-all").links.single().citation,
         )
     }
@@ -259,13 +259,13 @@ class ExamplesTest {
         // the names of the circularizability paper (N_6^{c8:1} is the website's sym8_2, see SPEC 2026-11-24)
         fun labels(id: String) = Examples.inGroup(Examples.group(id)).map { it.label }
         assertEquals((1..4).map { "N_{5}^{$it}" }, labels("nonr-5"))
-        assertEquals(listOf("N_{6}^{Δ}", "N_{6}^{2}", "N_{6}^{3}"), labels("nonr-6-digonfree"))
+        assertEquals(listOf("N_{6}^{tri}", "N_{6}^{2}", "N_{6}^{3}"), labels("nonr-6-digonfree"))
         assertEquals(listOf("n = 6, symmetry 2", "N_{6}^{ER}", "N_{6}^{i6:2}", "N_{6}^{i6:3}"), labels("nonr-6-intersecting"))
         assertEquals(listOf("N_{6}^{c24}", "N_{6}^{c8:1}", "N_{6}^{c8:2}", "N_{6}^{c4:1}", "N_{6}^{c4:2}"), labels("nonr-6-connected"))
         assertEquals("n6-connected-nonr-sym8-2", Examples.inGroup(Examples.group("nonr-6-connected"))[1].name)
         assertEquals(listOf("n = 9, Ringel"), labels("nonr-9-great"))
-        // the n = 6 minimum of triangles is N_6^Δ (the same arrangement)
-        assertEquals("N_{6}^{Δ}", Examples.inGroup(Examples.group("min-triangles")).single { it.n == 6 }.label)
+        // the n = 6 minimum of triangles is N_{6}^{tri} (the same arrangement)
+        assertEquals("N_{6}^{tri}", Examples.inGroup(Examples.group("min-triangles")).single { it.n == 6 }.label)
         assertTrue(Examples.group("misc").showHeader)
         assertEquals(listOf("n7-connected-koester"), Examples.inGroup(Examples.group("misc")).map { it.name })
         assertEquals("n6-connected-nonr-sym24", names("nonr-6-connected").first())
@@ -323,7 +323,7 @@ class ExamplesTest {
 
     @Test
     fun displayNamesForTheStatusLine() {
-        assertEquals("N_{6}^{Δ}", Examples.displayName(Examples.start.name))
+        assertEquals("N_{6}^{tri}", Examples.displayName(Examples.start.name))
         assertEquals("Intersecting", Examples.displayName("n5-intersecting-all"))
         assertEquals("Minimum number of triangles, 10 triangles", Examples.displayName("n7-digonfree-10-triangles"))
         assertEquals("Non-circularizable, Ringel", Examples.displayName("n9-great-nonr-ringel"))

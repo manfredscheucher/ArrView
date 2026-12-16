@@ -6,7 +6,7 @@
   "properties": [],
   "description": "All connected arrangements of 3 pseudocircles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/pseudocircles/connected/all3.mod2s6",
   "arrangements": [

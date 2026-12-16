@@ -6,7 +6,7 @@
   "properties": ["great", "intersecting", "digon-free"],
   "description": "A triangle-saturated arrangement of 10 great pseudocircles.",
   "links": [
-    {"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2024, "url": "https://arxiv.org/abs/2205.08181"}
+    {"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2022, "url": "https://arxiv.org/abs/2205.08181"}
   ],
   "source": "website/arrangements/colorings/triangle_sat/n10_triangle_sat_no1_great.enc_1_1tutte7.ipe",
   "sequences": [

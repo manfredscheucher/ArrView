@@ -6,7 +6,7 @@
   "properties": ["intersecting"],
   "description": "A non-circularizable intersecting arrangement of 6 pseudocircles (Edelsbrunner and Ramos).",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"},
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"},
     {"title": "Inclusion-exclusion complexes for pseudodisk collections", "authors": "Edelsbrunner, Ramos", "year": 1997, "url": "https://doi.org/10.1007/PL00009295"}
   ],
   "source": "computations/results/n6_nonr_edelsbrunnerramos.enc",

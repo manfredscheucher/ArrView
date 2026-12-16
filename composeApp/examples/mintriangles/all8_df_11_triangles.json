@@ -6,7 +6,7 @@
   "properties": ["intersecting", "digon-free"],
   "description": "All digon-free intersecting arrangements of 8 pseudocircles with the minimum of 11 triangles; the first below Grünbaum's 2n - 4.",
   "links": [
-    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "website/arrangements/triangles/digonfree_minimal_triangles/all8_df_11_triangles.txt",
   "arrangements": [

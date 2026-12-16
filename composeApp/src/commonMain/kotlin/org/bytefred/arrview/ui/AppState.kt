@@ -198,7 +198,7 @@ class AppState(
 
     /**
      * The name for the toolbar status (an example's display name, with the papers' names as
-     * `N_{6}^{Δ}`, see [nameText]), with "set i/n" when the file or example set holds several (PoCoView's).
+     * `N_{6}^{tri}`, see [nameText]), with "set i/n" when the file or example set holds several (PoCoView's).
      */
     val title: String
         get() {

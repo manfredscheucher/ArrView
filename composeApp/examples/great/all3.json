@@ -6,7 +6,7 @@
   "properties": ["great", "intersecting", "digon-free"],
   "description": "All arrangements of 3 great pseudocircles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/great/all3.enc.greatcircles.enc",
   "mod1s6": ":GgXeBQAQAN"

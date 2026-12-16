@@ -6,7 +6,7 @@
   "properties": ["great", "intersecting", "digon-free"],
   "description": "All connected digon-free arrangements of 3 pseudocircles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/pseudocircles/connected/all3.mod2s6 (digon-free members)",
   "mod2s6": ":ae?`GmX?Baxs?GGgOOOadBBAYcWMIjP?gip@@`ZSCGDCO?O_VBA``SWMHDo?_[T@@?pN"

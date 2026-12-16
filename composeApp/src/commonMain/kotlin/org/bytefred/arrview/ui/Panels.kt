@@ -99,7 +99,7 @@ private fun FlowRowScope.ToolbarStatus(state: AppState) {
     val info = status?.transient == true
     Text(
         buildAnnotatedString {
-            // the papers' names with their sub- and superscripts (N_{6}^{Δ})
+            // the papers' names with their sub- and superscripts (N_{6}^{tri})
             append(nameText(state.title))
             append("${STATUS_SEPARATOR}n = ${state.arrangement.n}")
             if (status != null) {

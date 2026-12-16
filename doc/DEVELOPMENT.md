@@ -91,9 +91,13 @@ unique, group ids unique among all groups (`Examples.checkGroupIds`, so `Example
 works); the loader rejects duplicates and files that are not bundled. The dialog's tree keys are
 `SG/<supergroup id>` and `G/<supergroup id>/<group id>`. Every set has its own `links`, at least one
 (`ExamplesTest` checks it): its literature, papers only (no website pages, spec 2026-12-16), each
-`{"title": "...", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}`
-(the arXiv abs page, else the DOI; "First et al." for more than three authors). `authors` and `year`
-are additions to PoCoView's `{title, url}`: a reader that ignores them still works; the info shows
+`{"title": "...", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}`
+(the arXiv abs page, else the DOI; "First et al." for more than three authors). `year` is always the
+year of the first arXiv version ("Submitted on <date> (v1)" on the abs page), also when the paper
+appeared later in a journal; only a paper without an arXiv version gets its publication year (listed in
+`doc/CHECK_NEEDED.md`). The same rule and schema hold in PoCoView and RotSysView (Manfred, 2026-12-16;
+the checked pairs are in `doc/SPEC.md`). `authors` and `year`
+are additions to PoCoView's former `{title, url}`: a reader that ignores them still works; the info shows
 "Authors year, Title" under "Literature:", or the bare title where they are missing. A file may be listed in several groups (e.g. a subset of the database); it
 is parsed once, each listing is its own leaf. A new group (e.g. Maximum number of digons) is one more
 entry in `groups` plus its files. A file's `"group"` is the title of a group or supergroup that lists
@@ -116,7 +120,7 @@ A file is the metadata, then the data:
   "group": "Triangle-saturated",
   "label": "n = 6, no. 2",
   "description": "A triangle-saturated arrangement of 6 pseudocircles.",
-  "links": [{"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2024, "url": "https://arxiv.org/abs/2205.08181"}],
+  "links": [{"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2022, "url": "https://arxiv.org/abs/2205.08181"}],
   "source": "website/arrangements/colorings/triangle_sat/n6_triangle_sat_no2.enc_1_1tutte7.ipe",
   "sequences": [[5, -2, ...], ...],
   "crossingColors": [["B", "G", ...], ...]

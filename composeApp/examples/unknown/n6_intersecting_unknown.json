@@ -6,7 +6,7 @@
   "properties": ["intersecting"],
   "description": "Intersecting arrangements of 6 pseudocircles not yet known to be drawable with circles (as of 2026-12-08).",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/pseudocircles/intersecting/all6.mod1s6",
   "arrangements": [

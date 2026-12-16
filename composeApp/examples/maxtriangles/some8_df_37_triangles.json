@@ -6,7 +6,7 @@
   "properties": ["intersecting", "digon-free"],
   "description": "Some digon-free arrangements of 8 pseudocircles with 37 triangles, the digon-free maximum (7 of 20, by computer search).",
   "links": [
-    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "website/arrangements/triangles/digonfree_maximal_triangles/some8_df_37_triangles.enc",
   "arrangements": [

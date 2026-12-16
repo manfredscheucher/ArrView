@@ -214,7 +214,7 @@ class EditingSessionTest {
         val flipped = s.arrangement
         s.flipTriangle(flipped.faces.indices.first { flipped.faces[it].size == 3 && flipped.triangleFlip(it) == start })
         assertEquals(start, s.arrangement)
-        assertEquals("N_{6}^{Δ}", s.title)
+        assertEquals("N_{6}^{tri}", s.title)
         assertTrue(s.arrangementUnsaved)
     }
 

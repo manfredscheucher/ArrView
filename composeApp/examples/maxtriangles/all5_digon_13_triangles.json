@@ -6,7 +6,7 @@
   "properties": ["intersecting"],
   "description": "All intersecting arrangements of 5 pseudocircles with the maximum of 13 triangles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "website/arrangements/triangles/digonfree_maximal_triangles/all5_digon_13_triangles.enc",
   "mod1s6": ":Uc@``babamHIJfKgL_NOdEKLPcDFHJKcEGIJL_ABMNO"

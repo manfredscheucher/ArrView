@@ -6,7 +6,7 @@
   "properties": ["great", "intersecting"],
   "description": "All intersecting arrangements of 2 pseudocircles.",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/abstract/all2.enc",
   "mod1s6": ":CoKN"

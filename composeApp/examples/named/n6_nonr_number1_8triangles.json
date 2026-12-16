@@ -2,11 +2,11 @@
   "name": "n6-digonfree-nonr-8-triangles",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "N_{6}^{Δ}",
+  "label": "N_{6}^{tri}",
   "properties": ["intersecting", "digon-free"],
   "description": "A non-circularizable digon-free intersecting arrangement of 6 pseudocircles, the only one with 8 triangles (also under Minimum).",
   "links": [
-    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2017, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/nomorecircles/intersecting/digonfree/n6_nonr_number1_8triangles.mod2s6",
   "mod2s6": ":~?AYf_KA?SfcLAOTfsMAGVgCNAWUgS?B_\\EDC_G[BwqgsABg]ELG_W]BwrhSCB?_EDK_gXCGphsEBObE\\O_wZCOqiSKBGgEdS`gWDGuisB?wJ`oYDWtjKNBWiE|Z`?_C_sjkHCGdEl^`OaCoukKJCWfE|baGdD?xkkOC_hFDfaOeDOylKRCwjF\\jjC??gGagkDgwl{SD_mFLpaolDwym[VDonF\\tls@?_InCA?oHnSOA_kFCQAglFSPAwmFKRAonF[kDgmD{[Bg]B{WC?cDKXCGdDCZCOeDSYCWfD[@?_[EC??g\\EKA?o]E[B?w^ES?@?_ECA@G`EK@@OaESB@WbE[D@?XEcC@OWEsE@GYEkF@WZE{KA?cEcMAGdEkLAOeEsNAWfE{KA_gFKLAghFCNAoiFSMAwjF^"

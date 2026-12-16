@@ -67,7 +67,7 @@ object FurediPalastiFamily : ArrangementFamily {
             "Arrangements of lines with a large number of triangles", "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
             "Füredi, Palásti", 1984,
         ),
-        ExampleLink("Arrangements of pseudocircles: triangles and drawings", "https://arxiv.org/abs/1708.06449", "Felsner, Scheucher", 2021),
+        ExampleLink("Arrangements of pseudocircles: triangles and drawings", "https://arxiv.org/abs/1708.06449", "Felsner, Scheucher", 2017),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val minN = 3
@@ -111,7 +111,7 @@ object BlancFamily : ArrangementFamily {
     override val references = listOf(
         ExampleLink(
             "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines",
-            "https://arxiv.org/abs/0801.2845", "Blanc", 2011,
+            "https://arxiv.org/abs/0801.2845", "Blanc", 2008,
         ),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)

@@ -256,7 +256,7 @@ class ExamplesDialogUiTest {
         onNodeWithText(nonr.description).assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
         onNodeWithText(nonr.description, useUnmergedTree = true).assertExists()
-        onNodeWithText("Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability", useUnmergedTree = true).assertExists()
+        onNodeWithText("Felsner, Scheucher 2017, Arrangements of pseudocircles: on circularizability", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -488,7 +488,7 @@ class ExamplesDialogUiTest {
         fun top(text: String) = onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().top
         val order = listOf(
             set.description, "Literature:",
-            "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability",
+            "Felsner, Scheucher 2017, Arrangements of pseudocircles: on circularizability",
             "Edelsbrunner, Ramos 1997, Inclusion-exclusion complexes for pseudodisk collections",
         ).map(::top)
         assertEquals(order.sorted(), order)

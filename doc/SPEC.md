@@ -2,6 +2,49 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-16: No Greek letters, arXiv years, (i) only on the selected leaf (Manfred's decisions)
+
+### Request (Manfred, via the coordinator, translated)
+
+Three decisions for ArrView, PoCoView and RotSysView: (1) no Greek letters in the UI, the rule of
+2026-11-30 stands, so N_6^Δ gets a non-Greek rendering close to the paper (RotSysView's
+Pi_{5,1}^{oc} stays); (2) literature years are always the year of the first arXiv version, in every
+"Literature:" line and every `year` field; a paper without an arXiv version gets its publication year
+(listed in CHECK_NEEDED); every year checked on the arXiv abs page; (3) the (i) appears only on the
+selected leaf of the examples tree (as ArrView already does).
+
+### Done
+
+- The paper's N_6^Δ (Felsner, Scheucher, on circularizability) is written `N_{6}^{tri}` (shown as N
+  with a lowered 6 and a raised "tri", plain text "N6tri"), in the two files (named n = 6 and the n = 6
+  minimum of triangles), the status line, the user guide, tests and comments (check needed). The
+  other names had no Greek letters.
+- Years (rule in `doc/DEVELOPMENT.md`): Triangles and drawings 2021 -> 2017, On circularizability
+  2020 -> 2017, Chiu et al. 2024 -> 2022, Blanc 2011 -> 2008 (family, Help, user guide), Ackerman et al.
+  2025 -> 2024 (now its arXiv page and title, see CHECK_NEEDED); On digons and triangles 2022 unchanged.
+- Not changed: the About dialog's "Literature" list and the Layout (i) text keep full journal
+  references with the journal year (DCG 2021, DCG 2020); they are not "Literature:" lines of the
+  examples (check needed).
+- (i): already only on the selected leaf; Help now says "The (i) of the selected entry".
+- KDoc of `ExampleLink` (core/Examples.kt) no longer says PoCoView's links lack authors and year.
+
+### Checked (paper, year), arXiv abs page "Submitted on" of v1, 2026-12-16
+
+| Paper | arXiv | Year |
+|---|---|---|
+| Felsner, Scheucher, Arrangements of pseudocircles: triangles and drawings | 1708.06449 (21 Aug 2017) | 2017 |
+| Felsner, Scheucher, Arrangements of pseudocircles: on circularizability | 1712.02149 (6 Dec 2017) | 2017 |
+| Felsner, Roch, Scheucher, Arrangements of pseudocircles: on digons and triangles | 2208.12110 (25 Aug 2022) | 2022 |
+| Chiu et al., Coloring circle arrangements: new 4-chromatic planar graphs | 2205.08181 (17 May 2022) | 2022 |
+| Ackerman et al., The maximum number of digons formed by pairwise crossing pseudocircles | 2412.10023 (13 Dec 2024) | 2024 |
+| Blanc, The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines | 0801.2845 (18 Jan 2008) | 2008 |
+| Ringel, Teilungen der Ebene durch Geraden oder topologische Geraden | none (publication) | 1956 |
+| Koester, Note to a problem of T. Gallai and G. A. Dirac | none (publication) | 1985 |
+| Edelsbrunner, Ramos, Inclusion-exclusion complexes for pseudodisk collections | none (publication) | 1997 |
+| Füredi, Palásti, Arrangements of lines with a large number of triangles | none (publication) | 1984 |
+
+"none": no arXiv version found by an arXiv title and author search (check needed).
+
 ## 2026-12-16: Blanc family, the paper's general construction
 
 ### Request (Manfred, via the coordinator, translated)

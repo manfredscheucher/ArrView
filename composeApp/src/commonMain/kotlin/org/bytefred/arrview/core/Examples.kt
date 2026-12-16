@@ -5,11 +5,12 @@ const val PSEUDOCIRCLES_WEBSITE = "https://www3.math.tu-berlin.de/diskremath/pse
 
 /**
  * A paper behind a set or family: its [title], [authors] ("Felsner, Scheucher", "Chiu et al." for more
- * than three) and [year], linked to [url] (the arXiv abs page, else the DOI). In the files a link is
- * `{"title", "authors", "year", "url"}`; PoCoView's links have only title and url.
+ * than three) and [year] (of the first arXiv version, else of the publication), linked to [url] (the
+ * arXiv abs page, else the DOI). In the files a link is `{"title", "authors", "year", "url"}`, the same
+ * in PoCoView and RotSysView.
  */
 data class ExampleLink(val title: String, val url: String, val authors: String? = null, val year: Int? = null) {
-    /** The line under "Literature:": "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability". */
+    /** The line under "Literature:": "Felsner, Scheucher 2017, Arrangements of pseudocircles: on circularizability". */
     val citation: String get() = if (authors == null || year == null) title else "$authors $year, $title"
 }
 
