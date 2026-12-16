@@ -2,11 +2,11 @@
   "name": "n7-intersecting-12-digons",
   "n": 7,
   "group": "Maximum number of digons",
-  "label": "n = 7, 12 digons (maximum)",
+  "label": "n = 7, 12 digons",
   "properties": ["intersecting"],
   "description": "All intersecting arrangements of 7 pseudocircles with the maximum of 12 digons.",
   "links": [
-    {"title": "Paper: The maximum number of digons formed by pairwise intersecting pseudocircles (Ackerman et al.)", "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
+    {"title": "The maximum number of digons formed by pairwise intersecting pseudocircles", "authors": "Ackerman et al.", "year": 2025, "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
   ],
   "source": "data/maxdigons/n7_p2eq12.txt",
   "arrangements": [

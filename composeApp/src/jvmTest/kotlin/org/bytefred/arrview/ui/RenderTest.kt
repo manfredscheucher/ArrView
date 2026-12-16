@@ -136,11 +136,16 @@ class RenderTest {
     fun familiesAtTheirSmallestAndLargestN() {
         for (f in FAMILIES) for (n in listOf(f.minN, f.maxN)) {
             val s = state()
-            s.load(f.arrangementName(n), f.generate(n))
+            // loaded as from the dialog: the toolbar has its n
+            s.loadFamily(f, n)
             render(s, file = "family-${f.id}-$n-model1.png")
             s.changeModel(DrawModel.MODEL2)
             render(s, file = "family-${f.id}-$n-model2.png")
         }
+        // the toolbar's n on a phone (it wraps)
+        val phone = state()
+        phone.loadFamily(BlancFamily, 16)
+        render(phone, w = 400, h = 760, file = "family-toolbar-phone.png")
         // the dialog with the families open and one selected
         val s = state()
         s.examples.expanded.add(FAMILIES_KEY)
@@ -200,15 +205,17 @@ class RenderTest {
         for (kind in DialogKind.entries - DialogKind.NONE - DialogKind.HELP) {
             val s = state()
             if (kind == DialogKind.EXAMPLES) {
-                s.examples.expanded.addAll(listOf("SG/database", "G/database/intersecting", "SG/combinatorial", "G/combinatorial/triangle-saturated"))
+                s.examples.expanded.addAll(listOf("SG/database", "G/database/intersecting", "SG/non-circularizable", "G/non-circularizable/nonr-6-connected"))
                 s.examples.selected = ExampleChoice.Single(Examples.byName("n5-intersecting-all")!!)
-                s.examples.index["n5-intersecting-all"] = 16
+                s.examples.info.add("n5-intersecting-all@G/database/intersecting")
             }
             render(s, file = "dialog-${kind.name.lowercase()}.png", dialog = kind)
         }
-        // the examples tree (doc/img/examples.png): every supergroup open, the groups collapsed
+        // the examples tree (doc/img/examples.png): every supergroup open, the groups collapsed but one
         val tree = state()
         for (sg in Examples.supergroups) tree.examples.toggle(treeKey(sg))
+        // and one group with the papers' names (N_{6}^{c24}, ...)
+        tree.examples.toggle(treeKey(Examples.group("nonr-6-connected")))
         render(tree, w = 900, h = 1380, file = "dialog-examples-tree.png", dialog = DialogKind.EXAMPLES)
         for (page in HelpPage.entries) {
             val s = state()

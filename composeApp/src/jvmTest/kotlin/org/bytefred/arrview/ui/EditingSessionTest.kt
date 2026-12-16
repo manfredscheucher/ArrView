@@ -89,7 +89,8 @@ class EditingSessionTest {
                 assertNull(LinhartOrtner.check(s.arrangement.lists), name)
                 assertEquals(loaded.n, s.arrangement.n)
                 assertEquals(DrawModel.MODEL2, s.model, name)
-                assertEquals(if (s.arrangement == loaded) name else "$name (modified)", s.title)
+                val shown = Examples.displayName(name)
+                assertEquals(if (s.arrangement == loaded) shown else "$shown (modified)", s.title)
             }
             // where every collapse would disconnect the arrangement, most steps are refused
             assertTrue(history.size > 1 && history.size + refused > STEPS / 2, "$name: ${history.size} changes, $refused refused")
@@ -98,7 +99,7 @@ class EditingSessionTest {
                 assertEquals(history[k], s.arrangement, "$name undo $k")
                 if (k > 0) s.undo()
             }
-            assertEquals(name, s.title)
+            assertEquals(Examples.displayName(name), s.title)
             assertTrue(s.canUndo, "the load is undoable too")
             for (k in 1 until history.size) {
                 s.redo()
@@ -213,7 +214,7 @@ class EditingSessionTest {
         val flipped = s.arrangement
         s.flipTriangle(flipped.faces.indices.first { flipped.faces[it].size == 3 && flipped.triangleFlip(it) == start })
         assertEquals(start, s.arrangement)
-        assertEquals("n6-digonfree-nonr-8-triangles", s.title)
+        assertEquals("N_{6}^{Δ}", s.title)
         assertTrue(s.arrangementUnsaved)
     }
 

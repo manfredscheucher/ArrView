@@ -196,10 +196,14 @@ class AppState(
     /** The arrangement as loaded; anything else is shown as modified. */
     private val loaded: Arrangement get() = arrangementSet[setIndex]
 
-    /** The name for the toolbar status, with "set i/n" when the file or example set holds several (PoCoView's). */
+    /**
+     * The name for the toolbar status (an example's display name, with the papers' names as
+     * `N_{6}^{Δ}`, see [nameText]), with "set i/n" when the file or example set holds several (PoCoView's).
+     */
     val title: String
         get() {
-            val base = if (arrangementSet.size > 1) "$name · set ${setIndex + 1}/${arrangementSet.size}" else name
+            val shown = Examples.displayName(name)
+            val base = if (arrangementSet.size > 1) "$shown · set ${setIndex + 1}/${arrangementSet.size}" else shown
             return if (arrangement == loaded) base else "$base (modified)"
         }
 
@@ -875,6 +879,24 @@ class AppState(
 
     /** Loads family [f] at [n] (undoable), as the Examples dialog's Load. */
     fun loadFamily(f: ArrangementFamily, n: Int) = load(f.arrangementName(n), f.generate(n), ExampleUrl(f.id, mapOf(FAMILY_N_PARAM to "$n")))
+
+    /**
+     * The loaded family and its n (from the Examples dialog, a link or the toolbar), also after edits;
+     * null for anything else. The toolbar offers n there (spec 2026-12-16).
+     */
+    val loadedFamily: Pair<ArrangementFamily, Int>?
+        get() {
+            val e = example ?: return null
+            val f = FAMILIES.firstOrNull { it.id == e.name } ?: return null
+            val n = e.params[FAMILY_N_PARAM]?.toIntOrNull()?.takeIf(f::accepts) ?: return null
+            return f to n
+        }
+
+    /** The loaded family at another [n]: generated and loaded as the Examples dialog's Load (undoable, "Save changes?" first). */
+    fun changeFamilyN(n: Int) {
+        val (f, current) = loadedFamily ?: return
+        if (n != current && f.accepts(n)) leave { loadFamily(f, n) }
+    }
 
     /** "Example not found: <name>" for a page URL, shown at the top of the Examples dialog (the status line is behind it). */
     var examplesNotice by mutableStateOf<String?>(null)

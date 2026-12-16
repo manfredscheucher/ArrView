@@ -2,12 +2,11 @@
   "name": "n6-connected-nonr-sym24",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "symmetry 24",
+  "label": "N_{6}^{c24}",
   "properties": ["digon-free"],
-  "description": "A non-circularizable digon-free connected arrangement of 6 pseudocircles.",
+  "description": "A non-circularizable digon-free connected arrangement of 6 pseudocircles; its symmetry group has order 24.",
   "links": [
-    {"title": "Website: No more circle representations", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=nomorecircles"},
-    {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/nomorecircles/connected/additional/n6_connected_digonfree_sym24.mod2s6",
   "mod2s6": ":~?@{k@wkJjA@?pGUIquq`?WIBP_ZlGSFAowXFJYGAO{OE`uwfqsnmgGBGJq?@AE}_OSboGWKHKIFDqVCaAGepgcfI{aLBabIa_{hrGkOIky]FqBOhASgsiCeI\\QbHqjUepo\\uHSUEliQD@f[cPKWvgoRD@[mJ}A??`CTGaracPKkJhGSJQ}A?pSU_?OPEGCDC`eEB@KW`pOVEW_TEaIHD`gjbOwZFGgNEpuJC@o\\b@[cHW?`GaY@Gq[jf`{mJwG]GAqBFq?l`?g`IWSJGqiEBQOg`owdIG_NHaeHCA[i"

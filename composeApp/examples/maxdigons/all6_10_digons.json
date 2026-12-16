@@ -2,11 +2,11 @@
   "name": "n6-intersecting-10-digons",
   "n": 6,
   "group": "Maximum number of digons",
-  "label": "n = 6, 10 digons (maximum)",
+  "label": "n = 6, 10 digons",
   "properties": ["intersecting"],
   "description": "All intersecting arrangements of 6 pseudocircles with the maximum of 10 digons.",
   "links": [
-    {"title": "Paper: The maximum number of digons formed by pairwise intersecting pseudocircles (Ackerman et al.)", "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
+    {"title": "The maximum number of digons formed by pairwise intersecting pseudocircles", "authors": "Ackerman et al.", "year": 2025, "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
   ],
   "source": "data/maxdigons/n6_p2eq10.txt",
   "arrangements": [

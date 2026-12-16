@@ -8,12 +8,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/** The circularizability paper (Felsner, Scheucher 2020), cited by the database and the non-circularizable ones. */
+private const val CIRCULARIZABILITY = "https://arxiv.org/abs/1712.02149"
+
 /** The bundled examples against the counts and properties known from the research data. */
-/** The set's website page. */
-internal val ExampleSet.page get() = links.firstOrNull { it.title.startsWith("Website: ") }
-
-internal val ExampleSet.paper get() = links.firstOrNull { it.title.startsWith("Paper: ") }
-
 class ExamplesTest {
     private val expectedSizes = mapOf(
         "n3-great-all" to 1, "n4-great-all" to 1, "n5-great-all" to 1, "n6-great-all" to 4, "n7-great-all" to 11,
@@ -83,7 +81,7 @@ class ExamplesTest {
     @Test
     fun listSizes() {
         for ((name, size) in expectedSizes) assertEquals(size, set(name).size, name)
-        val singles = listOf(Examples.group("triangle-saturated"), Examples.group("colorings")) +
+        val singles = listOf(Examples.group("triangle-saturated"), Examples.group("misc")) +
             Examples.groupsIn(Examples.supergroup("non-circularizable"))
         for (s in singles.flatMap(Examples::inGroup)) assertEquals(1, s.size, s.name)
         assertEquals(Examples.sets.size, (singles.flatMap(Examples::inGroup) + Examples.sets.filter { it.name in expectedSizes }).size)
@@ -166,33 +164,23 @@ class ExamplesTest {
     }
 
     @Test
-    fun websitePagesAndPapers() {
-        for (s in Examples.inGroup(Examples.group("nonr-5"))) assertEquals(PSEUDOCIRCLES_WEBSITE + "?show=nomorecircles", s.page?.url)
+    fun literatureOfTheSets() {
+        fun urls(name: String) = set(name).links.map { it.url }
         for (s in Examples.groupsIn(Examples.supergroup("database")).flatMap { Examples.inGroup(it) }) {
-            assertEquals(PSEUDOCIRCLES_WEBSITE + "?show=pseudocircles", s.page?.url, s.name)
-            assertEquals("https://doi.org/10.1007/s00454-019-00077-y", s.paper?.url, s.name)
+            assertEquals(listOf(CIRCULARIZABILITY), s.links.map { it.url }, s.name)
         }
-        assertEquals(PSEUDOCIRCLES_WEBSITE + "?show=colorings", set("n6-digonfree-triangle-saturated-2").page?.url)
-        // the maxima of triangles for n = 8, 9, 10 are new (computer search), not on the website
-        for (name in listOf("n8-intersecting-38-triangles", "n9-digonfree-50-triangles", "n10-digonfree-61-triangles")) {
-            assertNull(set(name).page, name)
+        for (s in Examples.groupsIn(Examples.supergroup("non-circularizable")).flatMap { Examples.inGroup(it) }) {
+            assertEquals(CIRCULARIZABILITY, s.links.first().url, s.name)
         }
-        for (s in Examples.inGroup(Examples.group("digon-graphs"))) {
-            assertTrue(s.links.any { it.url == "https://arxiv.org/abs/2208.12110" }, s.name)
-        }
-        val fromComputations = listOf(
-            "n6-intersecting-nonr-edelsbrunner-ramos", "n6-intersecting-nonr-all-triangles-krupp", "n9-great-nonr-ringel",
-            "n7-connected-koester",
+        assertEquals(listOf(CIRCULARIZABILITY, "https://doi.org/10.1007/PL00009295"), urls("n6-intersecting-nonr-edelsbrunner-ramos"))
+        assertEquals(listOf(CIRCULARIZABILITY, "https://doi.org/10.1007/BF01166556"), urls("n9-great-nonr-ringel"))
+        for (s in Examples.inGroup(Examples.group("digon-graphs"))) assertEquals(listOf("https://arxiv.org/abs/2208.12110"), s.links.map { it.url }, s.name)
+        for (s in Examples.inGroup(Examples.group("triangle-saturated"))) assertEquals(listOf("https://arxiv.org/abs/2205.08181"), s.links.map { it.url }, s.name)
+        assertEquals(listOf("https://arxiv.org/abs/2205.08181", "https://doi.org/10.1007/BF02579365"), urls("n7-connected-koester"))
+        assertEquals(
+            "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability",
+            set("n5-intersecting-all").links.single().citation,
         )
-        for (s in Examples.sets) {
-            // a page of the website: its data is from the website mirror (the database also from the computations)
-            if (s.page != null) {
-                val fromResults = s.name.endsWith("-all") || s.name == "n6-intersecting-nonr-edelsbrunner-ramos"
-                assertTrue(s.source!!.startsWith("website/") || fromResults, s.name)
-            }
-            if (s.name in fromComputations - "n6-intersecting-nonr-edelsbrunner-ramos") assertEquals(null, s.page, s.name)
-            if (s.source?.startsWith("computations/") == true && !s.name.endsWith("-all")) assertTrue(s.name in fromComputations, s.name)
-        }
     }
 
     @Test
@@ -211,11 +199,15 @@ class ExamplesTest {
             assertTrue(s.links.isNotEmpty(), s.name)
             assertEquals(s.links.size, s.links.map { it.url }.toSet().size, s.name)
         }
-        for (link in Examples.sets.flatMap { it.links }) {
+        // papers only, as "Authors year, Title" (no website pages, no "Paper: " prefixes)
+        for (link in Examples.sets.flatMap { it.links } + FAMILIES.flatMap { it.references }) {
             assertNotNull(url.matchEntire(link.url), link.url)
-            assertTrue(link.title.startsWith("Website: ") || link.title.startsWith("Paper: "), link.title)
+            assertTrue(link.url.startsWith("https://arxiv.org/abs/") || link.url.startsWith("https://doi.org/"), link.url)
+            assertNotNull(link.authors, link.title)
+            assertTrue(link.year!! in 1950..2026, link.title)
+            assertFalse(link.title.startsWith("Paper: ") || link.title.startsWith("Website: "), link.title)
+            assertEquals("${link.authors} ${link.year}, ${link.title}", link.citation)
         }
-        assertEquals("https://arxiv.org/abs/2205.08181", set("n6-digonfree-triangle-saturated-2").paper?.url)
     }
 
     @Test
@@ -239,7 +231,7 @@ class ExamplesTest {
         assertEquals(
             listOf(
                 "database" to listOf("great", "intersecting-digonfree", "intersecting", "connected-digonfree", "connected"),
-                "combinatorial" to listOf("min-triangles", "triangle-saturated", "max-triangles", "max-digons", "digon-graphs", "colorings"),
+                "combinatorial" to listOf("min-triangles", "triangle-saturated", "max-triangles", "max-digons", "digon-graphs", "misc"),
                 "non-circularizable" to listOf("nonr-5", "nonr-6-digonfree", "nonr-6-intersecting", "nonr-6-connected", "nonr-9-great"),
                 "in-progress" to listOf("circularizability-unknown"),
             ),
@@ -264,10 +256,18 @@ class ExamplesTest {
             listOf("n6-intersecting-nonr-all-triangles-krupp", "n6-intersecting-nonr-edelsbrunner-ramos", "n6-intersecting-nonr-sym6-2", "n6-intersecting-nonr-sym6-3"),
             names("nonr-6-intersecting"),
         )
-        assertEquals(
-            listOf("symmetry 8, no. 1", "symmetry 8, no. 2", "symmetry 4, no. 1", "symmetry 4, no. 2"),
-            Examples.inGroup(Examples.group("nonr-6-connected")).drop(1).map { it.label },
-        )
+        // the names of the circularizability paper (N_6^{c8:1} is the website's sym8_2, see SPEC 2026-11-24)
+        fun labels(id: String) = Examples.inGroup(Examples.group(id)).map { it.label }
+        assertEquals((1..4).map { "N_{5}^{$it}" }, labels("nonr-5"))
+        assertEquals(listOf("N_{6}^{Δ}", "N_{6}^{2}", "N_{6}^{3}"), labels("nonr-6-digonfree"))
+        assertEquals(listOf("n = 6, symmetry 2", "N_{6}^{ER}", "N_{6}^{i6:2}", "N_{6}^{i6:3}"), labels("nonr-6-intersecting"))
+        assertEquals(listOf("N_{6}^{c24}", "N_{6}^{c8:1}", "N_{6}^{c8:2}", "N_{6}^{c4:1}", "N_{6}^{c4:2}"), labels("nonr-6-connected"))
+        assertEquals("n6-connected-nonr-sym8-2", Examples.inGroup(Examples.group("nonr-6-connected"))[1].name)
+        assertEquals(listOf("n = 9, Ringel"), labels("nonr-9-great"))
+        // the n = 6 minimum of triangles is N_6^Δ (the same arrangement)
+        assertEquals("N_{6}^{Δ}", Examples.inGroup(Examples.group("min-triangles")).single { it.n == 6 }.label)
+        assertTrue(Examples.group("misc").showHeader)
+        assertEquals(listOf("n7-connected-koester"), Examples.inGroup(Examples.group("misc")).map { it.name })
         assertEquals("n6-connected-nonr-sym24", names("nonr-6-connected").first())
         assertEquals(listOf("n9-great-nonr-ringel"), names("nonr-9-great"))
         // names, former names and family ids never collide (example links)
@@ -310,14 +310,26 @@ class ExamplesTest {
     }
 
     @Test
-    fun tagsLeaveOutWhatAllSiblingsShareAndIntersectingNextToGreat() {
-        val (g, i, d) = Triple(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
-        assertEquals(listOf("great", "digon-free"), exampleTags(setOf(g, i, d)))
-        assertEquals(listOf("intersecting"), exampleTags(setOf(i, d), implied = setOf(d)))
-        assertEquals(emptyList(), exampleTags(setOf(i, d), implied = setOf(i, d)))
-        assertEquals(setOf(i), sharedProperties(listOf(setOf(g, i), setOf(i, d))))
-        // a lone entry keeps all its tags
-        assertEquals(emptySet(), sharedProperties(listOf(setOf(g, i))))
+    fun labelsAreAPapersNameOrNAndWhatTellsItApart() {
+        val paperName = Regex("""N_\{(\d+)\}\^\{[^{}]+\}""")
+        val byN = Regex("""n = (\d+)(, [^,].*)?""")
+        for (g in Examples.groups) for (s in Examples.inGroup(g)) {
+            val m = paperName.matchEntire(s.label) ?: assertNotNull(byN.matchEntire(s.label), "${s.name}: ${s.label}")
+            assertEquals(s.n, m.groupValues[1].toInt(), s.name)
+            // no property words that only repeat what the group or the Properties widget says
+            for (word in listOf("great", "Krupp", "all types", "(maximum)", "remaining")) assertFalse(word in s.label, "${s.name}: ${s.label}")
+        }
+    }
+
+    @Test
+    fun displayNamesForTheStatusLine() {
+        assertEquals("N_{6}^{Δ}", Examples.displayName(Examples.start.name))
+        assertEquals("Intersecting", Examples.displayName("n5-intersecting-all"))
+        assertEquals("Minimum number of triangles, 10 triangles", Examples.displayName("n7-digonfree-10-triangles"))
+        assertEquals("Non-circularizable, Ringel", Examples.displayName("n9-great-nonr-ringel"))
+        assertEquals("Misc, Koester", Examples.displayName("n7-connected-koester"))
+        assertEquals("Blanc", Examples.displayName(BlancFamily.arrangementName(16)))
+        assertEquals("my_file", Examples.displayName("my_file"))
     }
 
     @Test

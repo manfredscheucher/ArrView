@@ -3,13 +3,14 @@ package org.bytefred.arrview.ui
 import kotlin.time.Duration.Companion.minutes
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -25,6 +26,7 @@ import org.bytefred.arrview.core.ExampleGroup
 import org.bytefred.arrview.core.ExampleSupergroup
 import org.bytefred.arrview.core.Examples
 import org.bytefred.arrview.core.FAMILIES
+import org.bytefred.arrview.core.FurediPalastiFamily
 import org.bytefred.arrview.core.MinTrianglesFamily
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -33,7 +35,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The Examples dialog driven by clicks: the tree, a member of every set, the member chooser, Cancel. */
+/** The Examples dialog driven by clicks: the tree, every set, the info with its literature, Cancel; the family n in the toolbar. */
 @OptIn(ExperimentalTestApi::class)
 class ExamplesDialogUiTest {
     private fun state() = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -58,7 +60,7 @@ class ExamplesDialogUiTest {
     private fun shown(sg: ExampleSupergroup) = Examples.groupsIn(sg).size > 1
 
     /** Whether the tree shows [group] as a node (a group of one set is that set). */
-    private fun shown(group: ExampleGroup) = Examples.inGroup(group).size + group.families.size > 1
+    private fun shown(group: ExampleGroup) = group.showHeader || Examples.inGroup(group).size + group.families.size > 1
 
     /** Opens the supergroup of [group] and then [group] where the tree has them (collapsed before). */
     private fun ComposeUiTest.openGroup(group: ExampleGroup) {
@@ -81,42 +83,22 @@ class ExamplesDialogUiTest {
                 if (k == 0 && shown(group)) click(group.title)
                 click(leafLabel(set))
                 onNodeWithText(leafLabel(set)).assertIsSelected()
-                // no line in front: what it is and where it is from behind the "i" of the selected leaf
-                val data = set.source?.let { "Data: $it" } ?: "Typed in as intersection sequences"
-                onNodeWithText(set.description).assertDoesNotExist()
-                onNodeWithText(data).assertDoesNotExist()
+                // no line in front: what it is and its literature behind the "i" of the selected leaf
+                val info = listOf(set.description, "Literature:") + set.links.map { it.citation }
+                for (t in info) onNodeWithText(t).assertDoesNotExist()
                 onNodeWithTag("info-set").performScrollTo().performClick()
-                onNodeWithText(set.description).assertExists()
-                onNodeWithText(data).assertExists()
-                val index = if (set.size == 1) {
-                    // a single arrangement: no number selection
-                    onNodeWithTag("example-index").assertDoesNotExist()
-                    0
-                } else {
-                    onNodeWithText(" of ${set.size}").assertExists()
-                    val field = onNodeWithTag("example-index").performScrollTo()
-                    // out of range: no Load (a longer number than the field takes is cut, so 0)
-                    field.performTextReplacement("0")
-                    onNodeWithText("Load").assertIsNotEnabled()
-                    // the first member: no previous one
-                    field.performTextReplacement("1")
-                    onNodeWithTag("example-index-minus").assertIsNotEnabled()
-                    onNodeWithText("Load").assertIsEnabled()
-                    // the last member: no next one; − goes one back
-                    field.performTextReplacement("${set.size}")
-                    onNodeWithTag("example-index-plus").assertIsNotEnabled()
-                    onNodeWithTag("example-index-minus").performClick()
-                    waitForIdle()
-                    assertEquals("${set.size - 1}", field.text())
-                    set.size - 2
-                }
+                for (t in info) onNodeWithText(t, useUnmergedTree = true).assertExists()
+                // nothing else: no data source, no website, no member chooser
+                onNodeWithText("Data:", substring = true).assertDoesNotExist()
+                onNodeWithText("Found in:", substring = true).assertDoesNotExist()
+                onNodeWithTag("example-index").assertDoesNotExist()
                 onNodeWithText("Load").performClick()
                 waitForIdle()
-                // the whole set, at the chosen member
+                // the whole set, at its first member
                 assertEquals(set.name, s.name)
                 assertEquals(set.size, s.arrangementSet.size)
-                assertEquals(index, s.setIndex)
-                assertEquals(set.arrangement(index), s.arrangement)
+                assertEquals(0, s.setIndex)
+                assertEquals(set.arrangement(0), s.arrangement)
                 assertFalse(s.unsavedChanges, set.name)
                 onNodeWithTag("big-dialog").assertDoesNotExist()
             }
@@ -133,7 +115,7 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun theMemberFieldTakesOnlyNumbersAndEachSetKeepsItsOwn() = runComposeUiTest {
+    fun aListLoadsAtItsFirstMemberAndTheToolbarStepsThroughIt() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         val set = Examples.byName("n5-intersecting-all")!!
@@ -141,25 +123,91 @@ class ExamplesDialogUiTest {
         openExamples()
         openGroup(Examples.group("intersecting"))
         click(leafLabel(set))
-        val field = onNodeWithTag("example-index")
-        for (bad in listOf("0", "abc", "")) {
-            field.performTextReplacement(bad)
-            onNodeWithText("Load").assertIsNotEnabled()
-        }
-        // only digits are taken
-        field.performTextReplacement("-3x")
-        assertEquals("3", field.text())
-        field.performTextReplacement("19")
-        // another leaf and back: the number of each set is kept
-        click(leafLabel(Examples.byName("n4-intersecting-all")!!))
-        assertEquals("1", onNodeWithTag("example-index").text())
-        click(leafLabel(set))
-        assertEquals("19", onNodeWithTag("example-index").text())
+        // no member chooser in the dialog
+        onNodeWithTag("example-index").assertDoesNotExist()
+        onNodeWithText(" of ${set.size}").assertDoesNotExist()
         // a click on an open group collapses it and clears the selection
         click(group)
         onNodeWithText(leafLabel(set)).assertDoesNotExist()
         click(group)
         onNodeWithText(leafLabel(set)).assertIsNotSelected()
+        click(leafLabel(set))
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals(0, s.setIndex)
+        onNodeWithTag("set-position").assertTextEquals("1 / ${set.size}")
+        onNodeWithTag("set-next").performClick()
+        waitForIdle()
+        assertEquals(1, s.setIndex)
+        assertEquals(set.arrangement(1), s.arrangement)
+        assertEquals("Intersecting · set 2/${set.size}${STATUS_SEPARATOR}n = 5", onNodeWithTag("toolbar-status").text())
+    }
+
+    /** Lets a stepped or typed toolbar n stand long enough to load. */
+    private fun ComposeUiTest.settleN() {
+        mainClock.advanceTimeBy(1000)
+        waitForIdle()
+    }
+
+    @Test
+    fun theToolbarStepsTheLoadedFamilysN() = runComposeUiTest {
+        val s = state()
+        setContent { App(s, initialDialog = DialogKind.NONE) }
+        // no family loaded: no n in the toolbar
+        onNodeWithTag("toolbar-family-n").assertDoesNotExist()
+        openExamples()
+        click(FAMILIES_KEY)
+        click(BlancFamily.name)
+        onNodeWithText("Load").performClick()
+        waitForIdle()
+        assertEquals("10", onNodeWithTag("toolbar-family-n").text())
+        assertEquals("Blanc${STATUS_SEPARATOR}n = 10", onNodeWithTag("toolbar-status").text())
+        // + jumps to the next n of the construction and loads it, as Load would (link and undo too)
+        onNodeWithTag("toolbar-family-n-plus").performClick()
+        settleN()
+        assertEquals(BlancFamily.arrangementName(16), s.name)
+        assertEquals(BlancFamily.generate(16), s.arrangement)
+        assertEquals("16", onNodeWithTag("toolbar-family-n").text())
+        assertEquals(mapOf("n" to "16"), s.exampleUrl?.params)
+        assertEquals("Blanc${STATUS_SEPARATOR}n = 16", onNodeWithTag("toolbar-status").text())
+        s.undo()
+        waitForIdle()
+        assertEquals(BlancFamily.generate(10), s.arrangement)
+        assertEquals("10", onNodeWithTag("toolbar-family-n").text())
+        // typed: a valid n loads, an invalid one waits (red border) and changes nothing
+        onNodeWithTag("toolbar-family-n").performTextReplacement("12")
+        settleN()
+        assertEquals(BlancFamily.generate(10), s.arrangement)
+        onNodeWithTag("toolbar-family-n").performTextReplacement("18")
+        settleN()
+        assertEquals(BlancFamily.generate(18), s.arrangement)
+        // typing "35" loads 35 only, not 3 on the way (the n waits a moment), and the field keeps its focus
+        s.loadFamily(FurediPalastiFamily, 17)
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val field = onNodeWithTag("toolbar-family-n")
+        field.performTextReplacement("3")
+        mainClock.advanceTimeBy(100)
+        field.performTextReplacement("35")
+        mainClock.advanceTimeBy(1000)
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals(FurediPalastiFamily.generate(35), s.arrangement)
+        field.assertIsFocused()
+        s.undo()
+        waitForIdle()
+        assertEquals(FurediPalastiFamily.generate(17), s.arrangement)
+        // the smallest n: no − ; a family of every n steps by 1
+        s.loadFamily(MinTrianglesFamily, MinTrianglesFamily.minN)
+        waitForIdle()
+        onNodeWithTag("toolbar-family-n-minus").assertIsNotEnabled()
+        onNodeWithTag("toolbar-family-n-plus").performClick()
+        settleN()
+        assertEquals(MinTrianglesFamily.generate(MinTrianglesFamily.minN + 1), s.arrangement)
+        // a bundled example: gone again
+        s.loadExample(Examples.byName("n5-intersecting-all")!!, 0)
+        waitForIdle()
+        onNodeWithTag("toolbar-family-n").assertDoesNotExist()
     }
 
     @Test
@@ -189,29 +237,26 @@ class ExamplesDialogUiTest {
         val g = Examples.group("intersecting")
         onNodeWithTag("info-node-${treeKey(g)}").performScrollTo().performClick()
         onNodeWithText(g.description!!).assertExists()
-        // a group of one set is that set: the Ringel one directly under Non-circularizable, with its tags
+        // a group of one set is that set: the Ringel one directly under Non-circularizable; no property tags
         assertFalse(shown(Examples.group("nonr-9-great")))
         onNodeWithText(Examples.group("nonr-9-great").title).assertDoesNotExist()
         click("n = 9, Ringel")
-        assertEquals("great · digon-free", onNodeWithTag("tags-n = 9, Ringel", useUnmergedTree = true).text())
-        // where it is from: behind the "i"
-        onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertDoesNotExist()
+        onNodeWithTag("tags-n = 9, Ringel", useUnmergedTree = true).assertDoesNotExist()
+        // its literature behind the "i"
+        val ringel = Examples.byName("n9-great-nonr-ringel")!!
+        onNodeWithText(ringel.links.last().citation).assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
-        onNodeWithText("Data: computations/results/n9_nonr_pappus.enc").assertExists()
-        // a single arrangement: no number selection, where its data is from behind the "i"
-        click(Examples.group("nonr-6-digonfree").title)
+        onNodeWithText("Ringel 1956, Teilungen der Ebene durch Geraden oder topologische Geraden", useUnmergedTree = true).assertExists()
+        // Misc is a node even with one set (Koester's)
+        assertTrue(shown(Examples.group("misc")))
+        // the papers' names with sub- and superscripts: N_{5}^{1} reads N51 as plain text
         val nonr = Examples.byName("n5-intersecting-nonr-1")!!
-        click(nonr.label)
+        assertEquals("N51", leafLabel(nonr))
+        click(leafLabel(nonr))
         onNodeWithText(nonr.description).assertDoesNotExist()
-        onNodeWithTag("example-index").assertDoesNotExist()
         onNodeWithTag("info-set").performScrollTo().performClick()
-        onNodeWithText(nonr.description).assertExists()
-        onNodeWithText("Data: website/arrangements/nomorecircles/connected/n5_nonr_number1_intersecting.mod2s6").assertExists()
-        // papers as sources ("Found in: ..."), website pages by their titles
-        for (link in nonr.links) onAllNodesWithText(link.title.replace("Paper: ", "Found in: ")).assertCountEquals(1)
-        // within its group only what not all siblings share: "intersecting" for no. 1, nothing for the others
-        assertEquals("intersecting", onNodeWithTag("tags-no. 1", useUnmergedTree = true).text())
-        onNodeWithTag("tags-no. 2", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithText(nonr.description, useUnmergedTree = true).assertExists()
+        onNodeWithText("Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability", useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -317,10 +362,10 @@ class ExamplesDialogUiTest {
             onNodeWithText(f.name).assertIsSelected()
             if (n == f.minN) {
                 // what it is and its sources behind the "i"
-                val sources = listOf(f.description) + f.references.map { it.title.replace("Paper: ", "Found in: ") }
+                val sources = listOf(f.description, "Literature:") + f.references.map { it.citation }
                 for (t in sources) onNodeWithText(t).assertDoesNotExist()
                 onNodeWithTag("info-family").performClick()
-                for (t in sources) onNodeWithText(t).assertExists()
+                for (t in sources) onNodeWithText(t, useUnmergedTree = true).assertExists()
                 onNodeWithTag("info-family").performClick()
             }
             val field = onNodeWithTag("family-n").performScrollTo()
@@ -406,7 +451,9 @@ class ExamplesDialogUiTest {
         click(min.title)
         onNodeWithText(MinTrianglesFamily.name).assertExists()
         val sat = Examples.group("triangle-saturated")
-        assertTrue(top(min.title) < top(sat.title) && top(sat.title) < top(max.title))
+        // without scrolling in between, unclipped (a scroll moves what was measured before)
+        val at = { t: String -> onNodeWithText(t).fetchSemanticsNode().positionInRoot.y }
+        assertTrue(at(min.title) < at(sat.title) && at(sat.title) < at(max.title))
     }
 
     @Test
@@ -428,24 +475,23 @@ class ExamplesDialogUiTest {
     }
 
     @Test
-    fun setDetailsShowWhatItIsBeforeWhereItIsFrom() = runComposeUiTest {
+    fun setDetailsShowWhatItIsThenItsLiterature() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         openExamples()
-        openGroup(Examples.group("intersecting"))
-        val set = Examples.byName("n4-intersecting-all")!!
+        openGroup(Examples.group("nonr-6-intersecting"))
+        val set = Examples.byName("n6-intersecting-nonr-edelsbrunner-ramos")!!
         click(leafLabel(set))
-        // behind the "i": the description, the links and where the data is from; then the member chooser
-        for (link in set.links) onNodeWithText(link.title.replace("Paper: ", "Found in: ")).assertDoesNotExist()
+        // behind the "i": the description, then "Literature:" and one line per paper, "Authors year, Title"
+        onNodeWithText("Literature:").assertDoesNotExist()
         onNodeWithTag("info-set").performClick()
-        fun top(node: SemanticsNodeInteraction) = node.getBoundsInRoot().top
+        fun top(text: String) = onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().top
         val order = listOf(
-            onNodeWithText(set.description, useUnmergedTree = true),
-            onNodeWithText("Data: ${set.source}", useUnmergedTree = true),
-            onNodeWithTag("example-index"),
+            set.description, "Literature:",
+            "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability",
+            "Edelsbrunner, Ramos 1997, Inclusion-exclusion complexes for pseudodisk collections",
         ).map(::top)
         assertEquals(order.sorted(), order)
         assertEquals(order.size, order.toSet().size)
-        for (link in set.links) onNodeWithText(link.title.replace("Paper: ", "Found in: ")).assertExists()
     }
 }

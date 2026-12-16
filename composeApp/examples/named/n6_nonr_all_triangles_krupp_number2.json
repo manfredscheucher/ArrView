@@ -2,11 +2,11 @@
   "name": "n6-intersecting-nonr-all-triangles-krupp",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "every triangle a Krupp",
+  "label": "n = 6, symmetry 2",
   "properties": ["intersecting"],
   "description": "The other arrangement of 6 pseudocircles where every triangle is a Krupp (with digons), hence non-circularizable.",
   "links": [
-    {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/n6_nonr_all_triangles_krupp_number2.enc",
   "mod1s6": ":_bAeBaiCdmLkijijfReQgMShNTkOQVlPRU`CGMO_DHNP`KMO_LNP[aCEGQSbDFHRT"

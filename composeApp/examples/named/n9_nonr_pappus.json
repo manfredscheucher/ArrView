@@ -6,7 +6,8 @@
   "properties": ["great", "intersecting", "digon-free"],
   "description": "The only non-circularizable arrangement of up to 9 great pseudocircles, from Ringel's simple non-stretchable pseudolines.",
   "links": [
-    {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"},
+    {"title": "Teilungen der Ebene durch Geraden oder topologische Geraden", "authors": "Ringel", "year": 1956, "url": "https://doi.org/10.1007/BF01166556"}
   ],
   "source": "computations/results/n9_nonr_pappus.enc",
   "aliases": ["n9-great-nonr-pappus"],

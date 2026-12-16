@@ -80,7 +80,8 @@ class HelpClaimsTest {
     @Test
     fun visualizationPage() {
         for (kind in GraphKind.entries) assertSays(HelpPage.VISUALIZATION, kind.title)
-        assertSays(HelpPage.VISUALIZATION, Examples.start.name)
+        assertSays(HelpPage.VISUALIZATION, "the start example, the digon-free arrangement of 6 pseudocircles with 8 triangles.")
+        assertEquals(8, Examples.start.arrangement().triangleCount)
         assertSays(HelpPage.VISUALIZATION, "Papers: Help > Further reading.")
         assertSays(HelpPage.VISUALIZATION, "up to Max. iterations times, set in the Settings widget.")
         // the papers are on Help > Further reading
@@ -88,9 +89,7 @@ class HelpClaimsTest {
         // every paper given as a source behind an "i" has its line there
         val urls = FURTHER_READING.map { it.second }.toSet()
         val sources = Examples.sets.flatMap { it.links } + FAMILIES.flatMap { it.references }
-        for (link in sources.filter { it.title.startsWith("Paper: ") }) {
-            assertTrue(link.url in urls || FURTHER_READING.any { link.title.substringAfter("Paper: ").substringBefore(" (").lowercase() in it.first.lowercase() }, link.title)
-        }
+        for (link in sources) assertTrue(link.url in urls, link.citation)
     }
 
     @Test

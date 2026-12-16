@@ -2,12 +2,11 @@
   "name": "n7-digonfree-triangle-saturated-1",
   "n": 7,
   "group": "Triangle-saturated",
-  "label": "n = 7, no. 1",
+  "label": "n = 7",
   "properties": ["intersecting", "digon-free"],
   "description": "A triangle-saturated arrangement of 7 pseudocircles.",
   "links": [
-    {"title": "Website: Triangle-saturated arrangements and colorings", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=colorings"},
-    {"title": "Paper: Coloring circle arrangements (Chiu et al.)", "url": "https://arxiv.org/abs/2205.08181"}
+    {"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2024, "url": "https://arxiv.org/abs/2205.08181"}
   ],
   "source": "website/arrangements/colorings/triangle_sat/n7_triangle_sat_no1.enc_1_1tutte7.ipe",
   "sequences": [

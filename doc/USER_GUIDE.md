@@ -35,12 +35,17 @@ All in the Arrangement menu.
 **Examples…** lists the bundled arrangements as a tree. Families are at the top, then Database
 (all arrangements of each class for small n, one group per class), Combinatorial properties, Non-circularizable and
 Circularizability unknown. Combinatorial properties has the minimum number of triangles, triangle-saturated
-arrangements, the maximum number of triangles, the maximum number of digons, digongraphs and colorings. Families generate a construction (e.g. Füredi–Palásti)
-for the n you choose; the triangle families are also listed in their groups. A group with one set is shown as that set. Every entry shows its properties (great,
-intersecting, digon-free) as small tags, except those all entries of its group share. A selected set
-has an "i" (what it is and where it is from) and a number field to choose one of its arrangements.
-Load opens the whole set at the chosen
-arrangement. The feedback box at the bottom has a mail address for interesting arrangements.
+arrangements, the maximum number of triangles, the maximum number of digons, digongraphs and Misc (Koester's
+arrangement). Families generate a construction (e.g. Füredi–Palásti) for the n you choose; the triangle
+families are also listed in their groups. A group with one set is shown as that set, except Misc and Circularizability unknown. Entries are
+named as in the papers, with sub- and superscripts (N₆^Δ, N₆^c8:1), otherwise "n = 6" or "n = 6, 8
+triangles" (n and what tells it apart from the other entries of its group); the status line names a loaded
+example the same way, after its group ("Minimum number of triangles, 10 triangles"). A selected entry has an "i": what
+it is, and under "Literature:" its papers ("Felsner, Scheucher 2020, Arrangements of pseudocircles: on
+circularizability"), linked. Load opens the whole set at its first arrangement; < and > in the toolbar
+step through it. A loaded family has its n in the toolbar ("n: − 16 +"): stepping or typing another n
+loads the family at that n (undo goes back). The feedback box at the bottom has a mail address for
+interesting arrangements.
 In the browser the address bar links to the loaded example, e.g.
 `?example=n6-intersecting-circularizability-unknown&number=12`, or `?example=fueredi-palasti&n=17` for a
 family; opening the link shows it again.

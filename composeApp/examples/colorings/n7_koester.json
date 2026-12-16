@@ -1,13 +1,13 @@
 {
   "name": "n7-connected-koester",
   "n": 7,
-  "group": "Colorings",
+  "group": "Misc",
   "label": "n = 7, Koester",
   "properties": ["digon-free"],
   "description": "Koester's arrangement of 7 circles: all pairs but one cross, and its crossings need 4 colors.",
   "links": [
-    {"title": "Paper: Coloring circle arrangements (Chiu et al.)", "url": "https://arxiv.org/abs/2205.08181"},
-    {"title": "Paper: Note to a problem of T. Gallai and G. A. Dirac (Koester)", "url": "https://doi.org/10.1007/BF02579365"}
+    {"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2024, "url": "https://arxiv.org/abs/2205.08181"},
+    {"title": "Note to a problem of T. Gallai and G. A. Dirac", "authors": "Koester", "year": 1985, "url": "https://doi.org/10.1007/BF02579365"}
   ],
   "source": "computations/biconnected_results/n8_koester.enc",
   "sequences": [

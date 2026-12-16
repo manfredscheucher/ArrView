@@ -2,12 +2,11 @@
   "name": "n6-intersecting-nonr-sym6-3",
   "n": 6,
   "group": "Non-circularizable",
-  "label": "symmetry 6, no. 3",
+  "label": "N_{6}^{i6:3}",
   "properties": ["intersecting"],
-  "description": "A non-circularizable intersecting arrangement of 6 pseudocircles.",
+  "description": "A non-circularizable intersecting arrangement of 6 pseudocircles; its symmetry group has order 6.",
   "links": [
-    {"title": "Website: No more circle representations", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=nomorecircles"},
-    {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "website/arrangements/nomorecircles/intersecting/additional/n6_sym6_3.mod2s6",
   "mod2s6": ":~?AYf_XCOdDOxfcA?gNAOhfsOAWSC?rgC@?OKBO`ELA`?YgcFB_iDWqFTE_?SC_fD?mhCoETI_?MhcTB_lhsC@_niCPD?uiSEAojiceDtU_GsjCkEGtjSHCwvjcNC?djsVB?]kCBAWUDla__^COtkcPDGvF\\e`OLDwslCTBWbFDi`W\\CoulcFB\\m`?QD_xmCEBGoE\\q_gH@oOmcLBo^F?ymsIB?\\CGznCB@WVCWcnSD@GhE{?@GMC{PBguF[UB_jDkACGhF[PCwgE{NAOdFKeD?mEs?@oOAcGBOkEKFAgZBcD@wOCC^COiFSBAgbDkI@gWBsJC_eDsJAwWBkC@_pEkXDOoESVBobFCC@g^D{EDWoESA@?QBSFBWwFS@@_nEcBAWSCc@@O`EcXC?dE[aD_tFKEAWUE^"

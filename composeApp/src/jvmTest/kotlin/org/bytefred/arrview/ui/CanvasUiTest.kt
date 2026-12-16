@@ -38,10 +38,11 @@ class CanvasUiTest {
         // the desktop build shows the app name without the web subtitle
         onNodeWithText("ArrView").assertIsDisplayed()
         val status = onNodeWithTag("toolbar-status")
-        assertEquals("n6-digonfree-nonr-8-triangles${STATUS_SEPARATOR}n = 6", status.text())
+        // the start example by its name in the paper, N_{6}^{Δ} (plain text: N6Δ)
+        assertEquals("N6Δ${STATUS_SEPARATOR}n = 6", status.text())
         s.showInfo("Saved x.txt")
         waitForIdle()
-        assertEquals("n6-digonfree-nonr-8-triangles${STATUS_SEPARATOR}n = 6${STATUS_SEPARATOR}Saved x.txt", status.text())
+        assertEquals("N6Δ${STATUS_SEPARATOR}n = 6${STATUS_SEPARATOR}Saved x.txt", status.text())
     }
 
     @Test
@@ -56,7 +57,7 @@ class CanvasUiTest {
         waitForIdle()
         assertEquals(start.triangleFlip(t), s.arrangement)
         waitUntil(timeoutMillis = 10_000) { s.drawing?.arrangement == s.arrangement }
-        assertEquals("n6-digonfree-nonr-8-triangles (modified)${STATUS_SEPARATOR}n = 6${STATUS_SEPARATOR}Flipped a triangle", onNodeWithTag("toolbar-status").text())
+        assertEquals("N6Δ (modified)${STATUS_SEPARATOR}n = 6${STATUS_SEPARATOR}Flipped a triangle", onNodeWithTag("toolbar-status").text())
         // Edit, Undo: back to the start
         onNodeWithTag("menu-Edit").performClick()
         onNodeWithText("Undo").performClick()

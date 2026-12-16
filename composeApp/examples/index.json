@@ -144,9 +144,9 @@
           ]
         },
         {
-          "id": "colorings",
-          "title": "Colorings",
-          "description": "Koester's arrangement, whose crossings need 4 colors.",
+          "id": "misc",
+          "title": "Misc",
+          "showHeader": true,
           "checkNeeded": true,
           "files": [
             "colorings/n7_koester.json"
@@ -162,7 +162,7 @@
         {
           "id": "nonr-5",
           "title": "n = 5, connected",
-          "description": "Non-circularizable connected arrangements of 5 pseudocircles; no. 1 is intersecting.",
+          "description": "Non-circularizable connected arrangements of 5 pseudocircles; the first is intersecting.",
           "files": [
             "named/n5_nonr_number1_intersecting.json",
             "named/n5_nonr_number2.json",
@@ -223,6 +223,8 @@
         {
           "id": "circularizability-unknown",
           "title": "Circularizability unknown",
+          "showHeader": true,
+          "checkNeeded": true,
           "files": [
             "unknown/n6_intersecting_unknown.json"
           ]

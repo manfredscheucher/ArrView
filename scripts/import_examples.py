@@ -92,6 +92,9 @@ DIGON_FREE_MEMBERS = [
 # the metadata keys of an example file, in this order (PoCoView's), then the data
 METADATA = ["name", "n", "group", "label", "properties", "description", "links", "source"]
 
+# the keys of a link, in this order
+LINK_KEYS = ["title", "authors", "year", "url"]
+
 # the color classes 0, 1, 2 of the drawings as color words
 COLOR_WORDS = ["R", "G", "B"]
 
@@ -264,8 +267,9 @@ def example_json(meta, members):
     for key in METADATA + (["aliases"] if "aliases" in meta else []):
         value = meta[key]
         if key == "links":
+            # a link: the paper's title, its authors and year (the info's "Literature:" line), its URL
             text = "[]" if not value else "[\n" + ",\n".join(
-                "    {\"title\": %s, \"url\": %s}" % (json.dumps(l["title"], ensure_ascii=False), json.dumps(l["url"]))
+                "    {" + ", ".join(json.dumps(k) + ": " + json.dumps(l[k], ensure_ascii=False) for k in LINK_KEYS if k in l) + "}"
                 for l in value) + "\n  ]"
         else:
             text = json.dumps(value, ensure_ascii=False)

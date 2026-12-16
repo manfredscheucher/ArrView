@@ -94,11 +94,11 @@ class SetsTest {
     fun editsOfMembersAreKeptAndSavedTogether() {
         val s = state()
         s.loadSet(n4.name, ArrangementSet(n4.size, member = n4::arrangement), 2)
-        assertEquals("n4-intersecting-all · set 3/8", s.title)
+        assertEquals("Intersecting · set 3/8", s.title)
         assertFalse(s.unsavedChanges)
         s.flipFirstTriangle()
         val edited = s.arrangement
-        assertEquals("n4-intersecting-all · set 3/8 (modified)", s.title)
+        assertEquals("Intersecting · set 3/8 (modified)", s.title)
         assertTrue(s.canUndo)
         s.showSet(3)
         // the history belongs to one member: cleared; the edit is kept and still unsaved
@@ -167,15 +167,12 @@ class SetsTest {
         setContent { App(s, initialDialog = DialogKind.NONE) }
         // a single arrangement: no navigation
         onNodeWithTag("set-position").assertDoesNotExist()
-        // the Examples dialog loads the whole set at the chosen member
+        // the Examples dialog loads the whole set at its first member
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples…").performClick()
         onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("n = 4 (8)").performScrollTo().performClick()
-        // below the group's other sets: scrolled into view first
-        onNodeWithTag("example-index-plus").performScrollTo().performClick()
-        onNodeWithTag("example-index-plus").performClick()
         onNodeWithText("Load").performClick()
         waitForIdle()
         // the notice bar after loading several arrangements
@@ -183,6 +180,11 @@ class SetsTest {
         onNodeWithTag("notice-close").performClick()
         waitForIdle()
         assertEquals(n4.name, s.name)
+        assertEquals(0, s.setIndex)
+        onNodeWithText("1 / 8").assertExists()
+        onNodeWithTag("set-next").performClick()
+        onNodeWithTag("set-next").performClick()
+        waitForIdle()
         assertEquals(2, s.setIndex)
         assertEquals(n4.arrangement(2), s.arrangement)
         onNodeWithText("3 / 8").assertExists()

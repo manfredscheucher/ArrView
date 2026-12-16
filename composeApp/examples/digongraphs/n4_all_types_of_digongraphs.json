@@ -2,12 +2,11 @@
   "name": "n4-intersecting-digongraphs",
   "n": 4,
   "group": "Digongraphs",
-  "label": "n = 4, all types",
+  "label": "n = 4",
   "properties": ["intersecting"],
   "description": "Intersecting arrangements of 4 pseudocircles, one for every type of digongraph.",
   "links": [
-    {"title": "Website: (Trianglefree) digongraphs", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=digongraphs"},
-    {"title": "Paper: On Digons and Triangles (Felsner, Roch, Scheucher)", "url": "https://arxiv.org/abs/2208.12110"}
+    {"title": "Arrangements of pseudocircles: on digons and triangles", "authors": "Felsner, Roch, Scheucher", "year": 2022, "url": "https://arxiv.org/abs/2208.12110"}
   ],
   "source": "website/arrangements/digongraphs/data/n4_all_types_of_digongraphs.enc",
   "arrangements": [

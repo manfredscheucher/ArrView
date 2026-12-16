@@ -2,6 +2,105 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-16: Example names from the papers, Misc, Literature, family n in the toolbar
+
+### Request (Manfred, via the coordinator, translated)
+
+1. "Currently the names of the arrangements are things like 'every triangle a Krupp', what the f***?
+   They all had sensible names in the paper. Koester is filed as misc or whatever. Everything is
+   lumpy." Every bundled example gets the paper's name as its label (one rendering of sub- and
+   superscripts, used everywhere: labels, status line, links); the description goes behind the (i).
+   Without a paper name: a short property label ("n = 6, 8 triangles"), never a sentence.
+2. "Put the remaining ones into misc, and Koester, and whatever else you have": under Combinatorial
+   properties a group "Misc" instead of "Colorings"; no filler descriptions.
+3. The "great" next to n = 3 in Intersecting, digon-free: "is that uniform? ... It is irrelevant
+   anyway, isn't it?" Drop property words that are not the group's own criterion (the Properties
+   widget shows them); uniform labels "n = k" / "n = k, <distinguishing property>".
+4. Remove the member chooser from the Examples dialog (the toolbar switches members); Load opens a
+   list at its first member; links with `number` keep working.
+5. Info behind (i): no "Found in:", no "Data:", no "Typed in as". One block "Literature:" with one
+   line per source, "Authors year, Title", linked (arXiv abs page or DOI). Same for families. No
+   branding or database names.
+6. Keep the tree and PoCoView's index.json schema; new fields compatible and documented here.
+7. Added later: a loaded family gets its parameter in the toolbar (the bar of < >), a compact stepper
+   "n: − 7 +" in ktoy's style; for several parameters a "Parameters" button with a popover.
+
+### Done
+
+- Labels (`composeApp/examples/*/*.json`, `ExamplesTest.labelsAreAPapersNameOrNAndWhatTellsItApart`):
+  the names of Felsner, Scheucher, "Arrangements of pseudocircles: on circularizability"
+  (https://arxiv.org/abs/1712.02149, read in the local source of the paper): N_5^1 .. N_5^4,
+  N_6^Δ (also the n = 6 entry of Minimum number of triangles, the same arrangement), N_6^2, N_6^3,
+  N_6^ER, N_6^{i6:2}, N_6^{i6:3}, N_6^{c24}, N_6^{c8:1} (file `..._sym8_2`, see 2026-11-24),
+  N_6^{c8:2}, N_6^{c4:1}, N_6^{c4:2}. Written `N_{6}^{c8:1}` in the files; `nameText` (ui/NameText.kt)
+  sets the braced parts as smaller lowered / raised text (AnnotatedString, no special glyphs, so the
+  web font needs nothing new); the plain text is "N6c8:1". Without a paper name: "n = 6, symmetry 2"
+  (the second arrangement where every triangle is a Krupp; the paper names it only by its figure, its
+  symmetry group has order 2, checked), "n = 9, Ringel" and "n = 16, Simmons", "n = 7, Koester" (names
+  from the literature), else "n = k" or "n = k, <what tells it apart>": "(maximum)", "all types",
+  "with digons", "no. 1" where n is unique, "(79 remaining)" dropped. The descriptions of
+  N_6^{c...} and N_6^{i6:k} say the order of their symmetry group (what the name encodes; tested).
+- No property tags in the tree any more (`exampleTags`, `sharedProperties`, `NameAndTags` removed).
+- Status line: `Examples.displayName`: the paper's name, else the group's title and what the label
+  says besides n ("Minimum number of triangles, 10 triangles", "Intersecting · set 3/8", "Non-
+  circularizable, Ringel" where the group title is itself "n = ..."), a family's name ("Blanc · n =
+  16"); files keep their name. The status line text goes through `nameText` too. Links keep the
+  internal names (`?example=n6-digonfree-nonr-8-triangles`); internal ids and file names unchanged.
+- Misc (`"id": "misc"`, check needed) holds Koester's arrangement; no other bundled example fits no
+  property group. New group field `"showHeader": true`: shown as a node even with one set (Misc, and
+  Circularizability unknown, whose lone leaf "n = 6, intersecting (79)" lost its context otherwise).
+- Dialog: no member chooser; Load opens a list at member 1 (`loadExample(set, 0)`); a link with
+  `number` still opens that member. Info: the description, then "Literature:" and one linked line per
+  paper (`ExampleLink.citation`). The website links, the "Data:" line and "Found in:" are gone;
+  `"source"` stays in the files for provenance.
+- Links: new optional fields `"authors"` and `"year"` next to PoCoView's `"title"` and `"url"`
+  (`{"title", "authors", "year", "url"}`, written by `import_examples.py`); `title` is the bare paper
+  title. PoCoView / RotSysView can follow: a reader without them shows the title. Sources: On
+  circularizability (database, non-circularizable, Circularizability unknown), plus Edelsbrunner,
+  Ramos 1997 for N_6^ER and Ringel 1956 for Ringel's; Triangles and drawings (Felsner, Scheucher 2021,
+  min / max triangles); On digons and triangles (Felsner, Roch, Scheucher 2022, digongraphs); Chiu et
+  al. 2024 (triangle-saturated, Koester's) and Koester 1985; Ackerman et al. 2025 (maximum digons);
+  families: Füredi, Palásti 1984 and Triangles and drawings; Blanc 2011 and Bartholdi, Blanc, Loisel
+  2008; On digons and triangles. Help > Further reading got Edelsbrunner–Ramos and Ringel.
+- Family n in the toolbar (`FamilyStepper` in Panels.kt, `AppState.loadedFamily` / `changeFamilyN`):
+  after the < > of a set, the shared `NumberField` ("n:", −, a low bordered field, +; ktoy's), its
+  range the family's, jumping over the n a family skips (Blanc). A valid value that stands for 400 ms
+  (so typing "35" does not load n = 3 first, and the field keeps its focus) loads the family at that n
+  as the dialog's Load does: undoable, "Save changes?" first if edited, status line and link
+  updated. It stays while the loaded family is edited (a new n replaces the edit after asking). The
+  toolbar is a FlowRow, so on phones it wraps.
+- Tests: ExamplesTest (labels, literature, display names, Misc), ExampleCatalogTest (symmetry orders
+  2, 24, 8, 4, 6 of the named n = 6 ones), ExamplesDialogUiTest (info and literature of every set, no
+  chooser, toolbar steps a list, the family stepper), and the status-line expectations in SetsTest,
+  EditingSessionTest, CanvasUiTest, HelpClaimsTest.
+
+### Decisions (Claude's, check needed)
+
+- Rendering `N_{6}^{c8:1}` as styled text (not Unicode ₆ and superscript letters: there is no
+  superscript Δ, ":" or capital letters for all names, and the web font's coverage is unknown).
+- "n = 6, symmetry 2" for the arrangement without a paper name; the n = 6 minimum of triangles
+  labelled N_6^Δ (it loses "8 triangles" in its label, the (i) says it); "with digons" dropped
+  from the maxima of triangles (the counts tell them apart, the (i) says it); "n = 7" next to
+  "n = 7, triangle-free" in Digongraphs; "n = 6, no. 1" / "no. 2" kept in Triangle-saturated (the
+  website's numbering; the other choice would be the property "great"); family names unchanged.
+- The database sets for n = 3 that hold only the Krupp (Great pseudocircles, Intersecting,
+  digon-free, Connected, digon-free) stay "n = 3": the label names the set (all arrangements of that
+  class), not its member.
+- The status line names (group title + rest of the label).
+- Literature: "First et al." for more than three authors; the years of Manfred's bibliography
+  (`notes/bibliography.bib` of the research repo: Triangles and drawings 2021, On digons and
+  triangles 2022, Blanc 2011), Chiu et al. 2024 (European J. Combin.); arXiv abs page where there is
+  one, else the DOI; Linhart, Ortner 2005 (N_5^2, Beiträge Algebra Geom.) not listed: no arXiv or DOI.
+  Titles and authors of Bartholdi, Blanc, Loisel and Ackerman et al. checked on arXiv / DROPS.
+- The c4:k mapping: the paper's figures (a) / (b) of N_6^{c4:1} / N_6^{c4:2} are the files
+  `misc_con6_sym4_1` / `_2`, the website's names (for c8 the data was checked too, 2026-11-24).
+- Several parameters: no family has more than n. When one does, the toolbar shows a text button
+  "Parameters" that opens a small popover with one such field per parameter, applied when each value
+  changes if the family computes in under ~100 ms, else by an Apply button. Not built (no dead code).
+- "Link resolution": links keep resolving the internal names (and aliases) only, and their notices
+  echo the link as typed; no paper names in URLs (`N_{6}^{Δ}` would need escaping). Open question for
+  Manfred.
+
 ## 2026-12-14: Sphere view (3D)
 
 ### Request (Manfred, via the coordinator, translated)

@@ -98,6 +98,8 @@ internal val FURTHER_READING = listOf(
         "https://doi.org/10.4230/LIPIcs.SoCG.2025.2",
     "Chiu et al.: Coloring circle arrangements" to "https://arxiv.org/abs/2205.08181",
     "Koester: Note to a problem of T. Gallai and G. A. Dirac" to "https://doi.org/10.1007/BF02579365",
+    "Edelsbrunner, Ramos: Inclusion-exclusion complexes for pseudodisk collections" to "https://doi.org/10.1007/PL00009295",
+    "Ringel: Teilungen der Ebene durch Geraden oder topologische Geraden" to "https://doi.org/10.1007/BF01166556",
     "Linhart, Ortner: On the combinatorial structure of arrangements of oriented pseudocircles" to
         "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v11i1r30",
 )
@@ -154,15 +156,17 @@ private val GENERAL_TEXT = listOf(
         "back a step; Cancel or Esc leave without a change.",
     "The drawing is model 2 by default, see Help > Visualization.",
     "Arrangement menu: Examples… lists the bundled arrangements by property. Families, at the top, generates " +
-        "a construction for the n you choose. Load opens the selected entry; < and > in the toolbar or PageUp " +
-        "and PageDown step through its arrangements. Import… reads pasted text, Export… gives text to copy. " +
+        "a construction for the n you choose. Load opens the selected entry at its first arrangement; < and > in the " +
+        "toolbar or PageUp and PageDown step through its arrangements, and for a family the toolbar's n field changes n. " +
+        "The (i) of an entry says what it is and lists its literature. Import… reads pasted text, Export… gives text to copy. " +
         "Open file… and Save file… read and write files, Export SVG… saves the picture.",
     "In the browser the address bar links to the loaded example (?example=...); opening that link shows it again.",
     "Before an unsaved arrangement is replaced, or the desktop app is closed, ArrView asks whether to save it.",
 )
 
 private const val VISUALIZATION_INTRO = "ArrView draws an arrangement as a plane embedding of one of its graphs. " +
-    "The figures show the three graphs of the start example n6-digonfree-nonr-8-triangles."
+    "The figures show the three graphs of the start example, the digon-free arrangement of 6 pseudocircles " +
+    "with 8 triangles."
 
 private val VISUALIZATION_TEXT = listOf(
     "Model 2, the default, embeds the primal-dual graph; each circle is a B-spline through its crossing and arc " +

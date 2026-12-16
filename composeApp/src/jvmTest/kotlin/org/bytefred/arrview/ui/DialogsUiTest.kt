@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -28,7 +29,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The welcome notice, Examples (with the member chooser), Import and "Save changes?" driven by clicks. */
+/** The welcome notice, Examples (a list loads at its first member), Import and "Save changes?" driven by clicks. */
 @OptIn(ExperimentalTestApi::class)
 class DialogsUiTest {
     private fun state() = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -50,7 +51,7 @@ class DialogsUiTest {
     }
 
     @Test
-    fun loadAListMemberWithTheIndexChooser() = runComposeUiTest {
+    fun loadAListAtItsFirstMember() = runComposeUiTest {
         val s = state()
         setContent { App(s, initialDialog = DialogKind.NONE) }
         onNodeWithTag("menu-Arrangement").performClick()
@@ -59,25 +60,14 @@ class DialogsUiTest {
         onNodeWithText("Database").performScrollTo().performClick()
         onNodeWithText("Intersecting").performScrollTo().performClick()
         onNodeWithText("n = 4 (8)").performScrollTo().performClick()
-        onNodeWithText(" of 8").performScrollTo().assertIsDisplayed()
-        onNodeWithTag("example-index").performTextReplacement("5")
-        onNodeWithTag("example-index-plus").performClick()
-        waitForIdle()
-        assertEquals("6", onNodeWithTag("example-index").text())
-        // out of range (the field takes 1 digit for 1 to 8: "9"): Load waits
-        onNodeWithTag("example-index").performTextReplacement("9")
-        onNodeWithText("Load").assertIsNotEnabled()
-        // − from the typed 9: back into the range
-        onNodeWithTag("example-index-minus").performClick()
-        waitForIdle()
-        assertEquals("8", onNodeWithTag("example-index").text())
+        // no member chooser: the toolbar steps through the list
+        onNodeWithTag("example-index").assertDoesNotExist()
         onNodeWithText("Load").performClick()
         waitForIdle()
         val set = Examples.byName("n4-intersecting-all")!!
         assertEquals("n4-intersecting-all", s.name)
-        assertEquals("n4-intersecting-all · set 8/8", s.title)
-        assertEquals(set.arrangement(7), s.arrangement)
-        // the notice after loading several arrangements; "Don't show again" turns it off
+        assertEquals("Intersecting · set 1/8", s.title)
+        assertEquals(set.arrangement(0), s.arrangement)
         // the notice bar (no dialog); Don't show again is remembered
         onNodeWithTag("notice-text").assertTextEquals(setsNotice(8))
         onNodeWithTag("notice-dont-show").performClick()
@@ -88,7 +78,7 @@ class DialogsUiTest {
         // the dialog is as it was left
         onNodeWithTag("menu-Arrangement").performClick()
         onNodeWithText("Examples…").performClick()
-        assertEquals("8", onNodeWithTag("example-index").text())
+        onNodeWithText("n = 4 (8)").assertIsSelected()
     }
 
     @Test

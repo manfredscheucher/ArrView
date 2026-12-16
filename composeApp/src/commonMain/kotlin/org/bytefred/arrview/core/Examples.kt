@@ -3,13 +3,20 @@ package org.bytefred.arrview.core
 /** The pseudocircles website (most of the bundled data comes from it). */
 const val PSEUDOCIRCLES_WEBSITE = "https://www3.math.tu-berlin.de/diskremath/pseudocircles/"
 
-/** A link of a set: a website page ("Website: ...") or a paper ("Paper: ..."). */
-data class ExampleLink(val title: String, val url: String)
+/**
+ * A paper behind a set or family: its [title], [authors] ("Felsner, Scheucher", "Chiu et al." for more
+ * than three) and [year], linked to [url] (the arXiv abs page, else the DOI). In the files a link is
+ * `{"title", "authors", "year", "url"}`; PoCoView's links have only title and url.
+ */
+data class ExampleLink(val title: String, val url: String, val authors: String? = null, val year: Int? = null) {
+    /** The line under "Literature:": "Felsner, Scheucher 2020, Arrangements of pseudocircles: on circularizability". */
+    val citation: String get() = if (authors == null || year == null) title else "$authors $year, $title"
+}
 
 /**
- * A property an example can have, shown as a small tag in the Examples dialog (UI conventions
- * 2026-12-06). A file stores the ones all its members share (`"properties"`, checked by
- * `ExamplePropertiesTest`).
+ * A property an example can have. A file stores the ones all its members share (`"properties"`,
+ * checked by `ExamplesTest`); the Examples dialog no longer shows them as tags (spec 2026-12-16, the
+ * Properties widget shows them).
  */
 enum class ExampleProperty(val label: String, val holds: (Arrangement) -> Boolean) {
     GREAT("great", { it.isGreat }),
@@ -20,16 +27,6 @@ enum class ExampleProperty(val label: String, val holds: (Arrangement) -> Boolea
         fun of(label: String): ExampleProperty = entries.firstOrNull { it.label == label } ?: error("unknown property '$label'")
     }
 }
-
-/**
- * The tags shown for an example with [properties] among siblings that all have [implied]: what they
- * do not all share (that is no news within the group), and not "intersecting" next to "great" (great
- * pseudocircles intersect).
- */
-fun exampleTags(properties: Set<ExampleProperty>, implied: Set<ExampleProperty> = emptySet()): List<String> =
-    ExampleProperty.entries.filter {
-        it in properties && it !in implied && !(it == ExampleProperty.INTERSECTING && ExampleProperty.GREAT in properties)
-    }.map { it.label }
 
 /**
  * A top-level node of the examples tree (`composeApp/examples/index.json`, `"supergroups"`), e.g.
@@ -62,6 +59,8 @@ class ExampleGroup(
     val families: List<ArrangementFamily> = emptyList(),
     /** Not yet approved by Manfred (`"checkNeeded": true`): its heading (or its lone leaf) carries the tag. */
     val checkNeeded: Boolean = false,
+    /** Shown as a node even with a single set (`"showHeader": true`, Misc); otherwise a group of one set is that set. */
+    val showHeader: Boolean = false,
 ) {
     override fun toString() = "${supergroup.id}/$id"
 }
@@ -84,11 +83,15 @@ class ExampleSet internal constructor(
     val group: ExampleGroup,
     /** Number of pseudocircles of every member. */
     val n: Int,
-    /** Short, understandable without the description (the tree shows it). */
+    /**
+     * Short, understandable without the description (the tree shows it): the paper's name with
+     * sub- and superscripts as `N_{6}^{c8:1}` (rendered by `nameText`), else `n = k` or
+     * `n = k, <what tells it from its siblings>`.
+     */
     val label: String,
     /** One or two short sentences. */
     val description: String,
-    /** Where it is from: website pages and papers, at least one. */
+    /** Its literature: papers, at least one (the info's "Literature:" lines). */
     val links: List<ExampleLink>,
     /**
      * Where the data comes from (a path below `~/github/research/pca/pseudocircles/`, `data/` below
@@ -135,6 +138,18 @@ class ExampleSet internal constructor(
 
     /** The position of member [index] in the list, like `#17 of 278`. */
     fun position(index: Int): String = "#${index + 1} of $size"
+
+    /**
+     * What the status line calls it: the paper's name, else what the label says besides n after the
+     * title of its group (of its supergroup where the group title is itself "n = ..."), e.g.
+     * "Minimum number of triangles, 10 triangles", "Intersecting", "Non-circularizable, Ringel".
+     */
+    val displayName: String
+        get() {
+            if (!label.startsWith("n = ")) return label
+            val context = if (group.title.startsWith("n = ")) group.supergroup.title else group.title
+            return context + label.removePrefix("n = $n")
+        }
 }
 
 /** A member of an [ExampleSet]. */
@@ -143,10 +158,6 @@ data class ExampleRef(val set: ExampleSet, val index: Int) {
 
     fun arrangement(): Arrangement = set.arrangement(index)
 }
-
-/** The properties all of [sets] share; none for a single one (a lone leaf keeps all its tags). */
-fun sharedProperties(sets: List<Set<ExampleProperty>>): Set<ExampleProperty> =
-    if (sets.size < 2) emptySet() else sets.reduce { a, b -> a intersect b }
 
 /**
  * The catalog of bundled examples (`composeApp/examples/index.json`): supergroups, their groups, the
@@ -184,7 +195,10 @@ object Examples {
                 val families = (go["families"]?.let { go.list("families", INDEX) } ?: emptyList<Any?>()).map { id ->
                     FAMILIES.firstOrNull { it.id == id } ?: error("$INDEX: no family '$id'")
                 }
-                val group = ExampleGroup(sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), families, go.flag("checkNeeded", INDEX))
+                val group = ExampleGroup(
+                    sg, go.string("id", INDEX), go.string("title", INDEX), go.optString("description", INDEX), families,
+                    go.flag("checkNeeded", INDEX), go.flag("showHeader", INDEX),
+                )
                 groups += group
                 val paths = go.list("files", INDEX).map { it as? String ?: error("$INDEX: file names must be strings") }
                 require(paths.size == paths.toSet().size) { "$INDEX: a file twice in '$group'" }
@@ -248,7 +262,8 @@ object Examples {
     /** The optional "links" of [o]. */
     private fun links(o: Map<*, *>, file: String): List<ExampleLink> = (o["links"]?.let { o.list("links", file) } ?: emptyList<Any?>()).map {
         val l = jsonObject(it, file)
-        ExampleLink(l.string("title", file), l.string("url", file))
+        val year = if (l["year"] == null) null else (l["year"] as? Long)?.toInt() ?: error("$file: \"year\" must be a number")
+        ExampleLink(l.string("title", file), l.string("url", file), l.optString("authors", file), year)
     }
 
     /** Links belong to the sets: a supergroup or group ([node], from the index) with "links" is refused. */
@@ -276,6 +291,15 @@ object Examples {
 
     /** The sets of [group], in catalog order. */
     fun inGroup(group: ExampleGroup): List<ExampleSet> = listings.filter { it.group == group }
+
+    /**
+     * What the status line calls the arrangement [name]: a bundled set's [ExampleSet.displayName], a
+     * generated family member's family name (the status line adds n), else [name] (a file).
+     */
+    fun displayName(name: String): String =
+        sets.firstOrNull { it.name == name }?.displayName
+            ?: FAMILIES.firstOrNull { f -> f.values.any { f.arrangementName(it) == name } }?.name
+            ?: name
 
     /** The example shown at start (to be confirmed by Manfred, see doc/SPEC.md). */
     val start: ExampleRef get() = ExampleRef(byName("n6-digonfree-nonr-8-triangles")!!, 0)

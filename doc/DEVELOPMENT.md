@@ -90,8 +90,11 @@ The top-level `links` of PoCoView's schema is not used (ArrView has none). Super
 unique, group ids unique among all groups (`Examples.checkGroupIds`, so `Examples.group(id)`
 works); the loader rejects duplicates and files that are not bundled. The dialog's tree keys are
 `SG/<supergroup id>` and `G/<supergroup id>/<group id>`. Every set has its own `links`, at least one
-(`ExamplesTest` checks it), only those that apply to that set: a set that is not on the website (e.g.
-the maxima of triangles for n = 8, 9, 10 from the computer search) has no website link. A file may be listed in several groups (e.g. a subset of the database); it
+(`ExamplesTest` checks it): its literature, papers only (no website pages, spec 2026-12-16), each
+`{"title": "...", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}`
+(the arXiv abs page, else the DOI; "First et al." for more than three authors). `authors` and `year`
+are additions to PoCoView's `{title, url}`: a reader that ignores them still works; the info shows
+"Authors year, Title" under "Literature:", or the bare title where they are missing. A file may be listed in several groups (e.g. a subset of the database); it
 is parsed once, each listing is its own leaf. A new group (e.g. Maximum number of digons) is one more
 entry in `groups` plus its files. A file's `"group"` is the title of a group or supergroup that lists
 it (Database files say `Database`).
@@ -99,6 +102,8 @@ it (Database files say `Database`).
 Optional extras: a group's `"families"` (ids of `FAMILIES`) lists generated families in that group too,
 before its sets (Minimum / Maximum number of triangles); a supergroup's or group's `"checkNeeded": true`
 puts the "check needed" tag on its heading (on the leaf when a group of one set is shown as that set);
+a group's `"showHeader": true` shows it as a node even with a single set (Misc, Circularizability
+unknown);
 a file's `"aliases"` (after the metadata) keeps former names working in example links
 (`Examples.byName`, e.g. `n9-great-nonr-pappus` for Ringel's arrangement).
 
@@ -111,7 +116,7 @@ A file is the metadata, then the data:
   "group": "Triangle-saturated",
   "label": "n = 6, no. 2",
   "description": "A triangle-saturated arrangement of 6 pseudocircles.",
-  "links": [{"title": "Website: ...", "url": "..."}, {"title": "Paper: ...", "url": "..."}],
+  "links": [{"title": "Coloring circle arrangements: new 4-chromatic planar graphs", "authors": "Chiu et al.", "year": 2024, "url": "https://arxiv.org/abs/2205.08181"}],
   "source": "website/arrangements/colorings/triangle_sat/n6_triangle_sat_no2.enc_1_1tutte7.ipe",
   "sequences": [[5, -2, ...], ...],
   "crossingColors": [["B", "G", ...], ...]
@@ -123,7 +128,12 @@ The encoding is one attribute: `"mod1s6"` or `"mod2s6"` (a sparse6 string, as on
 several arrangements has `"arrangements": [{"mod1s6": "..."}, ...]` (one object per line) instead.
 The app reads the same objects in Open file and Import (`readArrangementFile` in `core/Formats.kt`).
 Names: `n<N>-<class>-<description>`. The dialog shows a selected set's description, n and count, the
-member chooser, then all its links, then the "Data:" line (what it is before who made it).
+Labels: the paper's name where there is one, with sub- and superscripts written `N_{6}^{c8:1}` (only
+the braced forms; `nameText` in `ui/NameText.kt` sets them, the plain text is "N6c8:1"), else `n = k` or
+`n = k, <what tells it from its siblings>` (`ExamplesTest.labelsAreAPapersNameOrNAndWhatTellsItApart`).
+The dialog shows behind a selected set's "i" its description and its literature, nothing else (no
+data source, no member chooser: Load opens a list at its first member). `"source"` stays in the files
+for provenance only.
 
 To refresh the data, run `python3 scripts/import_examples.py` (reads
 `~/github/research/pca/pseudocircles/`, `--research` for another place; Koester's file needs
@@ -200,7 +210,7 @@ user guide against the code.
 | Flips, collapses, undo | `DigonCreateTest`, `ActionsUiTest` (digon create, graph view clicks, "!"), `RoundTripTest`, `AppStateTest`, `EditingSessionTest` (random walks with undo / redo on 7 examples, model after edits, drawing cache) |
 | Editors and drafts | `EditingStateTest`, `EditingSessionTest` (invalid input with its reason), `WidgetsUiTest`, `WidgetButtonsUiTest` (Apply, Revert, Copy, stale drafts) |
 | Menus | `MenusAndDialogsUiTest` (every item clicked), `MenuBarTest` |
-| Dialogs | `ExamplesDialogUiTest` (the tree: expand, select, collapse clears, load; a member of every set by clicks, member chooser; every family at its smallest and largest n, the n field), `DialogsUiTest`, `MenusAndDialogsUiTest` (Import, Export, Save file, Help, About, Welcome, error, "Save changes?" per trigger) |
+| Dialogs | `ExamplesDialogUiTest` (the tree: expand, select, collapse clears, load; every set by clicks with its info, no member chooser, the toolbar's n of a loaded family; every family at its smallest and largest n, the n field), `DialogsUiTest`, `MenusAndDialogsUiTest` (Import, Export, Save file, Help, About, Welcome, error, "Save changes?" per trigger) |
 | Canvas | `CanvasUiTest`, `RefitOnResizeUiTest` (refit on resize until a zoom or pan), `CanvasInteractionUiTest` (digon clicks in both models, refusal, face menus, hover, wheel, pinch, pan, dividers, clicks during a layout) |
 | Keyboard | `CanvasInteractionUiTest` (every shortcut, off in menus and fields) |
 | Widgets and toolbar | `WidgetsUiTest`, `WidgetButtonsUiTest` (Properties values, chips, close buttons, Layout fields) |

@@ -18,10 +18,10 @@ interface ArrangementFamily {
     /** One or two short sentences. */
     val description: String
 
-    /** Where it is from: papers (and website pages). */
+    /** Its literature: papers (the info's "Literature:" lines). */
     val references: List<ExampleLink>
 
-    /** What every generated arrangement is (the tags in the Examples dialog; `FamiliesTest` checks them). */
+    /** What every generated arrangement is (`FamiliesTest` checks them). */
     val properties: Set<ExampleProperty>
 
     /** Not yet approved by Manfred (doc/CHECK_NEEDED.md): its leaf carries the "check needed" tag. */
@@ -65,10 +65,10 @@ object FurediPalastiFamily : ArrangementFamily {
         "Great pseudocircles from the Füredi–Palásti line arrangement, many triangles: 2n(n - 3)/3 for n divisible by 6."
     override val references = listOf(
         ExampleLink(
-            "Paper: Arrangements of lines with a large number of triangles (Füredi, Palásti)",
-            "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
+            "Arrangements of lines with a large number of triangles", "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
+            "Füredi, Palásti", 1984,
         ),
-        ExampleLink("Paper: Triangles and Drawings (Felsner, Scheucher)", "https://doi.org/10.1007/s00454-020-00173-4"),
+        ExampleLink("Arrangements of pseudocircles: triangles and drawings", "https://arxiv.org/abs/1708.06449", "Felsner, Scheucher", 2021),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val minN = 3
@@ -108,12 +108,12 @@ object BlancFamily : ArrangementFamily {
         "Great pseudocircles with 2n(n - 1)/3 triangles, the maximum: from 3 or 15 pseudolines, Blanc's doubling n -> 2n - 2."
     override val references = listOf(
         ExampleLink(
-            "Paper: The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines (Blanc)",
-            "https://arxiv.org/abs/0801.2845",
+            "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines",
+            "https://arxiv.org/abs/0801.2845", "Blanc", 2011,
         ),
         ExampleLink(
-            "Paper: On simple arrangements of lines and pseudo-lines in P^2 and R^2 with the maximum number of triangles (Bartholdi, Blanc, Loisel)",
-            "https://arxiv.org/abs/0706.0723",
+            "On simple arrangements of lines and pseudo-lines in P^2 and R^2 with the maximum number of triangles",
+            "https://arxiv.org/abs/0706.0723", "Bartholdi, Blanc, Loisel", 2008,
         ),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
@@ -216,7 +216,7 @@ object MinTrianglesFamily : ArrangementFamily {
         "Intersecting and digon-free with ⌈4n/3⌉ triangles, the minimum: every curve of the Krupp arrangement " +
             "is replaced by bundles of 4, one after another."
     override val references = listOf(
-        ExampleLink("Paper: Arrangements of Pseudocircles: On Digons and Triangles (Felsner, Roch, Scheucher)", "https://arxiv.org/abs/2208.12110"),
+        ExampleLink("Arrangements of pseudocircles: on digons and triangles", "https://arxiv.org/abs/2208.12110", "Felsner, Roch, Scheucher", 2022),
     )
     override val properties = setOf(ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val minN = 6

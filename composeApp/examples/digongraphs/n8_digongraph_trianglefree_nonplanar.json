@@ -6,8 +6,7 @@
   "properties": ["intersecting"],
   "description": "Intersecting arrangements of 8 pseudocircles with a triangle-free non-planar digongraph.",
   "links": [
-    {"title": "Website: (Trianglefree) digongraphs", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=digongraphs"},
-    {"title": "Paper: On Digons and Triangles (Felsner, Roch, Scheucher)", "url": "https://arxiv.org/abs/2208.12110"}
+    {"title": "Arrangements of pseudocircles: on digons and triangles", "authors": "Felsner, Roch, Scheucher", "year": 2022, "url": "https://arxiv.org/abs/2208.12110"}
   ],
   "source": "website/arrangements/digongraphs/data/n8_digongraph_trianglefree_nonplanar.enc",
   "arrangements": [

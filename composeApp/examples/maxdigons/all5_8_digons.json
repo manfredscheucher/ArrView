@@ -2,11 +2,11 @@
   "name": "n5-intersecting-8-digons",
   "n": 5,
   "group": "Maximum number of digons",
-  "label": "n = 5, 8 digons (maximum)",
+  "label": "n = 5, 8 digons",
   "properties": ["intersecting"],
   "description": "All intersecting arrangements of 5 pseudocircles with the maximum of 8 digons.",
   "links": [
-    {"title": "Paper: The maximum number of digons formed by pairwise intersecting pseudocircles (Ackerman et al.)", "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
+    {"title": "The maximum number of digons formed by pairwise intersecting pseudocircles", "authors": "Ackerman et al.", "year": 2025, "url": "https://doi.org/10.4230/LIPIcs.SoCG.2025.2"}
   ],
   "source": "data/maxdigons/n5_p2eq8.txt",
   "sequences": [

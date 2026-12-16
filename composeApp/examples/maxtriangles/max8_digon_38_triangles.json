@@ -2,11 +2,11 @@
   "name": "n8-intersecting-38-triangles",
   "n": 8,
   "group": "Maximum number of triangles",
-  "label": "n = 8, 38 triangles, with digons",
+  "label": "n = 8, 38 triangles",
   "properties": ["intersecting"],
   "description": "The intersecting arrangement of 8 pseudocircles with the maximum of 38 triangles; unique up to isomorphism, by computer search.",
   "links": [
-    {"title": "Paper: Triangles and Drawings (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-020-00173-4"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "data/maxtri/n8_p3eq38.txt",
   "sequences": [

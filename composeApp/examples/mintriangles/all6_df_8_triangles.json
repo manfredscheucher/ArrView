@@ -2,12 +2,11 @@
   "name": "n6-digonfree-8-triangles",
   "n": 6,
   "group": "Minimum number of triangles",
-  "label": "n = 6, 8 triangles",
+  "label": "N_{6}^{Δ}",
   "properties": ["intersecting", "digon-free"],
-  "description": "All digon-free intersecting arrangements of 6 pseudocircles with the minimum of 8 triangles: one, also under Non-circularizable.",
+  "description": "All digon-free intersecting arrangements of 6 pseudocircles with the minimum of 8 triangles; there is just one.",
   "links": [
-    {"title": "Website: Triangular cells", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=triangles"},
-    {"title": "Paper: Triangles and Drawings (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-020-00173-4"}
+    {"title": "Arrangements of pseudocircles: triangles and drawings", "authors": "Felsner, Scheucher", "year": 2021, "url": "https://arxiv.org/abs/1708.06449"}
   ],
   "source": "website/arrangements/triangles/digonfree_minimal_triangles/all6_df_8_triangles.txt",
   "mod1s6": ":__`c?B`CaBDg?fjIbcGKnHMaIeJObPjKQfhMS_M`NUaVnOWhIXfJYrSZk[lS\\gTU]"

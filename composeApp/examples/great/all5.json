@@ -6,8 +6,7 @@
   "properties": ["great", "intersecting", "digon-free"],
   "description": "All arrangements of 5 great pseudocircles.",
   "links": [
-    {"title": "Website: The database of pseudocircles", "url": "https://www3.math.tu-berlin.de/diskremath/pseudocircles/?show=pseudocircles"},
-    {"title": "Paper: On Circularizability (Felsner, Scheucher)", "url": "https://doi.org/10.1007/s00454-019-00077-y"}
+    {"title": "Arrangements of pseudocircles: on circularizability", "authors": "Felsner, Scheucher", "year": 2020, "url": "https://arxiv.org/abs/1712.02149"}
   ],
   "source": "computations/results/great/all5.enc.greatcircles.enc",
   "mod1s6": ":Ui@AaB`C_B_CdEIJdFIKeGJLfHKMgHLMdEFGH_@ABC"

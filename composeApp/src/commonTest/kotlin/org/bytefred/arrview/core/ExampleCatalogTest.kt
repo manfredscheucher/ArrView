@@ -99,7 +99,7 @@ class ExampleCatalogTest {
         val digonFree6 = members("n6-digonfree-all")
         assertEquals(20, digonFree6.maxOf { it.triangleCount })
         // the website's sets ("All" up to n = 7), then the maxima for n = 8, 9, 10 from the computer search
-        val website = Examples.inGroup(Examples.group("max-triangles")).filter { it.page != null && it.path.startsWith("maxtriangles/") }
+        val website = Examples.inGroup(Examples.group("max-triangles")).filter { it.source?.startsWith("website/") == true && it.path.startsWith("maxtriangles/") }
         for (s in website) assertTrue(s.description.startsWith(if (s.n <= 7) "All" else "Some"), s.description)
         val max8 = members("n8-intersecting-38-triangles").single()
         assertEquals(38, max8.triangleCount)
@@ -151,6 +151,19 @@ class ExampleCatalogTest {
         val triples = (0 until three.size).map { three.arrangement(it).kruppTriples }.toSet()
         assertEquals(setOf(1 to 0, 0 to 1), triples)
         assertEquals(8, Arrangement.krupp().triangleCount)
+        // the label "n = 6, symmetry 2": its symmetry group has order 2, as the paper's figure says
+        assertEquals(2, one("n6-intersecting-nonr-all-triangles-krupp").symmetries.total)
+        // the website's names say the order of the symmetry group of the paper's N_6^{c24}, N_6^{c8:k}, N_6^{c4:k}, N_6^{i6:k}
+        val orders = listOf(
+            "n6-connected-nonr-sym24" to 24, "n6-connected-nonr-sym8-1" to 8, "n6-connected-nonr-sym8-2" to 8,
+            "n6-connected-nonr-sym4-1" to 4, "n6-connected-nonr-sym4-2" to 4, "n6-intersecting-nonr-sym6-2" to 6,
+            "n6-intersecting-nonr-sym6-3" to 6, "n6-intersecting-nonr-edelsbrunner-ramos" to 6,
+        )
+        for ((name, order) in orders) {
+            // the description says it too
+            if (name != "n6-intersecting-nonr-edelsbrunner-ramos") assertTrue("symmetry group has order $order" in set(name).description, name)
+            assertEquals(order, one(name).symmetries.total, name)
+        }
         // "every triangle is a Krupp": the three circles of every triangle form a Krupp
         for (name in listOf("n6-intersecting-nonr-all-triangles-krupp", "n6-digonfree-nonr-2")) {
             val allKrupp = one(name)
