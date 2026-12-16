@@ -50,7 +50,7 @@ class ExampleLinkTest {
         assertTrue(s.openExampleUrl(ExampleUrl("n9-great-nonr-pappus")))
         assertEquals("n9-great-nonr-ringel", s.name)
         assertEquals(ExampleUrl("n9-great-nonr-ringel"), s.exampleUrl)
-        // Blanc has n = 4, 6, 10, 16, 18, 30, 34: 12 is in the range but not one of them
+        // Blanc has n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42: 12 is in the range but not one of them
         assertTrue(s.openExampleUrl(ExampleUrl("blanc", mapOf("n" to "12"))))
         assertEquals("n10-great-blanc", s.name)
         assertTrue(s.openExampleUrl(ExampleUrl("blanc", mapOf("n" to "16"))))

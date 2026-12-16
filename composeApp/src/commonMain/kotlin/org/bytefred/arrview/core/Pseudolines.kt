@@ -49,7 +49,7 @@ class WiringDiagram(val n: Int, val swaps: IntArray) {
     }
 
     /**
-     * Blanc's doubling (Lemma 4.0.1 of "The best polynomial bounds for the number of triangles in a
+     * Blanc's doubling (Lemma 4.1 of "The best polynomial bounds for the number of triangles in a
      * simple arrangement of n pseudo-lines"): wire [w] is replaced by a bundle of n wires that runs
      * along it. Each other wire crosses the bundle where it crossed [w]; in each of the n gaps (before
      * the first of these crossings, between two of them, after the last one) the bundle does one row

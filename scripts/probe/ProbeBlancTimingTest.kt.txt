@@ -1,0 +1,32 @@
+package org.bytefred.arrview.ui
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import org.bytefred.arrview.core.BlancFamily
+import org.bytefred.arrview.core.values
+import java.io.File
+import kotlin.test.Test
+
+/** Probe (not committed): Blanc family build, generate and layout time. */
+class ProbeBlancTimingTest {
+    @Test
+    fun timing() {
+        val out = StringBuilder()
+        var t0 = System.nanoTime()
+        val values = BlancFamily.values
+        out.append("all members built and checked: ${(System.nanoTime() - t0) / 1_000_000} ms $values\n")
+        for (n in values) {
+            t0 = System.nanoTime()
+            val a = BlancFamily.generate(n)
+            val tg = (System.nanoTime() - t0) / 1_000_000
+            val s = AppState(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+            t0 = System.nanoTime()
+            s.load("x", a)
+            runBlocking { s.awaitLayout() }
+            out.append("n=$n generate $tg ms, layout ${(System.nanoTime() - t0) / 1_000_000} ms drawing=${s.drawing != null}\n")
+        }
+        File("build/probe-blanc-timing.txt").writeText(out.toString())
+    }
+}

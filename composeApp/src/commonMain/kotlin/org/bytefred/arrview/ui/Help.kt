@@ -92,8 +92,6 @@ internal val FURTHER_READING = listOf(
     "Füredi, Palásti: Arrangements of lines with a large number of triangles" to "https://doi.org/10.1090/S0002-9939-1984-0760946-2",
     "Blanc: The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines" to
         "https://arxiv.org/abs/0801.2845",
-    "Bartholdi, Blanc, Loisel: On simple arrangements of lines and pseudo-lines in P^2 and R^2 with the maximum number of triangles" to
-        "https://arxiv.org/abs/0706.0723",
     "Ackerman et al.: The maximum number of digons formed by pairwise intersecting pseudocircles" to
         "https://doi.org/10.4230/LIPIcs.SoCG.2025.2",
     "Chiu et al.: Coloring circle arrangements" to "https://arxiv.org/abs/2205.08181",
@@ -158,6 +156,8 @@ private val GENERAL_TEXT = listOf(
     "Arrangement menu: Examples… lists the bundled arrangements by property. Families, at the top, generates " +
         "a construction for the n you choose. Load opens the selected entry at its first arrangement; < and > in the " +
         "toolbar or PageUp and PageDown step through its arrangements, and for a family the toolbar's n field changes n. " +
+        "Blanc's family exists for n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42 only, the n field skips the others " +
+        "(Literature: Blanc 2011, The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines). " +
         "The (i) of an entry says what it is and lists its literature. Import… reads pasted text, Export… gives text to copy. " +
         "Open file… and Save file… read and write files, Export SVG… saves the picture.",
     "In the browser the address bar links to the loaded example (?example=...); opening that link shows it again.",

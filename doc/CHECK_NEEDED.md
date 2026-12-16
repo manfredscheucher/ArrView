@@ -19,9 +19,11 @@ removes the line (and any marker).
   (2026-12-08). Why unsure: Claude counts the map automorphisms of the arrangement on the sphere, so a
   symmetry that keeps every circle counts too (Krupp: 48, while only 6 circle relabelings occur);
   the spec spoke of relabelings of the circles. Wording "1 rotation" (singular) chosen by Claude.
-- Blanc family (2026-12-13): the doubling as implemented (alternating rows, parity searched), the n
-  values 4, 6, 10, 16, 18, 30, 34, the name "Blanc" and its (i) text. Why unsure: the paper shows the
-  construction in figures; the year (arXiv 2008, Manfred said 2011).
+- Blanc family (2026-12-13, redone 2026-12-16): the seeds read from the vector drawing of Figure 7
+  (3, 15, 21, 23, 27 pseudolines; each checked perfect), the doubling as implemented (alternating
+  rows, wire 0, the parity that reaches the bound), the cap n <= 42 (n = 4, 6, 10, 16, 18, 22, 24,
+  28, 30, 34, 42), the name "Blanc" and its (i) text. Why unsure: the paper gives the seeds only as
+  pictures and fixes the parity by geometry; the year (arXiv 2008, Manfred said 2011).
 - Examples (2026-12-13): Simmons' 16 listed both under Triangle-saturated and Maximum number of
   triangles.
 - Ringel rename (2026-12-13): label "n = 9, Ringel" and description "from Ringel's simple

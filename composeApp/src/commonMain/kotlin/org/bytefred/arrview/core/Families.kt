@@ -5,7 +5,6 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.tan
 
 /**
  * A family of arrangements with a generator (as PoCoView's point set families): the user enters n,
@@ -93,47 +92,66 @@ object FurediPalastiFamily : ArrangementFamily {
 }
 
 /**
- * Perfect arrangements of n great pseudocircles, `2n(n - 1)/3` triangles (twice the `n(n - 1)/3` of a
- * projective pseudoline arrangement, Roudneff's bound, reached for these n; Blanc, Theorem 2): Blanc's doubling (Lemma 4.0.1,
- * [WiringDiagram.doubled]) turns a perfect affine arrangement of m pseudolines (m odd, every bounded
- * segment on a triangle) into one of 2m - 1; with the line at infinity, n = m + 1 becomes 2n - 2.
- * Two chains: from 3 lines (n = 4, 6, 10, 18, 34) and from the 15 straight lines of
- * Bartholdi, Blanc and Loisel (Figure 6, 65 triangles; n = 16, 30), Simmons' arrangement for n = 16.
- * Each doubling takes the replaced wire and the parity of the first row that reach the bound (checked).
+ * Perfect arrangements of n great pseudocircles, `2n(n - 1)/3` triangles: twice the `n(n - 1)/3` of a
+ * projective pseudoline arrangement (Roudneff's bound, reached only for n ≡ 0, 4 mod 6), as in Blanc,
+ * "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines"
+ * (arXiv 0801.2845). Seeds: the affine arrangements of 3, 15, 21, 23 and 27 pseudolines of his
+ * Figure 7 (with a line far away the projective n = 4, 16, 22, 24, 28 of Proposition 5.1), read from
+ * the paper's vector drawing (`scripts/probe/blanc_figure7_seeds.py`). Each is doubled by Lemma 4.1
+ * ([WiringDiagram.doubled]): n becomes 2n - 2 (Corollary 4.2, 5.3: n = m 2^t + 2 for m = 4, 14, 20,
+ * 22, 26, and n = 4). Every member is checked (great, `2n(n - 1)/3` triangles); one that fails is
+ * not offered. Figure 4's n = 26 has (n(n - 1) - 5)/3 triangles, not perfect, so it is not a seed.
  */
 object BlancFamily : ArrangementFamily {
     override val id = "blanc"
     override val name = "Blanc"
     override val description =
-        "Great pseudocircles with 2n(n - 1)/3 triangles, the maximum: from 3 or 15 pseudolines, Blanc's doubling n -> 2n - 2."
+        "Great pseudocircles with 2n(n - 1)/3 triangles, the maximum: Blanc's Figure 7 (n = 4, 16, 22, 24, 28) and his " +
+            "doubling n -> 2n - 2, so n = 4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42."
     override val references = listOf(
         ExampleLink(
             "The best polynomial bounds for the number of triangles in a simple arrangement of n pseudo-lines",
             "https://arxiv.org/abs/0801.2845", "Blanc", 2011,
         ),
-        ExampleLink(
-            "On simple arrangements of lines and pseudo-lines in P^2 and R^2 with the maximum number of triangles",
-            "https://arxiv.org/abs/0706.0723", "Bartholdi, Blanc, Loisel", 2008,
-        ),
     )
     override val properties = setOf(ExampleProperty.GREAT, ExampleProperty.INTERSECTING, ExampleProperty.DIGON_FREE)
     override val checkNeeded = true
     override val minN = 4
-    override val maxN = 34
+    override val maxN = 42
 
-    /** The affine wiring diagrams (n - 1 wires) by n. */
+    /**
+     * Figure 7's affine arrangements of m pseudolines as wiring diagrams: the tracks of the swaps from
+     * left to right, one base-36 digit each (`scripts/probe/blanc_figure7_seeds.py`).
+     */
+    internal val SEEDS: Map<Int, String> = mapOf(
+        3 to "010",
+        15 to "02432102468a98765432102468765432468a98765468acba98765432102468acba98765432468acdcba9876543" +
+            "2102468a98768ac",
+        21 to "13579bdcba9bdfedcba9876579bdfhgfedcba9876543213543579bdfhgfedcba9876579879ba9bdcbdfedfhjih" +
+            "gfedcba987654321013579bdfhjihgfedcba9876543213543576579879ba9bdcba9876579879bdfedcba9bdfhg" +
+            "fedcba9bdfhjihgfedcbdfhgfedfhj",
+        23 to "02465468768a98acbacedcegfedcba98765432102465432468765468a98768acba98acedcbacegfegihgikjihg" +
+            "fedcba98765432102468acegfedcba98765432468acegihgfedcba98765468768a98acbacedcegfegikjihgfed" +
+            "cba98acbacedcegfegiklkjihgfedcba98765432102468765432468a98768a98acbacegik",
+        27 to "02102468765432465468768acedcba98acbacedcegikjihgfegihgikjikmlkmonmlkjihgfedcba987654321024" +
+            "68acegikmoponmlkjihgfedcba98765432102468acedcba98765432468acegfedcba98765468acegihgfedcba9" +
+            "8768acegikjihgfedcba98765432468acegikmlkjihgfedcba98765468acegikmonmlkjihgfedcba9876543246" +
+            "8acegikjihgfedcba98acegikmlkjihgfedcbacegikmonmlkjihgfedcba98acegihgfegikmonmlkmo",
+    )
+
+    internal fun seed(m: Int): WiringDiagram = WiringDiagram(m, SEEDS.getValue(m).map { it.digitToInt(36) }.toIntArray())
+
+    /** The affine wiring diagrams (n - 1 wires) by n, only the perfect ones. */
     private val diagrams: Map<Int, WiringDiagram> by lazy {
         val result = HashMap<Int, WiringDiagram>()
-        fun chain(base: WiringDiagram) {
-            var d = base
-            while (true) {
+        for (m in SEEDS.keys) {
+            var d: WiringDiagram? = seed(m)
+            while (d != null && d.n + 1 <= maxN) {
+                if (!isPerfect(d)) break
                 result[d.n + 1] = d
-                if (2 * d.n > maxN) break
-                d = double(d)
+                d = if (2 * d.n <= maxN) double(d) else null
             }
         }
-        chain(WiringDiagram(3, intArrayOf(0, 1, 0)))
-        chain(fifteenLines())
         result
     }
 
@@ -149,22 +167,16 @@ object BlancFamily : ArrangementFamily {
     /** The great pseudocircles of [n] pseudolines plus infinity have [target] triangles when perfect. */
     internal fun target(n: Int) = 2 * n * (n - 1) / 3
 
-    private fun double(d: WiringDiagram): WiringDiagram {
-        val goal = target(2 * d.n)
-        for (w in 0 until d.n) for (parity in 0..1) {
-            val next = d.doubled(w, parity)
-            if (next.toGreat().triangleCount == goal) return next
-        }
-        error("Blanc's doubling of ${d.n} pseudolines reaches no perfect arrangement")
-    }
+    /** Great (every triple a Krupp) with `2n(n - 1)/3` triangles; simple by the wiring diagram. */
+    internal fun isPerfect(d: WiringDiagram): Boolean = d.toGreat().let { it.isGreat && it.triangleCount == target(d.n + 1) }
 
-    /** Bartholdi, Blanc, Loisel, Figure 6: the lines `y = m_i (x - a_i)`, 65 triangles. */
-    private fun fifteenLines(): WiringDiagram {
-        val eps = 1e-4
-        val a = DoubleArray(13) { tan((it - 6) * PI / 14) } + doubleArrayOf(-eps, eps)
-        val m = doubleArrayOf(1.66, 4.4, 3.28, 14.4, 13.1, -65.0, 0.0, -52.0, -12.4, -22.0, -4.8, -5.3, -1.86, 50.0, -45.0)
-        return WiringDiagram.ofLines(m, DoubleArray(15) { -m[it] * a[it] })
-    }
+    /**
+     * Lemma 4.1 on wire 0 (in a perfect arrangement every pseudoline touches n - 1 triangles, as the
+     * lemma needs). The parity of the first row is the paper's choice by the side where s_1 and s_2
+     * meet; we take the parity that reaches the bound (the other does not), null if neither does.
+     */
+    private fun double(d: WiringDiagram): WiringDiagram? =
+        (0..1).map { d.doubled(0, it) }.firstOrNull { it.toGreat().triangleCount == target(2 * d.n) }
 }
 
 /**

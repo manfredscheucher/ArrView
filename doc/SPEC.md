@@ -2,6 +2,67 @@
 
 Requests and decisions. Newest first.
 
+## 2026-12-16: Blanc family, the paper's general construction
+
+### Request (Manfred, via the coordinator, translated)
+
+"Blanc you have hardcoded, there are only a few sizes; implement them properly." Offer every n that
+Blanc's construction covers (Blanc, "The best polynomial bounds for the number of triangles in a
+simple arrangement of n pseudo-lines", Geombinatorics 21 (2011), https://arxiv.org/abs/0801.2845),
+exactly the paper's seeds and operations, as great pseudocircles with 2n(n - 1)/3 triangles; every
+member verified in code (simple, great, triangle count), a failing member not offered; keep the
+skipping stepper; n = 16 isomorphic to Simmons'; under a second for n <= 40; cap documented.
+
+### What the paper covers (read in the local PDF of the paper)
+
+- Theorem 2: a projective arrangement has at most n(n - 1)/3 triangles for n ≡ 0, 4 (mod 6) (other
+  bounds for the other residues). On the sphere that is 2n(n - 1)/3, what the family offers.
+- Lemma 4.1 (the doubling): a projective arrangement of n pseudolines, n even, with a pseudoline
+  touching n - 1 triangles gives one of 2n - 2 with (n - 1)(n - 2) more triangles; Corollary 4.2: a
+  perfect n gives a perfect 2n - 2 (in a perfect arrangement every segment is on a triangle, so every
+  pseudoline touches n - 1 triangles).
+- Proposition 5.1 and Figure 7: affine arrangements of 3, 15, 21, 23, 27 pseudolines that give, with a
+  line far away, perfect projective ones of n = 4, 16, 22, 24, 28 (Figure 7 also has 7 and 19, which
+  give n = 8, 20, not perfect projectively). Corollary 5.3 / the table in the proof of Theorem 3:
+  n = m 2^t + 2 for m = 4, 14, 20, 22, 26 (and m = 24, which gives n ≡ 2 mod 6 from Figure 4's 26
+  pseudolines with (n(n - 1) - 5)/3 triangles, not perfect).
+- So the paper's construction covers n = 4 and 6, 10, 18, 34, 66, ... (from 4), 16, 30, 58, 114, ...
+  (from 16), 22, 42, 82, ... (22), 24, 46, 90, ... (24), 28, 54, 106, ... (28).
+- Known perfect only by other means, not included: the paper says [BRS] (Bokowski, Roudneff,
+  Strempel 1997) has examples for every n <= 40 where the bound is reached, which adds n = 36, 40
+  below the cap; there are no data for them in the paper. n = 12 is not perfect (p3(12) = 40 < 44,
+  Theorem 3).
+
+### Done
+
+- `BlancFamily` (Families.kt): seeds = Figure 7's 3, 15, 21, 23, 27 pseudolines as wiring diagrams
+  (`SEEDS`, base-36 tracks), read from the paper's vector drawing by
+  `scripts/probe/blanc_figure7_seeds.py` (centre lines of the drawn curves, every pair crossing once,
+  the ends in the projective order a_1..a_m, b_1..b_m, then a sweep). The Bartholdi–Blanc–Loisel
+  straight lines (arXiv 0706.0723, Figure 6) are no longer the n = 16 seed: Figure 7's 15 is Simmons'
+  (the existing test `blancSixteenIsSimmons` holds for the new seed), so BBL left the references and
+  Help > Further reading.
+- Each seed doubled by Lemma 4.1 (`WiringDiagram.doubled`) while 2n - 2 <= maxN. Every member is
+  checked when the family is built (great: every triple a Krupp, intersecting; 2n(n - 1)/3 triangles;
+  simple by the wiring diagram, one swap per crossing); a failing one is not added to the values, and
+  `PseudolinesTest.blancFamilyIsPerfect` compares the values with the list below, so it fails too.
+- Cap maxN = 42, as the other families ("the app still draws it"). Offered: n = 4, 6, 10, 16, 18, 22,
+  24, 28, 30, 34, 42 (family description, Help > General, user guide; `HelpClaimsTest` ties all three
+  to `BlancFamily.values`). Next ones above the cap: 46, 54, 58, 66.
+- Timing (JVM, probe `scripts/probe/ProbeBlancTimingTest.kt.txt`): building and checking all eleven
+  members 125 ms in all; generating n = 42 4 ms (layout of the drawing 1.35 s, as Füredi–Palásti's).
+- Tests (`PseudolinesTest`): the values, the seeds perfect, Lemma 4.1 on every wire of the seeds 3,
+  15, 21 with exactly one of the two row parities perfect, n = 16 isomorphic to Simmons'.
+
+### Decisions (Claude's, check needed)
+
+- The doubling's row parity: the paper fixes it by where s_1 and s_2 meet; the code tries both and
+  takes the one that reaches the bound (the test shows exactly one does, on every wire). The doubled
+  pseudoline is wire 0 (Lemma 4.1 allows any pseudoline touching n - 1 triangles, here all).
+- The seeds are transcribed by machine from the PDF's drawing (the paper has no coordinates); the
+  checks (every pair crossing once, perfect triangle count, 16 = Simmons') are the evidence.
+- Cap 42 (n = 46 and up would come from the same code).
+
 ## 2026-12-16: Example names from the papers, Misc, Literature, family n in the toolbar
 
 ### Request (Manfred, via the coordinator, translated)

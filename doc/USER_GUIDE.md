@@ -44,7 +44,9 @@ example the same way, after its group ("Minimum number of triangles, 10 triangle
 it is, and under "Literature:" its papers ("Felsner, Scheucher 2020, Arrangements of pseudocircles: on
 circularizability"), linked. Load opens the whole set at its first arrangement; < and > in the toolbar
 step through it. A loaded family has its n in the toolbar ("n: − 16 +"): stepping or typing another n
-loads the family at that n (undo goes back). The feedback box at the bottom has a mail address for
+loads the family at that n (undo goes back). Blanc's family exists for n = 4, 6, 10, 16, 18, 22, 24, 28,
+30, 34, 42 only (Blanc 2011, The best polynomial bounds for the number of triangles in a simple arrangement
+of n pseudo-lines); the n field skips the others. The feedback box at the bottom has a mail address for
 interesting arrangements.
 In the browser the address bar links to the loaded example, e.g.
 `?example=n6-intersecting-circularizability-unknown&number=12`, or `?example=fueredi-palasti&n=17` for a

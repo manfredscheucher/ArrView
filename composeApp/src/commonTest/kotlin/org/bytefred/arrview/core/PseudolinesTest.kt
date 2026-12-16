@@ -36,16 +36,44 @@ class PseudolinesTest {
     @Test
     fun blancFamilyIsPerfect() {
         val f = BlancFamily
-        assertEquals(listOf(4, 6, 10, 16, 18, 30, 34), f.values)
+        // Blanc, Corollary 5.3 / Theorem 3: n = 4 and m 2^t + 2 for m = 4, 14, 20, 22, 26, up to maxN
+        assertEquals(listOf(4, 6, 10, 16, 18, 22, 24, 28, 30, 34, 42), f.values)
         for (n in f.values) {
             val arr = f.generate(n)
             assertEquals(n, arr.n)
+            assertTrue(arr.isIntersecting, "n = $n intersecting")
             assertTrue(arr.isGreat, "n = $n great")
             assertEquals(0, arr.digonCount, "n = $n digons")
+            // simple: every crossing of exactly two circles, n(n - 1) crossings, n(n - 1) + 2 faces
+            assertEquals(n * (n - 1) + 2, arr.faceCount, "n = $n faces")
             // n(n - 1)/3 projective triangles, doubled on the sphere
             assertEquals(2 * n * (n - 1) / 3, arr.triangleCount, "n = $n triangles")
         }
         assertFailsWith<IllegalArgumentException> { f.generate(12) }
+    }
+
+    @Test
+    fun blancFigure7SeedsArePerfect() {
+        // Figure 7: affine 3, 15, 21, 23, 27 pseudolines, with the line far away 4, 16, 22, 24, 28
+        assertEquals(setOf(3, 15, 21, 23, 27), BlancFamily.SEEDS.keys)
+        for (m in BlancFamily.SEEDS.keys) {
+            val d = BlancFamily.seed(m)
+            assertEquals(m * (m - 1) / 2, d.swaps.size, "m = $m")
+            assertTrue(BlancFamily.isPerfect(d), "m = $m")
+        }
+    }
+
+    @Test
+    fun blancsDoublingWorksOnEveryWireWithOneParity() {
+        // Lemma 4.1: any pseudoline touching n - 1 triangles (all of them here); the paper's geometry
+        // fixes the parity of the rows, exactly one of the two reaches the bound
+        for (m in listOf(3, 15, 21)) {
+            val d = BlancFamily.seed(m)
+            for (w in 0 until m) {
+                val perfect = (0..1).count { BlancFamily.isPerfect(d.doubled(w, it)) }
+                assertEquals(1, perfect, "m = $m wire $w")
+            }
+        }
     }
 
     @Test
